@@ -4294,7 +4294,13 @@ function bindCanvas(pane){
     const pts = Array.from(pointers.values());
     if (pts.length < 2) return;
     const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
-    pinch = {dist: Math.max(10, Math.hypot(dx, dy)), vis0: pane.barsVisible};
+    const g = pane.geo;
+    let anchorIdx = pane.rightIdx;
+    if (g){
+      const cx0 = (pts[0].x + pts[1].x) / 2 - cv.getBoundingClientRect().left;
+      anchorIdx = g.left + ((cx0 - g.padL) / Math.max(1, g.step)) - 0.5;   /* 핀치 시작 시 두 손가락 중간의 캔들(분수 인덱스) */
+    }
+    pinch = {dist: Math.max(10, Math.hypot(dx, dy)), vis0: pane.barsVisible, anchorIdx: anchorIdx};
   }
   function pinchMove(){
     if (!pinch) return;
@@ -4304,12 +4310,13 @@ function bindCanvas(pane){
     const dist = Math.max(10, Math.hypot(dx, dy));
     const g = pane.geo; if (!g) return;
     const cx = (pts[0].x + pts[1].x) / 2 - cv.getBoundingClientRect().left;
-    const candleWpx = Math.max(1, g.vis * g.step);
-    const anchorFrac = clamp((cx - g.padL) / candleWpx, 0, 1);
-    const anchorIdx = g.left + anchorFrac * g.vis;
     const n = pane.candles.length;
     const nv = clamp(Math.round(pinch.vis0 * (pinch.dist / dist)), 20, Math.min(n, 520));
-    let newLeft = Math.round(anchorIdx - anchorFrac * nv);
+    /* 새 step 기준으로 "중간 지점 화면 위치"에 시작 앵커 캔들이 그대로 머물도록 newLeft 계산 */
+    const futS = Math.max(6, Math.round(nv * RIGHT_PAD_FRAC / (1 - RIGHT_PAD_FRAC)));
+    const stepNew = g.plotW / (nv + futS);
+    const frac = (cx - g.padL) / Math.max(1, nv * stepNew);
+    let newLeft = Math.round(pinch.anchorIdx - frac * nv);
     const maxLeft = Math.max(0, panMaxRight(pane, nv) - nv + 1);
     newLeft = clamp(newLeft, 0, maxLeft);
     pane.barsVisible = nv;
