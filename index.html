@@ -2530,7 +2530,7 @@ function drawPane(pane, animOverride){
   const vp = state.showVolProfile ? computeVolProfile(C, left, right, VOL_BUCKETS) : null;
   pane._volProfile = vp;
   if (vp){
-    const vpMaxW = Math.max(34, plotW * 0.18);
+    const vpMaxW = mainR.w < 520 ? Math.max(24, plotW * 0.11) : Math.max(32, plotW * 0.14);
     const rowPx = mainR.h / vp.buckets;
     const gapPx = Math.max(1, rowPx * 0.16);
     clipMain(() => {
@@ -2918,22 +2918,25 @@ function drawPane(pane, animOverride){
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(pTxt, bx + 4, by + 0.5);
       ctx.restore();
-      /* 차트 안쪽 라벨: 지지 겹침 N · 버팀 K 뒤 뚫림 + 다이아몬드 포인트 */
+      /* 차트 안쪽 라벨: 좁은 화면(폰)은 캔들 안 가리게 '지지 3'/'저항 6' 축약, 넓은 화면은 전체 라벨 */
       if (q.zp > 0.28){
         const ty = reserveTextY(by, 14);
         if (ty != null){
-          const lab = confLabel(cz);
+          const isNarrow = mainR.w < 520;
+          const lab = isNarrow ? ((cz.side === 'resistance' ? '저항 ' : '지지 ') + cz.count) : confLabel(cz);
           ctx.save();
           ctx.globalAlpha = clamp((q.zp - 0.28) / 0.4, 0, 1);
-          ctx.font = '700 9.5px ' + SANS;
+          ctx.font = (isNarrow ? '700 8.5px ' : '700 9.5px ') + SANS;
           const tw = ctx.measureText(lab).width;
-          const dx = mainR.x + mainR.w - 5;
+          const dx = mainR.x + mainR.w - 4;
           ctx.fillStyle = col;
-          ctx.beginPath(); ctx.moveTo(dx, ty - 4); ctx.lineTo(dx + 4, ty); ctx.lineTo(dx, ty + 4); ctx.lineTo(dx - 4, ty); ctx.closePath(); ctx.fill();
-          const xr = dx - 7, x = xr - tw - 8;
-          ctx.fillStyle = 'rgba(11,14,17,.84)'; roundRectPath(x, ty - 7, tw + 8, 14, 3); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(dx, ty - 3.5); ctx.lineTo(dx + 3.5, ty); ctx.lineTo(dx, ty + 3.5); ctx.lineTo(dx - 3.5, ty); ctx.closePath(); ctx.fill();
+          const pad = isNarrow ? 5 : 8;
+          const xr = dx - 6, x = xr - tw - pad;
+          ctx.fillStyle = isNarrow ? 'rgba(11,14,17,.74)' : 'rgba(11,14,17,.84)';
+          roundRectPath(x, ty - 6.5, tw + pad, 13, 3); ctx.fill();
           ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-          ctx.fillText(lab, x + 4, ty + 0.5);
+          ctx.fillText(lab, x + pad / 2, ty + 0.5);
           ctx.restore();
         }
       }
@@ -2941,13 +2944,17 @@ function drawPane(pane, animOverride){
   }
 
   /* ---- right-aligned labels (fib · refs · clusters) with collision avoidance ---- */
+  const maxRightLabels = mainR.w < 520 ? 5 : 18;
+  let shownRightLabels = 0;
   labelQueue.sort((a, b) => a.y - b.y);
   for (const lb of labelQueue){
+    if (shownRightLabels >= maxRightLabels) break;
     const la = lb.alpha == null ? 1 : lb.alpha;
     if (la <= 0.03) continue;
-    const ty = reserveTextY(lb.y, 14);
+    const ty = reserveTextY(lb.y, mainR.w < 520 ? 18 : 14);
     if (ty == null) continue;
-    drawRightPill(ty, lb.text, lb.color, lb.font, la);
+    drawRightPill(ty, lb.text, lb.color, mainR.w < 520 ? '600 8.5px ' + MONO : lb.font, mainR.w < 520 ? la * 0.85 : la);
+    shownRightLabels++;
   }
 
   /* ---- RSI sub panel ---- */
