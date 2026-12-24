@@ -2570,8 +2570,7 @@ function currentIndFor(sym, pane){
 }
 function paneLastClose(pane){
   if (!pane || !pane.candles || !pane.candles.length) return null;
-  const r = pane.rightIdx == null ? pane.candles.length - 1 : clamp(pane.rightIdx, 0, pane.candles.length - 1);
-  return pane.candles[r] ? pane.candles[r][4] : null;
+  return pane.candles[pane.candles.length - 1] ? pane.candles[pane.candles.length - 1][4] : null;
 }
 /* ---- 겹침 구역 테스트(버팀/돌파) 감지 ---- */
 function confluenceStats(C, left, right, level, lc){
@@ -2745,12 +2744,13 @@ function computeConfluence(pane, an){
   return out;
 }
 function pickConfluenceForChart(list, viewMode, lc, pmin, pmax, mobileSimple){
-  const inRange = list.filter(c => c.level >= pmin && c.level <= pmax);
   if (mobileSimple){
-    /* 모바일 간단히: 가장 가까운 핵심 지지/저항 1개만 (가격축 박스 최대 3개 유지) */
-    const near = inRange.slice().sort((a, b) => (Math.abs(a.level - lc) - Math.abs(b.level - lc)) || (b.count - a.count));
-    return near.slice(0, 1);
+    /* 모바일 간단히: 전체 겹침 중 최신 현재가(lc)에서 가장 가까운 핵심 1개를 고정 선택하고, 화면 안일 때만 표시 */
+    const nearAll = list.slice().sort((a, b) => (Math.abs(a.level - lc) - Math.abs(b.level - lc)) || (b.count - a.count));
+    if (!nearAll.length) return [];
+    return (nearAll[0].level >= pmin && nearAll[0].level <= pmax) ? [nearAll[0]] : [];
   }
+  const inRange = list.filter(c => c.level >= pmin && c.level <= pmax);
   const sup = inRange.filter(c => c.side === 'support').sort((a, b) => (b.count - a.count) || (Math.abs(lc - a.level) - Math.abs(lc - b.level)));
   const res = inRange.filter(c => c.side === 'resistance').sort((a, b) => (b.count - a.count) || (Math.abs(a.level - lc) - Math.abs(b.level - lc)));
   const cap = viewMode === 'simple' ? 3 : (viewMode === 'confluence' ? 5 : 6);
@@ -4055,7 +4055,7 @@ function drawPane(pane, animOverride){
 
   /* ---- 상단 1줄 OHLC 바 (커서가 올라간 캔들 / 마지막 캔들) ---- */
   {
-    const ci = (pane.cross && C[pane.cross.i]) ? pane.cross.i : dataRight;
+    const ci = (pane.cross && C[pane.cross.i]) ? pane.cross.i : (n - 1);
     const cb = C[ci];
     const showBar = !!pane.cross || mainR.w >= 680;
     if (showBar && cb){
