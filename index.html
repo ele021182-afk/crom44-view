@@ -96,6 +96,16 @@
   .cb-btn.accent.on{background:rgba(240,185,11,.2);border-color:var(--accent);color:#fde68a}
   #sideToggle{display:none;width:26px;padding:0;justify-content:center;font-size:11px}
 
+  /* ---------- 3.5 차트 표시 모드 (간단히 | 전부 | 겹친 자리만) ---------- */
+  #modebar{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:34px;background:var(--bg2);border-bottom:1px solid var(--line);padding:3px 10px;min-width:0}
+  .mode-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:#0f1420;border:1px solid var(--line);flex:0 0 auto}
+  .modebtn{height:24px;padding:0 11px;border-radius:7px;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .modebtn:hover{color:var(--txt)}
+  .modebtn.on{background:#2a3446;color:#f1f5f9;box-shadow:inset 0 0 0 1px rgba(148,163,184,.28)}
+  .modebtn.on[data-mode="all"]{background:#172554;color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(59,130,246,.5)}
+  .modebtn.on[data-mode="confluence"]{background:#12332b;color:#5eead4;box-shadow:inset 0 0 0 1px rgba(45,212,191,.45)}
+  .mode-hint{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
   /* ---------- 4. 메인 워크스페이스 ---------- */
   #main{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
   #leftrail{display:none}
@@ -208,6 +218,15 @@
   .refrow .rl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .refrow .rv{font-family:var(--mono);color:var(--muted);font-size:11px;white-space:nowrap}
   .refrow .rd{font-family:var(--mono);font-size:10.5px;white-space:nowrap;width:52px;text-align:right}
+  .confrow{padding:7px 0 6px;border-bottom:1px dashed rgba(255,255,255,.05)}
+  .conf-top{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;min-width:0}
+  .confrow.sup .conf-side{color:#2dd4bf}
+  .confrow.res .conf-side{color:#fb7185}
+  .conf-px{font-family:var(--mono);font-size:12px;color:var(--txt);font-weight:700}
+  .conf-d{font-family:var(--mono);font-size:10.5px;margin-left:auto;white-space:nowrap}
+  .conf-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+  .ctag{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:600;color:#c6ccda;background:#161c29;border:1px solid var(--line2);border-radius:4px;padding:1px 5px;white-space:nowrap}
+  .ctag i{width:5px;height:5px;border-radius:50%;display:inline-block;flex:0 0 auto}
   .statusline{font-size:11px;color:var(--muted);line-height:1.5;padding:2px 0}
   .statusline b{color:var(--txt);font-weight:600}
   details.box{border:1px solid var(--line);border-radius:8px;background:var(--panel2);overflow:hidden}
@@ -316,6 +335,7 @@
     .coin-ic{width:22px;height:22px;font-size:11px}
     .symbtn{height:28px;font-size:12px;padding:0 6px}
     .segbtn{padding:0 6px;font-size:10px}
+    .modebtn{padding:0 9px;font-size:10.5px}
     .hs-price .hs-v{font-size:16px}
     .hs-price .hs-c{font-size:10.5px}
     .hs-price{gap:4px}
@@ -323,6 +343,7 @@
   @media (max-width: 520px){
     .exch{display:none}
     .hs-range{min-width:120px}
+    .mode-hint{display:none}
   }
 
   /* ---------- PC / 태블릿 (>=900px) ---------- */
@@ -438,6 +459,16 @@
     </div>
   </div>
 
+  <!-- ============ 3.5 차트 표시 모드 ============ -->
+  <div id="modebar">
+    <div class="mode-seg" id="viewmodeSeg" role="group" aria-label="차트 표시 모드">
+      <button class="modebtn" type="button" data-mode="simple">간단히</button>
+      <button class="modebtn" type="button" data-mode="all">전부</button>
+      <button class="modebtn" type="button" data-mode="confluence">겹친 자리만</button>
+    </div>
+    <span class="mode-hint" id="modeHint"></span>
+  </div>
+
   <!-- ============ 4. 메인 풀스크린 워크스페이스 ============ -->
   <main id="main">
     <aside id="leftrail" aria-label="드로잉 도구">
@@ -529,6 +560,9 @@
 
         <!-- ===== 작도 탭 ===== -->
         <div class="panel hidden" id="tab-draw">
+          <div class="statusline" id="drawModeNote"></div>
+          <div class="sect-title">겹침 자리 <span class="badge auto">crom44 레벨 1.5% 이내 2개+</span></div>
+          <div id="drawConfList"></div>
           <div class="sect-title">이평선 <span class="badge">주봉·일봉·월봉 현재 봉 기준</span></div>
           <div id="drawIndList"></div>
           <div class="sect-title">기준선 <span class="badge">플레이북 고정 레벨 · 수동 실현가격</span></div>
@@ -727,6 +761,24 @@ function fmtFull(tsSec, iv){
   return d.getUTCFullYear() + '-' + M + '-' + D + ' ' + h + ':' + m;
 }
 function fmtHMS(ms){ const d = kstDate(Math.floor(ms / 1000)); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()); }
+const IV_SEC = {'15m': 900, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800};
+function candleCloseMs(tsSec, iv){
+  if (iv === '1M'){
+    const d = new Date(tsSec * 1000);
+    const y = d.getUTCFullYear(), m = d.getUTCMonth();
+    return Date.UTC(m === 11 ? y + 1 : y, (m + 1) % 12, 1);
+  }
+  const dur = IV_SEC[iv];
+  if (!dur) return null;
+  return (tsSec + dur) * 1000;
+}
+function fmtCountdown(msLeft){
+  if (msLeft == null || !isFinite(msLeft)) return '';
+  const s = Math.max(0, Math.floor(msLeft / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (d > 0) return d + 'd ' + pad2(h) + ':' + pad2(m);
+  return pad2(h) + ':' + pad2(m) + ':' + pad2(sec);
+}
 function commas(s){ return String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function fmtInt(n, d){
   const v = Number(n || 0);
@@ -1311,6 +1363,22 @@ const AUTO_DEFS = {
   refs:     {label: '기준선 자동작도 표시', on: true}
 };
 
+/* 차트 표시 모드: 간단히(기본) / 전부 / 겹친 자리만 */
+const VIEW_MODES = {
+  simple:     {label: '간단히', hint: '핵심 이평(20W/200W/365W) + 강한 겹침 자리'},
+  all:        {label: '전부', hint: '켜진 작도 전부 + 겹침 자리'},
+  confluence: {label: '겹친 자리만', hint: '2개 이상 겹치는 자리만 표시'}
+};
+const CORE_EMA_IDS = ['ema20w', 'ema200w', 'ema365w'];
+const CONF_TOL = 0.015;   // 서로 1.5% 이내면 같은 자리로 클러스터링
+const CONF_FIB_RATIOS = [0.382, 0.5, 0.618, 0.786, 1.0, 1.618];
+const CONF_IND_DEFS = [
+  ['ema20w', '20W EMA', '#f0b90b'], ['ema60w', '60W EMA', '#ff8c42'], ['ema120w', '120W EMA', '#c084fc'],
+  ['ema200w', '200W EMA', '#ff4d8d'], ['ema365w', '365W EMA', '#22d3ee'], ['ma365w', '365W MA', '#60a5fa'],
+  ['ma50w', '50W MA', '#94a3b8'], ['ema20d', '일봉 20 EMA', '#34d399'], ['ema120d', '일봉 120 EMA', '#fb7185'],
+  ['ema200d', '일봉 200 EMA', '#f472b6'], ['ema20m', '월봉 20 EMA', '#a78bfa'], ['ema60m', '월봉 60 EMA', '#facc15']
+];
+
 const MANUAL_SHORT = {realized: 'Realized Price', whale: '고래 추세', utxo: 'UTXO 손실권', sopr: 'SOPR', mvrv: 'MVRV 보정', liq: '주간 청산', xsent: 'X 센티멘트', ethrp: 'ETH RP', ethunstake: 'ETH 언스테이크'};
 const MANUAL_DEFS = [
   {key: 'realized', label: 'Realized Price ($) — BTC', type: 'num', ph: '53000', hint: '플레이북 기본 53K. 수동 입력 시 기준선·점수에 즉시 반영'},
@@ -1334,6 +1402,7 @@ const state = {
   split: 2,
   active: 0,
   tab: 'watch',
+  viewMode: 'simple',
   hideAll: false,
   savedToggles: null,
   sideCollapsed: false,
@@ -1858,21 +1927,21 @@ function stepLookup(ts, vals, t, minDur){
 function refLevelsFor(sym){
   const out = [];
   if (sym === 'BTCUSDT'){
-    out.push({p: 77100, label: '77.1K 넥라인', color: '#f97316', dash: [6, 4]});
-    out.push({p: 75000, label: '75K MSTR·미니시즌선', color: '#ef4444', dash: [6, 4]});
-    out.push({band: [58000, 62000], label: '58~62K 5분할 밴드', color: '#0ecb81'});
-    out.push({p: 55000, label: '55K 마지노선 (365W EMA)', color: '#22d3ee'});
-    out.push({p: 50000, label: '50K 마지노선 (365W MA)', color: '#60a5fa'});
+    out.push({p: 77100, label: '77.1K 넥라인', short: '77.1K 넥라인', color: '#f97316', dash: [6, 4]});
+    out.push({p: 75000, label: '75K MSTR·미니시즌선', short: '75K MSTR', color: '#ef4444', dash: [6, 4]});
+    out.push({band: [58000, 62000], label: '58~62K 5분할 밴드', short: '5분할 밴드', color: '#0ecb81'});
+    out.push({p: 55000, label: '55K 마지노선 (365W EMA)', short: '55K 마지노선', color: '#22d3ee'});
+    out.push({p: 50000, label: '50K 마지노선 (365W MA)', short: '50K 마지노선', color: '#60a5fa'});
     const rpM = numManual('realized');
-    out.push({p: rpM != null ? rpM : 53000, label: 'Realized Price ' + (rpM != null ? '(수동)' : '53K 기본'), color: '#f0b90b', dash: [3, 3]});
+    out.push({p: rpM != null ? rpM : 53000, label: 'Realized Price ' + (rpM != null ? '(수동)' : '53K 기본'), short: 'Realized Price', color: '#f0b90b', dash: [3, 3]});
   } else if (sym === 'ETHUSDT'){
-    out.push({p: 4000, label: 'ETH 4,000 · 2026 최대 TP', color: '#f97316'});
-    out.push({p: 7500, label: 'ETH 7,500 · 선형 TP', color: '#22d3ee'});
-    out.push({p: 18000, label: 'ETH 18,000 · 로그 TP', color: '#a855f7'});
+    out.push({p: 4000, label: 'ETH 4,000 · 2026 최대 TP', short: 'ETH 4K TP', color: '#f97316'});
+    out.push({p: 7500, label: 'ETH 7,500 · 선형 TP', short: 'ETH 7.5K TP', color: '#22d3ee'});
+    out.push({p: 18000, label: 'ETH 18,000 · 로그 TP', short: 'ETH 18K TP', color: '#a855f7'});
     const erp = numManual('ethrp');
-    if (erp != null) out.push({p: erp, label: 'ETH Realized Price (수동)', color: '#f0b90b', dash: [3, 3]});
+    if (erp != null) out.push({p: erp, label: 'ETH Realized Price (수동)', short: 'ETH Realized', color: '#f0b90b', dash: [3, 3]});
   } else if (sym === 'BTC/PAXG'){
-    out.push({p: 23.8, label: 'BTCXAU 최종 목표 23.8', color: '#a855f7'});
+    out.push({p: 23.8, label: 'BTCXAU 최종 목표 23.8', short: 'BTCXAU 23.8', color: '#a855f7'});
   }
   return out;
 }
@@ -1924,6 +1993,99 @@ function computeFib(C, left, right){
   levels.push({r: 1.0, p: up ? lo : hi, kind: 'full'});
   levels.push({r: 1.618, p: up ? lo - range * 0.618 : hi + range * 0.618, kind: 'ext'});
   return {hiI: hiI, loI: loI, hi: hi, lo: lo, up: up, levels: levels, range: range};
+}
+
+/* ---- crom44 겹침 자리 (Confluence) 엔진: 서로 다른 출처 레벨이 1.5% 이내로 모이면 겹침 ---- */
+function currentIndFor(sym, pane){
+  if (pane && pane.ind && pane.ind.current) return pane.ind.current;
+  if (indValue[sym] && indValue[sym].current) return indValue[sym].current;
+  const w = weeklyCache[sym];
+  if (w && w.length > 20){
+    const closes = w.map(c => c[4]);
+    return {
+      ema20w: lastVal(emaSeries(closes, 20)), ema60w: lastVal(emaSeries(closes, 60)), ema120w: lastVal(emaSeries(closes, 120)),
+      ema200w: lastVal(emaSeries(closes, 200)), ema365w: lastVal(emaSeries(closes, 365)),
+      ema50w: lastVal(emaSeries(closes, 50)), ma50w: lastVal(smaSeries(closes, 50)), ma365w: lastVal(smaSeries(closes, 365))
+    };
+  }
+  return {};
+}
+function paneLastClose(pane){
+  if (!pane || !pane.candles || !pane.candles.length) return null;
+  const r = pane.rightIdx == null ? pane.candles.length - 1 : clamp(pane.rightIdx, 0, pane.candles.length - 1);
+  return pane.candles[r] ? pane.candles[r][4] : null;
+}
+function computeConfluence(pane, an){
+  if (!pane || !pane.candles || !pane.candles.length) return [];
+  const lc = paneLastClose(pane);
+  if (lc == null) return [];
+  const raw = [];
+  function add(p, src, label, color){
+    if (p == null || !isFinite(p) || p <= 0) return;
+    raw.push({p: p, src: src, label: label, color: color || '#94a3b8'});
+  }
+  /* 이평선 (주봉 20/60/120/200/365 · MA 365/50 · 일봉 20/120/200 · 월봉 20/60) */
+  const cur = currentIndFor(pane.symbol, pane);
+  for (const d of CONF_IND_DEFS){
+    const v = cur[d[0]];
+    if (v != null && isFinite(v) && v > 0) add(v, 'ind_' + d[0], d[1], d[2]);
+  }
+  /* 피보나치 되돌림/확장 (0.382 / 0.5 / 0.618 / 0.786 / 1.0 / 1.618) */
+  if (an && an.fib && an.fib.levels){
+    for (const lv of an.fib.levels){
+      if (CONF_FIB_RATIOS.indexOf(lv.r) < 0) continue;
+      const rl = lv.r === 1 ? '1.0' : String(lv.r);
+      const col = lv.r === 0.618 ? '#f97316' : (lv.r === 0.5 ? '#f0b90b' : (lv.r === 0.786 ? '#e879f9' : (lv.kind === 'ext' ? '#a855f7' : (lv.kind === 'full' ? '#60a5fa' : '#6b7280'))));
+      add(lv.p, 'fib_' + lv.r, '피보 ' + rl, col);
+    }
+  }
+  /* 플레이북 고정 기준선 (77.1K 넥라인 · 75K MSTR · 55K/50K 마지노선 · Realized Price · ETH TP 등) */
+  const refs = refLevelsFor(pane.symbol);
+  for (let i = 0; i < refs.length; i++){
+    const r = refs[i];
+    if (r.band){
+      add(r.band[0], 'ref_' + i + '_lo', (r.short || '밴드') + ' ' + fmtLevel(r.band[0]), r.color);
+      add(r.band[1], 'ref_' + i + '_hi', (r.short || '밴드') + ' ' + fmtLevel(r.band[1]), r.color);
+    } else add(r.p, 'ref_' + i, r.short || r.label, r.color);
+  }
+  /* 스윙 지지·저항 클러스터 */
+  if (an && an.clusters && an.clusters.all){
+    for (const z of an.clusters.all){
+      add(z.level, 'cluster_' + z.minI + '_' + z.maxI, '스윙 ' + z.cnt + '터치', z.level <= lc ? '#2dd4bf' : '#fb7185');
+    }
+  }
+  raw.sort((a, b) => a.p - b.p);
+  const groups = [];
+  for (const it of raw){
+    const last = groups[groups.length - 1];
+    const avg = last ? last.sum / last.cnt : null;
+    if (last && Math.abs(it.p - avg) / avg <= CONF_TOL){
+      last.items.push(it); last.sum += it.p; last.cnt++;
+    } else groups.push({sum: it.p, cnt: 1, items: [it]});
+  }
+  const out = [];
+  for (const g of groups){
+    const uniq = [];
+    for (const it of g.items){
+      let dup = false;
+      for (const u of uniq) if (u.src === it.src){ dup = true; break; }
+      if (!dup) uniq.push(it);
+    }
+    if (uniq.length < 2) continue;
+    let sum = 0;
+    for (const u of uniq) sum += u.p;
+    const level = sum / uniq.length;
+    out.push({level: level, count: uniq.length, items: uniq, side: level <= lc ? 'support' : 'resistance', distPct: (level / lc - 1) * 100});
+  }
+  out.sort((a, b) => a.level - b.level);
+  return out;
+}
+function pickConfluenceForChart(list, viewMode, lc, pmin, pmax){
+  const inRange = list.filter(c => c.level >= pmin && c.level <= pmax);
+  const sup = inRange.filter(c => c.side === 'support').sort((a, b) => (b.count - a.count) || (Math.abs(lc - b.level) - Math.abs(lc - a.level)));
+  const res = inRange.filter(c => c.side === 'resistance').sort((a, b) => (b.count - a.count) || (Math.abs(b.level - lc) - Math.abs(a.level - lc)));
+  const cap = viewMode === 'simple' ? 3 : (viewMode === 'confluence' ? 5 : 6);
+  return sup.slice(0, cap).concat(res.slice(0, cap));
 }
 
 function computeTrend(C, left, right){
@@ -2049,10 +2211,16 @@ function drawPane(pane){
     if (C[i][2] > pmax) pmax = C[i][2];
   }
   const overlays = [];
+  const viewMode = (state.viewMode && VIEW_MODES[state.viewMode]) ? state.viewMode : 'simple';
+  function emaVisible(id){
+    if (viewMode === 'simple') return CORE_EMA_IDS.indexOf(id) >= 0;
+    if (viewMode === 'confluence') return false;
+    return true;
+  }
   if (pane.ind && pane.ind.intervals){
     for (const id in IND_DEFS){
       const def = IND_DEFS[id];
-      if (!indOn(id)) continue;
+      if (!indOn(id) || !emaVisible(id)) continue;
       const pts = overlayPoints(pane, pane.ind, def, left, right);
       if (pts.length) overlays.push({id: id, def: def, pts: pts});
     }
@@ -2067,7 +2235,7 @@ function drawPane(pane){
       };
       for (const id in IND_DEFS){
         const def = IND_DEFS[id];
-        if (def.kind !== 'w' || !indOn(id)) continue;
+        if (def.kind !== 'w' || !indOn(id) || !emaVisible(id)) continue;
         const arr = vals[id];
         if (!arr) continue;
         const pts = [];
@@ -2105,6 +2273,62 @@ function drawPane(pane){
     ctx.restore();
   }
 
+  /* ---- right-side label / price-axis box collision avoidance ---- */
+  const usedRightYs = [];    // right price-axis boxes {y, h}
+  const usedTextYs = [];     // in-chart right-aligned labels (min 14px apart)
+  const labelQueue = [];     // {y, text, color, font} drawn after candles
+  function reserveRightY(y0, h){
+    const top = mainR.y + 2, bot = mainR.y + mainR.h - 2;
+    const lo = top + h / 2, hi = Math.max(lo, bot - h / 2);
+    const base = clamp(y0, lo, hi);
+    const hits = (y) => { for (const u of usedRightYs){ if (Math.abs(y - u.y) < (h + u.h) / 2 + 2) return true; } return false; };
+    if (!hits(base)){ usedRightYs.push({y: base, h: h}); return base; }
+    for (let n = 1; n <= 16; n++){
+      for (const sgn of [1, -1]){
+        const y = Math.round(base + sgn * (h + 2) * n);
+        if (y < lo || y > hi) continue;
+        if (!hits(y)){ usedRightYs.push({y: y, h: h}); return y; }
+      }
+    }
+    return null;
+  }
+  function reserveTextY(y0, gap){
+    gap = gap || 14;
+    const top = mainR.y + 8, bot = mainR.y + mainR.h - 8;
+    if (bot < top) return null;
+    const base = clamp(y0, top, bot);
+    const fits = (y) => { for (const u of usedTextYs) if (Math.abs(y - u) < gap) return false; return true; };
+    if (fits(base)){ usedTextYs.push(base); return base; }
+    for (let n = 1; n <= 8; n++){
+      for (const sgn of [1, -1]){
+        const y = base + sgn * gap * n;
+        if (y < top || y > bot) continue;
+        if (fits(y)){ usedTextYs.push(y); return y; }
+      }
+    }
+    return null;
+  }
+  function roundRectPath(x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function drawRightPill(y, text, color, font){
+    ctx.save();
+    ctx.font = font || ('600 9.5px ' + MONO);
+    const tw = ctx.measureText(text).width;
+    const xr = mainR.x + mainR.w - 4;
+    const x = xr - tw - 8, h = 14;
+    ctx.fillStyle = 'rgba(11,14,17,.86)';
+    roundRectPath(x, y - h / 2, tw + 8, h, 3); ctx.fill();
+    ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + 4, y + 0.5);
+    ctx.restore();
+  }
+
   /* ---- grid & axes ---- */
   const ticks = niceTicks(pmin, pmax, Math.max(3, Math.round(mainH / 56)));
   ctx.save();
@@ -2133,11 +2357,8 @@ function drawPane(pane){
   const upCol = '#0ecb81', dnCol = '#f6465d';
 
   /* ---- fibonacci (behind) ---- */
-  let an = null;
-  if (runOn('fib') || runOn('clusters') || runOn('trend') || runOn('rsiDiv')){
-    an = analyzePane(pane);
-  }
-  if (an && an.fib && runOn('fib')){
+  const an = analyzePane(pane);
+  if (an && an.fib && runOn('fib') && viewMode === 'all'){
     const f = an.fib;
     clipMain(() => {
       ctx.save();
@@ -2153,15 +2374,14 @@ function drawPane(pane){
         else if (lv.kind === 'full'){ col = '#60a5fa'; w = 1.4; dash = null; }
         else if (lv.kind === 'ext'){ col = '#a855f7'; w = 1.4; dash = [5, 3]; }
         line(mainR.x, y, mainR.x + mainR.w, y, col, w, dash);
-        ctx.save(); ctx.font = '600 9.5px ' + MONO; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-        ctx.fillText(lv.r.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') + ' · ' + fmtPrice(lv.p), mainR.x + 4, y - 1);
-        ctx.restore();
+        /* 라벨은 오른쪽 정렬 + 어두운 알약 배경 + 겹침 방지 (labelQueue) */
+        labelQueue.push({y: y, text: lv.r.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') + ' · ' + fmtPrice(lv.p), color: col, font: '600 9.5px ' + MONO});
       }
     });
   }
 
   /* ---- clusters ---- */
-  if (an && runOn('clusters')){
+  if (an && runOn('clusters') && viewMode === 'all'){
     clipMain(() => {
       for (const z of an.clusters.supports.concat(an.clusters.resistances)){
         const y = yOf(z.level);
@@ -2176,15 +2396,13 @@ function drawPane(pane){
         ctx.strokeStyle = col; ctx.globalAlpha = .85; ctx.lineWidth = 1; ctx.setLineDash([7, 4]);
         ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke();
         ctx.restore();
-        ctx.save(); ctx.font = '600 9.5px ' + SANS; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = col;
-        ctx.fillText((isRes ? '저항 ' : '지지 ') + fmtLevel(z.level) + ' · ' + z.cnt + '터치', mainR.x + mainR.w - 4, y - 6);
-        ctx.restore();
+        labelQueue.push({y: y, text: (isRes ? '저항 ' : '지지 ') + fmtLevel(z.level) + ' · ' + z.cnt + '터치', color: col, font: '600 9.5px ' + SANS});
       }
     });
   }
 
   /* ---- static reference lines ---- */
-  if (autoOn('refs')){
+  if (autoOn('refs') && viewMode === 'all'){
     const refs = refLevelsFor(pane.symbol);
     clipMain(() => {
       for (const r of refs){
@@ -2196,14 +2414,32 @@ function drawPane(pane){
           ctx.strokeStyle = 'rgba(14,203,129,.7)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
           ctx.beginPath(); ctx.moveTo(mainR.x, ya); ctx.lineTo(mainR.x + mainR.w, ya);
           ctx.moveTo(mainR.x, yb); ctx.lineTo(mainR.x + mainR.w, yb); ctx.stroke(); ctx.restore();
-          ctx.save(); ctx.font = '600 9.5px ' + SANS; ctx.fillStyle = '#0ecb81'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-          ctx.fillText(r.label, mainR.x + 4, ya + 2); ctx.restore();
+          labelQueue.push({y: ya + 7, text: r.label, color: '#0ecb81', font: '600 9.5px ' + SANS});
           continue;
         }
         const y = yOf(r.p);
         if (y < mainR.y + 4 || y > mainR.y + mainR.h - 4) continue;
         line(mainR.x, y, mainR.x + mainR.w, y, r.color, 1.2, r.dash || null);
-        pill(mainR.x + 4, y - 1, r.label, r.color, 'left', 'rgba(11,14,17,.78)');
+        labelQueue.push({y: y, text: r.label, color: r.color, font: '600 9.5px ' + SANS});
+      }
+    });
+  }
+
+  /* ---- crom44 겹침 자리 (Confluence) lines behind candles ---- */
+  const confAll = computeConfluence(pane, an);
+  pane._confCount = confAll.length;
+  const confShow = pickConfluenceForChart(confAll, viewMode, lc, pmin, pmax);
+  if (confShow.length){
+    clipMain(() => {
+      for (const cz of confShow){
+        const yTrue = yOf(cz.level);
+        if (yTrue < mainR.y - 2 || yTrue > mainR.y + mainR.h + 2) continue;
+        const col = cz.side === 'support' ? '#0ecb81' : '#f6465d';
+        ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = cz.side === 'support' ? .8 : .75;
+        ctx.lineWidth = cz.count >= 3 ? 1.5 : 1;
+        if (cz.count < 3) ctx.setLineDash([6, 3]);
+        ctx.beginPath(); ctx.moveTo(mainR.x, yTrue); ctx.lineTo(mainR.x + mainR.w, yTrue); ctx.stroke();
+        ctx.restore();
       }
     });
   }
@@ -2252,7 +2488,7 @@ function drawPane(pane){
   }
 
   /* ---- trendlines ---- */
-  if (an && an.trend && runOn('trend')){
+  if (an && an.trend && runOn('trend') && viewMode === 'all'){
     const t = an.trend;
     clipMain(() => {
       const x1 = xAt(t.h1.i), x2 = xAt(Math.min(n - 1, right + Math.round(vis * 0.06)));
@@ -2274,17 +2510,80 @@ function drawPane(pane){
     });
   }
 
-  /* ---- last price line ---- */
+  /* ---- last price line + candle close countdown ---- */
   if (lc > 0 && lc >= pmin && lc <= pmax){
     const y = Math.round(yOf(lc)) + 0.5;
     const col = lc >= prevClose ? upCol : dnCol;
     ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = .8; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
     ctx.beginPath(); ctx.moveTo(mainR.x, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke(); ctx.restore();
+    /* 우측 가격축 박스: 현재가 + 캔들 마감 카운트다운 */
+    const bx = mainR.x + mainR.w + 1, bw = padR - 2, bh = 28;
+    const slotY = reserveRightY(y, bh);
+    const boxTop = (slotY == null ? clamp(y, mainR.y + bh / 2, Math.max(mainR.y + bh / 2, mainR.y + mainR.h - bh / 2)) : slotY) - bh / 2;
     ctx.save();
-    const txt = fmtPrice(lc); ctx.font = '700 10px ' + MONO; const tw = ctx.measureText(txt).width + 8;
-    ctx.fillStyle = col; ctx.fillRect(mainR.x + mainR.w + 1, y - 8, Math.min(padR - 2, tw), 16);
-    ctx.fillStyle = '#0b0e11'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, mainR.x + mainR.w + 5, y + 0.5);
+    ctx.fillStyle = col; roundRectPath(bx, boxTop, bw, bh, 3); ctx.fill();
+    const txt = fmtPrice(lc); ctx.font = '700 10px ' + MONO;
+    ctx.fillStyle = '#0b0e11'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, bx + 4, boxTop + 9);
+    const lastBar = C[right];
+    const closeMs = lastBar ? candleCloseMs(lastBar[0], pane.interval) : null;
+    if (closeMs != null){
+      const cd = fmtCountdown(closeMs - Date.now());
+      if (cd){
+        ctx.font = '600 8.5px ' + MONO; ctx.fillStyle = 'rgba(11,14,17,.82)';
+        ctx.fillText(cd, bx + 4, boxTop + 20.5);
+      }
+    }
     ctx.restore();
+  }
+
+  /* ---- crom44 겹침 자리 (Confluence) 우측 가격축 박스 + 차트 안쪽 라벨 ---- */
+  if (confShow.length){
+    for (const cz of confShow){
+      const yTrue = yOf(cz.level);
+      if (yTrue < mainR.y - 2 || yTrue > mainR.y + mainR.h + 2) continue;
+      const isSup = cz.side === 'support';
+      const col = isSup ? '#0ecb81' : '#f6465d';
+      const bh = 16;
+      const by = reserveRightY(yTrue, bh);
+      if (by == null) continue;
+      const bx = mainR.x + mainR.w + 1, bw = padR - 2;
+      ctx.save();
+      if (isSup){
+        ctx.fillStyle = col; roundRectPath(bx, by - bh / 2, bw, bh, 3); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(20,10,13,.94)'; roundRectPath(bx, by - bh / 2, bw, bh, 3); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 1.2; roundRectPath(bx + 0.6, by - bh / 2 + 0.6, bw - 1.2, bh - 1.2, 3); ctx.stroke();
+      }
+      ctx.font = '700 9.5px ' + MONO;
+      ctx.fillStyle = isSup ? '#04120b' : '#fca5a5';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(fmtPrice(cz.level), bx + 4, by + 0.5);
+      ctx.restore();
+      /* 차트 안쪽 라벨: 지지 겹침 N / 저항 겹침 N + 다이아몬드 포인트 */
+      const ty = reserveTextY(by, 14);
+      if (ty != null){
+        const lab = (isSup ? '지지 겹침 ' : '저항 겹침 ') + cz.count;
+        ctx.save(); ctx.font = '700 9.5px ' + SANS;
+        const tw = ctx.measureText(lab).width;
+        const dx = mainR.x + mainR.w - 5;
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(dx, ty - 4); ctx.lineTo(dx + 4, ty); ctx.lineTo(dx, ty + 4); ctx.lineTo(dx - 4, ty); ctx.closePath(); ctx.fill();
+        const xr = dx - 7, x = xr - tw - 8;
+        ctx.fillStyle = 'rgba(11,14,17,.84)'; roundRectPath(x, ty - 7, tw + 8, 14, 3); ctx.fill();
+        ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(lab, x + 4, ty + 0.5);
+        ctx.restore();
+      }
+    }
+  }
+
+  /* ---- right-aligned labels (fib · refs · clusters) with collision avoidance ---- */
+  labelQueue.sort((a, b) => a.y - b.y);
+  for (const lb of labelQueue){
+    const ty = reserveTextY(lb.y, 14);
+    if (ty == null) continue;
+    drawRightPill(ty, lb.text, lb.color, lb.font);
   }
 
   /* ---- RSI sub panel ---- */
@@ -2316,7 +2615,7 @@ function drawPane(pane){
     ctx.stroke();
     ctx.restore();
     /* divergence */
-    if (runOn('rsiDiv') && an && an.div){
+    if (runOn('rsiDiv') && an && an.div && viewMode === 'all'){
       const dv = an.div;
       for (const d of [dv.bear, dv.bull]){
         if (!d) continue;
@@ -2402,10 +2701,13 @@ function updateLegend(pane, overlays, an){
     if (parts.length >= 4){ parts.push('<span style="color:#64748b">+' + (overlays.length - 4) + '</span>'); break; }
     parts.push('<span style="color:' + o.def.color + '"><b>' + esc(o.def.short || o.def.label) + '</b> ' + fmtCompactVal(last.v) + '</span>');
   }
-  if (an && runOn('trend') && an.trend){
+  if (an && runOn('trend') && an.trend && state.viewMode === 'all'){
     const t = an.trend;
     const s = t.breakout ? (t.breakout === 'up' ? '↑' : '↓') : '';
     parts.push('<span style="color:#facc15"><b>추세</b>' + s + '</span>');
+  }
+  if (state.viewMode !== 'all' && pane._confCount != null){
+    parts.push('<span style="color:#5eead4"><b>겹침</b> ' + pane._confCount + '곳</span>');
   }
   el.innerHTML = parts.join('');
 }
@@ -2777,6 +3079,22 @@ function renderChrome(){
   renderRail();
   renderWsTabs();
   renderChartBar();
+  renderModeBar();
+}
+
+function renderModeBar(){
+  $$('#viewmodeSeg .modebtn').forEach(b => b.classList.toggle('on', b.dataset.mode === state.viewMode));
+  const hint = $('#modeHint');
+  if (hint){ const vm = VIEW_MODES[state.viewMode] || VIEW_MODES.simple; hint.textContent = vm.hint; }
+}
+function setViewMode(mode){
+  if (!VIEW_MODES[mode]) return;
+  state.viewMode = mode;
+  lsSet('view_mode', mode);
+  renderModeBar();
+  drawAllPanes();
+  if (state.tab === 'draw') renderDrawPanel();
+  renderRail();
 }
 
 /* ---------------------------------------------------------------- side: draw panel */
@@ -2787,6 +3105,11 @@ function renderDrawPanel(){
   const ws = getWeeklyStats(sym);
   const cur = (ind && ind.current) || {};
   const short = (ind && ind.short) || {};
+  const modeNote = $('#drawModeNote');
+  if (modeNote){
+    const vm = VIEW_MODES[state.viewMode] || VIEW_MODES.simple;
+    modeNote.innerHTML = '표시 모드: <b>' + esc(vm.label) + '</b> — ' + esc(vm.hint) + (state.viewMode === 'simple' ? '. 기준선·피보나치·클러스터·추세선은 <b>전부</b>에서 표시됩니다.' : (state.viewMode === 'confluence' ? '. 이평선·기준선·피보나치 선은 숨기고 겹침 자리만 표시합니다.' : ''));
+  }
   const indBox = $('#drawIndList');
   if (indBox){
     let html = '';
@@ -2891,6 +3214,32 @@ function renderDrawPanel(){
       state.toggles['run_' + id] = state.toggles['auto_' + id] ? true : false;
       renderDrawPanel(); drawAllPanes();
     }));
+  }
+  /* 겹침 자리 (Confluence) */
+  const confBox = $('#drawConfList');
+  if (confBox){
+    const an2 = analyzePane(pane);
+    const list = computeConfluence(pane, an2);
+    const lc = paneLastClose(pane);
+    if (!list.length){
+      confBox.innerHTML = '<div class="statusline">보이는 구간에서 2개 이상 겹치는 crom44 레벨이 아직 없습니다. 차트 구간을 넓히거나 새로고침해 보세요.</div>';
+    } else {
+      const sup = list.filter(c => c.side === 'support').sort((a, b) => b.level - a.level).slice(0, 4);
+      const res = list.filter(c => c.side === 'resistance').sort((a, b) => a.level - b.level).slice(0, 4);
+      let h2 = '';
+      for (const c of res.concat(sup)){
+        const isSup = c.side === 'support';
+        const d = lc != null ? (c.level / lc - 1) * 100 : null;
+        h2 += '<div class="confrow ' + (isSup ? 'sup' : 'res') + '">' +
+          '<div class="conf-top"><span class="conf-side">' + (isSup ? '지지' : '저항') + ' 겹침 ' + c.count + '</span>' +
+          '<span class="conf-px">' + fmtPrice(c.level) + '</span>' +
+          '<span class="conf-d mono ' + (d != null ? (d >= 0 ? 'up' : 'down') : 'dim') + '">' + (d != null ? pct(d) : '') + '</span></div>' +
+          '<div class="conf-tags">' + c.items.map(it => '<span class="ctag"><i style="background:' + it.color + '"></i>' + esc(it.label) + '</span>').join('') + '</div>' +
+          '</div>';
+      }
+      if (list.length > 8) h2 += '<div class="statusline">현재가 근처 지지·저항 각 4곳만 표시 — 보이는 구간 전체 겹침은 <b>' + list.length + '곳</b>입니다.</div>';
+      confBox.innerHTML = h2;
+    }
   }
   renderCalc();
 }
@@ -3279,7 +3628,8 @@ function renderTicker(){
   const kim = oc.kimchi || null;
   if (kim){
     if (kim.btc && kim.btc.premiumPct != null) html += '<span class="tk-item"><b>김프</b><span class="mono ' + (kim.btc.premiumPct >= 0 ? 'up' : 'down') + '">' + pct(kim.btc.premiumPct, 2) + '</span></span>';
-    if (kim.btc && kim.btc.krw) html += '<span class="tk-item"><b>원화</b><span class="mono">₩' + fmtInt(kim.btc.krw) + '</span></span>';
+    if (kim.usdKrw) html += '<span class="tk-item"><b>환율</b><span class="mono">₩' + fmtInt(kim.usdKrw, 0) + '</span></span>';
+    if (kim.btc && kim.btc.krw) html += '<span class="tk-item"><b>BTC/KRW</b><span class="mono">₩' + fmtInt(kim.btc.krw) + '</span></span>';
   }
   html += '<span class="tk-item"><b>KST</b><span class="mono" id="tickerClock">' + kstClock() + '</span></span>';
   html += '<span class="tk-item dim">투자 조언 아님 · 기준 체크</span>';
@@ -3466,7 +3816,19 @@ function bindEvents(){
   if (hdrLog) hdrLog.addEventListener('click', () => togglePaneLog(activePane()));
   const leftrail = $('#leftrail');
   if (leftrail) leftrail.addEventListener('click', e => { const b = e.target.closest('.lbtn'); if (b) handleLeftTool(b.dataset.tool); });
+  const vmSeg = $('#viewmodeSeg');
+  if (vmSeg) vmSeg.addEventListener('click', e => {
+    const b = e.target.closest('.modebtn'); if (!b) return;
+    setViewMode(b.dataset.mode);
+  });
   setInterval(() => { const c = $('#tickerClock'); if (c) c.textContent = kstClock(); }, 1000);
+  /* 현재 봉 마감 카운트다운: 보일 때만 1초마다 가볍게 다시 그리기 */
+  setInterval(() => {
+    if (document.hidden || !state.panes[0].candles.length) return;
+    for (const p of state.panes){
+      if (state.split === 2 || p.id === 0) drawPane(p);
+    }
+  }, 1000);
   $('#tfrow').addEventListener('click', e => {
     const b = e.target.closest('.chip[data-tf]');
     if (!b) return;
@@ -3525,6 +3887,8 @@ async function boot(){
   if (booted) return; booted = true;
   loadToggles();
   state.manual = loadManual();
+  const sMode = lsGet('view_mode', 'simple');
+  state.viewMode = VIEW_MODES[sMode] ? sMode : 'simple';
 
   /* restore per-device view state */
   const sSplit = parseInt(ssGet('s_split', '2'), 10);
