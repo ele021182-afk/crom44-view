@@ -50,6 +50,7 @@
   .coin-ic.sm{width:20px;height:20px;font-size:9.5px}
   .symbtn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 8px;border:1px solid #2f4f8f;border-radius:8px;background:#101827;font-weight:800;font-size:13px;white-space:nowrap}
   .symbtn .caret{color:var(--muted);font-size:9px}
+  .sym-short{display:none}
   .symmenu{position:absolute;top:36px;left:0;z-index:60;display:none;background:#0d1117;border:1px solid var(--line2);border-radius:10px;padding:5px;box-shadow:0 12px 32px rgba(0,0,0,.6);min-width:220px}
   .symmenu.open{display:block}
   #symrow{display:flex;flex-direction:column;gap:2px}
@@ -363,24 +364,98 @@
   #toast{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d2a44;border:1px solid var(--blue);color:#dbeafe;font-size:12px;padding:8px 14px;border-radius:10px;opacity:0;transition:all .2s;z-index:99;pointer-events:none;white-space:nowrap}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* ---------- 2분할(모바일) 패널 ---------- */
-  @media (max-width: 899px){
-    .tinybadge{display:none}
-    .logbtn2{display:none}
-    #activeInfo{display:none}
-    #chartbar .grow{display:none}
-    #tfrow{flex:0 0 auto;overflow:visible}
-    .cb-btn{padding:0 7px;font-size:10.5px}
-    .cb-actions{margin-left:auto}
-    #chartbar{gap:4px;padding:0 8px}
-    #hdr{gap:6px;padding:0 8px}
-    .coin-ic{width:22px;height:22px;font-size:11px}
-    .symbtn{height:28px;font-size:12px;padding:0 6px}
-    .segbtn{padding:0 6px;font-size:10px}
-    .modebtn{padding:0 9px;font-size:10.5px}
-    .hs-price .hs-v{font-size:16px}
-    .hs-price .hs-c{font-size:10.5px}
+  /* 모바일 전용 요소(/<720px)는 데스크톱에서 숨김 */
+  #mFund, #mStance, #mbottom, #anSheet, #sheetBar{display:none}
+
+  /* ---------- 모바일 (<720px) : 웨돔뷰급 컴팩트 ---------- */
+  @media (max-width: 719px){
+    html, body{height:100%}
+    #app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+
+    /* ── 상단 3줄 (34 + 46 + 32 = 112px) ── */
+    #wsbar{height:calc(34px + env(safe-area-inset-top));min-height:calc(34px + env(safe-area-inset-top));padding:0 8px;padding-top:env(safe-area-inset-top);gap:6px}
+    #wstabs, #wsbar .tinybadge, #activeInfo, .logbtn2{display:none}
+    .brand{font-size:12.5px}
+    #mFund{display:inline-flex;font-size:10px;font-weight:700;white-space:nowrap;margin-left:auto;align-items:center}
+    #mStance{display:inline-flex;font-size:10px;padding:2px 6px}
+    #btnRefresh{width:28px;height:28px}
+
+    #hdr{height:46px;min-height:46px;padding:0 8px;gap:6px}
+    #hdrCoin{width:18px;height:18px;font-size:10px}
+    .symbtn{height:28px;padding:0 6px;font-size:12px;gap:3px}
+    .sym-full{display:none} .sym-short{display:inline}
+    .exch{display:none}
+    .hdr-stats{overflow:visible;padding:0;gap:6px;flex:1 1 auto}
+    .hdr-stats .hs:not(.hs-price){display:none}
     .hs-price{gap:4px}
+    .hs-price .hs-v{font-size:19px}
+    .hs-price .hs-c{font-size:10.5px}
+    .cg-k{display:none}
+    .hdr-right{gap:4px}
+    #splitSeg .segbtn{height:24px;padding:0 6px;font-size:10px}
+    #hdrLog{width:30px;height:26px;font-size:9.5px;padding:0}
+    .symmenu{top:32px}
+
+    /* 차트 툴바는 모바일에서 숨기고 하단 바·분석 시트로 이동 */
+    #chartbar{display:none}
+
+    #modebar{height:32px;min-height:32px;padding:3px 8px;gap:0;overflow:visible}
+    #modebar .mp-tog, #modebar .mode-hint{display:none}
+    .mode-seg{flex:1 1 auto;width:100%}
+    .modebtn{flex:1 1 0;height:26px;padding:0 6px;font-size:11.5px}
+
+    /* ── 차트 = 화면 세로 대부분 ── */
+    #main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;display:block}
+    #leftrail{display:none}
+    #charts{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;padding-bottom:86px;display:block}
+    .pane{border-right:0;background:var(--bg);scroll-snap-align:start}
+    .pane-head{display:none}
+    .pane-chart, body.split1 .pane-chart, body.split2 .pane-chart{height:calc(100dvh - 222px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:320px;max-height:none}
+    body.vm-simple .chart-top{display:none}
+    .chart-top{left:4px;right:54px}
+    .pilltog{font-size:9.5px;padding:2px 5px}
+
+    /* ── 하단 실시간 티커 (24px) ── */
+    #ticker{height:24px;min-height:24px;padding:0 8px}
+    .tk-item, .tk-item b, .tk-item .mono{font-size:9px}
+
+    /* ── 하단 타임프레임 + 분석 바 (40px, 70px 위) ── */
+    #mbottom{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));height:40px;z-index:62;display:flex;align-items:center;gap:6px;padding:0 8px;background:rgba(11,14,20,.94);border-top:1px solid rgba(255,255,255,.05);backdrop-filter:blur(10px)}
+    #mtfrow{display:flex;align-items:center;gap:2px;flex:1 1 auto;min-width:0}
+    #mtfrow button{flex:1 1 0;height:28px;border-radius:7px;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid transparent;white-space:nowrap}
+    #mtfrow button.on{background:#1b2436;border-color:var(--line2);color:#f1f5f9}
+    #mReset{flex:0 0 auto;width:32px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:#93c5fd;font-size:14px}
+    #mAnalyze{flex:0 0 auto;height:30px;padding:0 12px;border-radius:8px;border:1px solid #2f4f8f;background:#14203a;color:#bfdbfe;font-size:11.5px;font-weight:800}
+    #mAnalyze[aria-expanded="true"]{background:#1d4ed8;border-color:#3b82f6;color:#fff}
+
+    /* ── 하단 아이콘 탭 (46px) + 사이드 바텀시트 ── */
+    #side{display:contents}
+    #tabs.rail{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));height:46px;display:flex;flex-direction:row;padding:0;gap:0;border-top:1px solid var(--line);background:rgba(14,17,23,.97);z-index:70;overflow:hidden}
+    #tabs.rail .tab{flex:1 1 0;min-width:0;min-height:44px;padding:3px 0 2px;font-size:9px}
+    #tabs.rail .tab svg{width:18px;height:18px}
+    #tabs.rail .tab.on::after{left:16px;right:16px}
+    #sideBody{position:fixed;left:0;right:0;bottom:calc(110px + env(safe-area-inset-bottom));max-height:58dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border-top:1px solid var(--line2);border-radius:14px 14px 0 0;box-shadow:0 -14px 34px rgba(0,0,0,.62);z-index:66;display:none}
+    body.sheet-open #sideBody{display:block}
+    #sheetBar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px;font-size:12px;font-weight:800}
+    #sheetClose{font-size:14px;color:var(--muted);width:28px;height:28px}
+
+    /* ── 분석 팝오버 시트 ── */
+    #anSheet{position:fixed;left:0;right:0;bottom:calc(110px + env(safe-area-inset-bottom));z-index:68;display:none;background:var(--panel);border-top:1px solid var(--line2);border-radius:14px 14px 0 0;box-shadow:0 -14px 34px rgba(0,0,0,.62);max-height:62dvh;overflow-y:auto;overscroll-behavior:contain}
+    #anSheet.open{display:block}
+    .an-head{display:flex;align-items:center;justify-content:space-between;padding:9px 12px 7px;border-bottom:1px solid var(--line);font-size:13px}
+    .an-head b{font-weight:800}
+    #anClose{width:30px;height:30px;color:var(--muted);font-size:14px}
+    .an-body{padding:8px 10px 14px;display:flex;flex-direction:column}
+    .an-sec-t{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--muted);padding:6px 2px 4px}
+    .an-ws{display:flex;gap:4px;padding-bottom:6px}
+    .an-ws button{flex:1 1 0;height:32px;border-radius:8px;border:1px solid var(--line);background:#0f1420;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+    .an-ws button.on{background:#172554;border-color:var(--blue);color:#dbeafe}
+    .an-body .swrow{min-height:40px}
+    .an-row{display:flex;align-items:center;gap:4px;border-bottom:1px dashed rgba(255,255,255,.045)}
+    .an-row .swrow{flex:1;border-bottom:0}
+    .an-mini{width:34px;height:34px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:#93c5fd;flex:0 0 auto}
+    .an-legend{padding:2px 0 6px}
+    #anIndMore{font-size:10.5px;font-weight:700;color:#93c5fd;padding:3px 6px;border:1px solid var(--line2);border-radius:6px}
   }
   @media (max-width: 520px){
     .exch{display:none}
@@ -388,8 +463,8 @@
     .mode-hint{display:none}
   }
 
-  /* ---------- PC / 태블릿 (>=900px) ---------- */
-  @media (min-width: 900px){
+  /* ---------- PC / 태블릿 (>=720px) ---------- */
+  @media (min-width: 720px){
     html,body{height:100%}
     #app{height:100vh;min-height:0;overflow:hidden}
     #main{flex-direction:row;overflow:hidden}
@@ -431,6 +506,8 @@
       <button class="wstab" data-ws="gold">금비율·메이저</button>
     </nav>
     <div class="grow"></div>
+    <span id="mFund" class="m-fund mono">펀딩 —</span>
+    <span id="mStance" class="stance watch">—</span>
     <span class="tinybadge">투자 조언 아님 · 기준 체크</span>
     <span id="activeInfo" class="muted"></span>
     <button id="btnRefresh" class="tb-icon" title="새로고침" aria-label="새로고침">⟳</button>
@@ -510,9 +587,7 @@
       <button class="modebtn" type="button" data-mode="all">전부</button>
       <button class="modebtn" type="button" data-mode="confluence">겹친 자리만</button>
     </div>
-    <button class="mp-tog autodraw on js-autodraw" type="button" title="자동작도 켜기/끄기"><span class="ad-dot"></span><span class="ad-tx">자동작도 ON</span></button>
-    <button class="mp-tog ad-replay js-autodraw-replay" type="button" title="자동작도 애니메이션 다시 그리기">↻</button>
-    <button class="mp-tog on" id="volProfTog" type="button" title="왼쪽 볼륨 프로파일 표시/숨김"><i></i> 볼륨 프로파일</button>
+    <button class="mp-tog on js-volprof" id="volProfTog" type="button" title="왼쪽 볼륨 프로파일 표시/숨김"><i></i> 볼륨 프로파일</button>
     <span class="mode-hint" id="modeHint"></span>
   </div>
 
@@ -597,6 +672,7 @@
 
     <aside id="side">
       <div id="sideBody">
+        <div id="sheetBar"><span id="sheetTitle">와치</span><button id="sheetClose" type="button" aria-label="닫기">✕</button></div>
 
         <!-- ===== 와치 탭 ===== -->
         <div class="panel" id="tab-watch">
@@ -805,6 +881,41 @@
       </nav>
     </aside>
   </main>
+
+  <!-- ============ 4.5 모바일 하단 슬림 컨트롤 바 + 분석 시트 ============ -->
+  <div id="mbottom">
+    <div id="mtfrow" role="group" aria-label="타임프레임">
+      <button type="button" data-tf="15m">15m</button>
+      <button type="button" data-tf="1h">1h</button>
+      <button type="button" data-tf="4h">4h</button>
+      <button type="button" data-tf="1d">일</button>
+      <button type="button" data-tf="1w">주</button>
+      <button type="button" data-tf="1M">월</button>
+    </div>
+    <button id="mReset" type="button" title="뷰포트 초기화" aria-label="뷰포트 초기화">⟲</button>
+    <button id="mAnalyze" type="button" aria-haspopup="true" aria-expanded="false">분석</button>
+  </div>
+  <div id="anSheet" role="dialog" aria-label="분석">
+    <div class="an-head"><b>분석</b><button id="anClose" type="button" aria-label="닫기">✕</button></div>
+    <div class="an-body">
+      <div class="an-sec-t">작업공간</div>
+      <div class="an-ws" id="anWs">
+        <button type="button" data-ws="single">단일</button>
+        <button type="button" data-ws="split">BTC·ETH 분할</button>
+        <button type="button" data-ws="gold">금비율·메이저</button>
+      </div>
+      <div class="an-row">
+        <button class="swrow" id="anAuto" type="button"><span class="dot" style="background:#38bdf8"></span><span class="nm">자동작도</span><span class="val"></span><span class="sw"></span></button>
+        <button class="an-mini js-autodraw-replay" type="button" title="자동작도 애니메이션 다시 그리기">↻</button>
+      </div>
+      <button class="swrow js-volprof" id="anVol" type="button"><span class="dot" style="background:#0ea5e9"></span><span class="nm">볼륨 프로파일</span><span class="val"></span><span class="sw"></span></button>
+      <button class="swrow" id="anGap" type="button"><span class="dot" style="background:#facc15"></span><span class="nm">미채움 GAP</span><span class="val"></span><span class="sw"></span></button>
+      <button class="swrow" id="anBmsb" type="button"><span class="dot" style="background:#a3e635"></span><span class="nm">BMSB</span><span class="val"></span><span class="sw"></span></button>
+      <button class="swrow" id="anChannel" type="button"><span class="dot" style="background:#94a3b8"></span><span class="nm">점선 평행채널</span><span class="val"></span><span class="sw"></span></button>
+      <div class="an-sec-t">지표 <button id="anIndMore" type="button">전체 ›</button></div>
+      <div class="an-legend legend" id="anLegend"></div>
+    </div>
+  </div>
 
   <!-- ============ 5. 하단 실시간 시세 티커 ============ -->
   <footer id="ticker"><div id="tickerIn"></div></footer>
@@ -1457,6 +1568,32 @@ const VIEW_MODES = {
   confluence: {label: '겹친 자리만', hint: '2개 이상 겹치는 자리 + 볼륨 프로파일'}
 };
 const CORE_EMA_IDS = ['ema20w', 'ema200w', 'ema365w'];
+/* 작도 분석 고정 앵커(#7067): 팬/줌과 무관하게 항상 "기본 뷰포트 봉 수"만큼의 마지막 봉을 기준으로 1회 계산·캐시 */
+const ANCHOR_BARS = 140;
+const ANCHOR_BARS_BY_IV = {'15m': 120, '1h': 120, '4h': 120, '1d': 150, '1w': 140, '1M': 90};
+function anchorRange(C, iv){
+  const n = C ? C.length : 0;
+  if (!n) return {left: 0, right: 0};
+  const A = (iv && ANCHOR_BARS_BY_IV[iv]) || ANCHOR_BARS;
+  return {left: Math.max(0, n - A), right: n - 1};
+}
+function analysisKey(pane){
+  const C = (pane && pane.candles) || [];
+  const n = C.length; const last = C[n - 1] || [0, 0, 0, 0, 0, 0];
+  const r = (pane && pane.rsi) || [];
+  const m = state.manual || {};
+  return [pane.symbol, pane.interval, n, last[0], last[4], r.length ? r[r.length - 1] : '', m.realized || '', m.ethrp || ''].join('|');
+}
+function futureBarsFor(pane){
+  if (!pane) return 0;
+  const n = pane.candles ? pane.candles.length : 0;
+  if (!n) return 0;
+  return Math.max(20, Math.round(pane.barsVisible || DEFAULT_BARS[pane.interval] || 120));
+}
+function maxRightIdx(pane){
+  const n = pane.candles ? pane.candles.length : 0;
+  return n ? (n - 1 + futureBarsFor(pane)) : 0;
+}
 const CONF_TOL = 0.015;   // 서로 1.5% 이내면 같은 자리로 클러스터링
 const CONF_FIB_RATIOS = [0.382, 0.5, 0.618, 0.786, 1.0, 1.618];
 /* 자동작도 애니메이션·미래 여백·볼륨 프로파일 설정 */
@@ -2256,6 +2393,36 @@ function niceTicks(min, max, count){
   for (let v = start; v <= max + step * 1e-6; v += step) out.push(v);
   return out;
 }
+/* LOG 스케일 전용 눈금: 로그 간격 기준으로 6~8개의 반올림 가격 눈금을 고르게 생성 */
+function niceLogTicks(pmin, pmax, target, mainH, lmin, lmax){
+  if (!(pmax > pmin) || !(pmin > 0)) return [];
+  const lspan = lmax - lmin;
+  if (!(lspan > 0)) return [];
+  const dec = Math.floor(Math.log10(pmin));
+  const cands = [];
+  for (let k = dec - 2; k <= dec + 3; k++){
+    for (const m of [1, 1.5, 2, 2.5, 4, 5, 8]){
+      const step = m * Math.pow(10, k);
+      if (!(step > 0)) continue;
+      const ticks = [];
+      const start = Math.ceil(pmin / step - 1e-9) * step;
+      for (let v = start; v <= pmax + step * 1e-9 && ticks.length < 16; v += step) ticks.push(v);
+      if (ticks.length < 3 || ticks.length > 10) continue;
+      const ys = ticks.map(v => (Math.log(v) - lmin) / lspan);
+      let minGap = Infinity;
+      for (let i = 1; i < ticks.length; i++) minGap = Math.min(minGap, (ys[i] - ys[i - 1]) * mainH);
+      let score = Math.abs(ticks.length - target) * 1.5;
+      if (minGap < 21) score += (21 - minGap) * 0.4;
+      if (ys[0] * mainH < 8) score += 0.4;
+      if ((1 - ys[ys.length - 1]) * mainH < 8) score += 0.4;
+      cands.push({score: score, ticks: ticks, step: step});
+    }
+  }
+  if (!cands.length) return niceTicks(pmin, pmax, Math.max(4, target));
+  let best = cands[0];
+  for (const c of cands) if (c.score < best.score) best = c;
+  return best.ticks;
+}
 
 function fitCanvas(pane){
   const cv = pane.canvas, host = pane.host;
@@ -2274,6 +2441,8 @@ function overlayPoints(pane, ind, def, left, right){
   const ts = block.t, vals = block[def.key];
   if (!vals) return [];
   const C = pane.candles, out = [];
+  right = Math.min(right, C.length - 1);
+  if (left > right) return out;
   const curIv = pane.interval;
   const direct = (def.kind === 'w' && curIv === '1w') || (def.kind === 'd' && curIv === '1d') || (def.kind === 'm' && curIv === '1M');
   if (direct){
@@ -2505,7 +2674,11 @@ function fmtCrossLabel(tsSec, iv){
 
 function computeConfluence(pane, an){
   if (!pane || !pane.candles || !pane.candles.length) return [];
-  const lc = paneLastClose(pane);
+  const ckey = analysisKey(pane) + '|' + (an && an.fib && an.fib.levels ? an.fib.levels.length : 0) + '|' + (an && an.clusters && an.clusters.all ? an.clusters.all.length : 0);
+  if (pane._confCache && pane._confCache.key === ckey) return pane._confCache.list;
+  const Cc = pane.candles;
+  const ar = anchorRange(Cc, pane.interval);
+  const lc = Cc[ar.right][4];   /* 고정 앵커 마지막 봉 종가 — 팬/줌과 무관 */
   if (lc == null) return [];
   const raw = [];
   function add(p, src, label, color){
@@ -2552,8 +2725,7 @@ function computeConfluence(pane, an){
     } else groups.push({sum: it.p, cnt: 1, items: [it]});
   }
   const out = [];
-  const Cc = pane.candles, gg = pane.geo;
-  const cl = gg ? gg.left : 0, cr = gg ? gg.right : Cc.length - 1;
+  const cl = ar.left, cr = ar.right;
   for (const g of groups){
     const uniq = [];
     for (const it of g.items){
@@ -2569,10 +2741,16 @@ function computeConfluence(pane, an){
     out.push({level: level, count: uniq.length, items: uniq, side: st.role, liveSide: level <= lc ? 'support' : 'resistance', defends: st.defends, broken: st.broken, tests: st.tests, distPct: (level / lc - 1) * 100});
   }
   out.sort((a, b) => a.level - b.level);
+  pane._confCache = {key: ckey, list: out};
   return out;
 }
-function pickConfluenceForChart(list, viewMode, lc, pmin, pmax){
+function pickConfluenceForChart(list, viewMode, lc, pmin, pmax, mobileSimple){
   const inRange = list.filter(c => c.level >= pmin && c.level <= pmax);
+  if (mobileSimple){
+    /* 모바일 간단히: 가장 가까운 핵심 지지/저항 1개만 (가격축 박스 최대 3개 유지) */
+    const near = inRange.slice().sort((a, b) => (Math.abs(a.level - lc) - Math.abs(b.level - lc)) || (b.count - a.count));
+    return near.slice(0, 1);
+  }
   const sup = inRange.filter(c => c.side === 'support').sort((a, b) => (b.count - a.count) || (Math.abs(lc - a.level) - Math.abs(lc - b.level)));
   const res = inRange.filter(c => c.side === 'resistance').sort((a, b) => (b.count - a.count) || (Math.abs(a.level - lc) - Math.abs(b.level - lc)));
   const cap = viewMode === 'simple' ? 3 : (viewMode === 'confluence' ? 5 : 6);
@@ -2640,10 +2818,12 @@ function computeTrend(C, left, right){
 }
 
 function analyzePane(pane){
-  if (pane.geo === null) return null;
-  const g = pane.geo, C = pane.candles;
-  if (!C.length || !g) return null;
-  const left = g.left, right = g.right;
+  if (!pane || !pane.candles || !pane.candles.length) return null;
+  const key = analysisKey(pane);
+  if (pane._anCache && pane._anCache.key === key) return pane._anCache.an;
+  const C = pane.candles;
+  const ar = anchorRange(C, pane.interval);   /* 고정 앵커 — 팬/줌에 따라 바뀌지 않음 */
+  const left = ar.left, right = ar.right;
   const clusters = computeClusters(C, left, right, 2);
   const fib = computeFib(C, left, right);
   const trend = computeTrend(C, left, right);
@@ -2653,7 +2833,20 @@ function analyzePane(pane){
     rsiNow = pane.rsi[right];
     rsiTrend = computeRsiTrendline(pane.rsi, Math.max(0, left - 24), right);
   }
-  return {clusters: clusters, fib: fib, trend: trend, div: div, rsiNow: rsiNow, rsiTrend: rsiTrend};
+  const an = {clusters: clusters, fib: fib, trend: trend, div: div, rsiNow: rsiNow, rsiTrend: rsiTrend, anchorLeft: left, anchorRight: right};
+  pane._anCache = {key: key, an: an};
+  return an;
+}
+/* 고정 앵커 기준 볼륨 프로파일 1회 계산·캐시 */
+function paneVolProfile(pane){
+  if (!state.showVolProfile) return null;
+  if (!pane || !pane.candles || !pane.candles.length) return null;
+  const key = analysisKey(pane);
+  if (pane._vpCache && pane._vpCache.key === key) return pane._vpCache.vp;
+  const ar = anchorRange(pane.candles, pane.interval);
+  const vp = computeVolProfile(pane.candles, ar.left, ar.right, VOL_BUCKETS);
+  pane._vpCache = {key: key, vp: vp};
+  return vp;
 }
 
 /* ---- Bull Market Support Band (20W SMA / 21W EMA) band series for weekly & daily charts ---- */
@@ -2669,6 +2862,8 @@ function bmsbSeries(sym, pane, left, right){
     ts = w.map(c => c[0]); s20 = smaSeries(closes, 20); e21 = emaSeries(closes, 21);
   }
   const C = pane.candles, pts = [];
+  right = Math.min(right, C.length - 1);
+  if (left > right) return null;
   if (pane.interval === '1w'){
     const m20 = new Map(), m21 = new Map();
     for (let k = 0; k < ts.length; k++){ m20.set(ts[k], s20[k]); m21.set(ts[k], e21[k]); }
@@ -2729,7 +2924,9 @@ function drawPane(pane, animOverride){
   }
   if (msg) msg.classList.remove('show');
 
-  const padL = 6, padR = (W < 380 ? 54 : 62), padT = 22, padB = 18;
+  const viewMode = (state.viewMode && VIEW_MODES[state.viewMode]) ? state.viewMode : 'simple';
+  const mobileSimple = (viewMode === 'simple' && W < 720);
+  const padL = 6, padR = (W < 380 ? 54 : 62), padT = mobileSimple ? 12 : 22, padB = 18;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const volH = Math.max(24, Math.round(plotH * 0.12));
   const gap = 7;
@@ -2742,8 +2939,10 @@ function drawPane(pane, animOverride){
 
   const n = C.length;
   let vis = Math.min(n, Math.max(15, Math.round(pane.barsVisible || DEFAULT_BARS[pane.interval] || 120)));
-  let right = clamp(Math.round(pane.rightIdx == null ? n - 1 : pane.rightIdx), vis - 1, n - 1);
+  /* 오른쪽 미래 여백(빈 봉)까지 팬 가능: rightIdx를 n-1 + 미래 봉 수까지 허용 */
+  let right = clamp(Math.round(pane.rightIdx == null ? n - 1 : pane.rightIdx), vis - 1, n - 1 + vis);
   if (pane.rightIdx == null) right = n - 1;
+  const dataRight = Math.min(right, n - 1);   /* 데이터가 있는 마지막 보이는 봉 */
   pane.barsVisible = vis; pane.rightIdx = right;
   const left = right - vis + 1;
   /* 오른쪽 미래 여백(Right Projection Padding): 마지막 캔들이 플롯의 ~78% 지점에 오도록 */
@@ -2752,16 +2951,20 @@ function drawPane(pane, animOverride){
   const step = plotW / totalSlots;
   const xAt = i => padL + (i - left + 0.5) * step;
   const bodyW = Math.max(1, Math.min(step * 0.68, 16));
-  pane.geo = {padL: padL, padR: padR, padT: padT, plotW: plotW, plotH: plotH, left: left, right: right, step: step, xAt: xAt, vis: vis, futSlots: futSlots, totalSlots: totalSlots, candleW: vis * step, lastCandleX: xAt(right), rightEdgeX: mainR.x + mainR.w, mainR: mainR, volR: volR, rsiR: rsiR, axisY: axisY};
+  pane.geo = {padL: padL, padR: padR, padT: padT, plotW: plotW, plotH: plotH, left: left, right: right, dataRight: dataRight, step: step, xAt: xAt, vis: vis, futSlots: futSlots, totalSlots: totalSlots, candleW: vis * step, lastCandleX: xAt(dataRight), rightEdgeX: mainR.x + mainR.w, mainR: mainR, volR: volR, rsiR: rsiR, axisY: axisY};
 
-  /* price range */
+  /* price range: 데이터가 있는 보이는 봉 기준 */
   let pmin = Infinity, pmax = -Infinity;
-  for (let i = left; i <= right; i++){
+  for (let i = Math.max(left, 0); i <= dataRight; i++){
     if (C[i][3] < pmin) pmin = C[i][3];
     if (C[i][2] > pmax) pmax = C[i][2];
   }
+  if (!isFinite(pmin) || !isFinite(pmax)){
+    /* 완전 미래 구간: 최근 봉들 기준으로 Y축 범위 유지 */
+    const from = Math.max(0, n - vis);
+    for (let i = from; i < n; i++){ if (C[i][3] < pmin) pmin = C[i][3]; if (C[i][2] > pmax) pmax = C[i][2]; }
+  }
   const overlays = [];
-  const viewMode = (state.viewMode && VIEW_MODES[state.viewMode]) ? state.viewMode : 'simple';
   /* ---- 자동작도 타임라인 (tp: 0→1) ---- */
   let tp = 1;
   if (animOverride != null) tp = clamp(animOverride, 0, 1);
@@ -2914,52 +3117,63 @@ function drawPane(pane, animOverride){
   }
 
   /* ---- grid & axes ---- */
-  const ticks = niceTicks(pmin, pmax, Math.max(3, Math.round(mainH / 56)));
+  const lc = C[dataRight][4];
+  pane._lastClose = lc;
+  const prevClose = dataRight > 0 ? C[dataRight - 1][4] : C[dataRight][1];
+  const yLast = yOf(lc);
+  const tickTarget = clamp(Math.round(mainH / 48), 5, 8);
+  const ticks = logMode ? niceLogTicks(pmin, pmax, tickTarget, mainH, lmin, lmax) : niceTicks(pmin, pmax, tickTarget);
   ctx.save();
   ctx.font = '10px ' + MONO; ctx.textBaseline = 'middle';
+  let ticksShown = 0;
   for (const tv of ticks){
     if (tv < pmin || tv > pmax) continue;
     const y = Math.round(yOf(tv)) + 0.5;
-    if (y < mainR.y || y > mainR.y + mainR.h) continue;
+    if (y < mainR.y + 2 || y > mainR.y + mainR.h - 2) continue;
+    if (Math.abs(y - yLast) < 15) continue;   /* 현재가 박스가 덮는 자리는 눈금 생략 */
     ctx.strokeStyle = '#181c26'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(mainR.x, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke();
     ctx.fillStyle = '#7c8497'; ctx.textAlign = 'left';
     ctx.fillText(fmtPrice(tv), mainR.x + mainR.w + 5, y);
+    ticksShown++;
   }
-  /* vertical time grid */
+  /* vertical time grid (미래 여백은 마지막 봉 시각에서 간격을 연장해 예상 날짜 표시) */
+  const ivSec = { '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2592000 }[pane.interval] || 604800;
+  const lastTs = C[n - 1][0];
+  const barTs = i => (i <= n - 1 ? C[i][0] : lastTs + (i - (n - 1)) * ivSec);
   const tickEvery = Math.max(1, Math.ceil(92 / step));
   ctx.textAlign = 'center'; ctx.fillStyle = '#6b7385';
   for (let i = right; i >= left; i -= tickEvery){
     const x = Math.round(xAt(i)) + 0.5;
     ctx.strokeStyle = '#151923'; ctx.beginPath(); ctx.moveTo(x, mainR.y); ctx.lineTo(x, rsiR.y + rsiR.h); ctx.stroke();
-    ctx.fillText(fmtTime(C[i][0], pane.interval), x, axisY + 8);
+    ctx.fillText(fmtTime(barTs(i), pane.interval), x, axisY + 8);
   }
   ctx.restore();
+  pane._yTicks = {all: ticks, shown: ticksShown};
 
-  const lc = C[right][4];
-  pane._lastClose = lc;
-  const prevClose = right > 0 ? C[right - 1][4] : C[right][1];
   const upCol = '#0ecb81', dnCol = '#f6465d';
 
-  /* ---- 좌측 수평 볼륨 프로파일 (Volume Profile) ---- */
-  const vp = state.showVolProfile ? computeVolProfile(C, left, right, VOL_BUCKETS) : null;
+  /* ---- 좌측 수평 볼륨 프로파일 (Volume Profile) — 고정 앵커 기준 캐시 ---- */
+  const vp = paneVolProfile(pane);
   pane._volProfile = vp;
   if (vp){
-    const vpMaxW = mainR.w < 520 ? Math.max(24, plotW * 0.11) : Math.max(32, plotW * 0.14);
-    const rowPx = mainR.h / vp.buckets;
-    const gapPx = Math.max(1, rowPx * 0.16);
+    const vpMaxW = mainR.w < 520 ? Math.max(24, plotW * (mobileSimple ? 0.095 : 0.11)) : Math.max(32, plotW * 0.14);
+    const rowPriceH = vp.rowH;
     clipMain(() => {
       for (let b = 0; b < vp.buckets; b++){
-        const order = vp.buckets - 1 - b; // 위 → 아래로 그려 내려가기
+        const order = vp.buckets - 1 - b;
         const rp = easeOut(clamp(pVol * vp.buckets - order, 0, 1));
         if (rp <= 0) continue;
         const v = vp.rows[b];
         if (v <= 0) continue;
+        const pLo = vp.lo + b * rowPriceH, pHi = pLo + rowPriceH;
+        const yTop = yOf(pHi), yBot = yOf(pLo);
+        if (yBot < mainR.y || yTop > mainR.y + mainR.h) continue;
         const len = Math.max(1, (v / vp.maxV) * vpMaxW) * rp;
-        const yB = mainR.y + mainR.h - (b + 1) * rowPx;
         const inVA = b >= vp.vaDn && b <= vp.vaUp;
-        ctx.fillStyle = b === vp.poc ? 'rgba(203,213,225,.42)' : (inVA ? 'rgba(148,163,184,.25)' : 'rgba(148,163,184,.15)');
-        ctx.fillRect(mainR.x, yB + gapPx / 2, len, Math.max(1, rowPx - gapPx));
+        ctx.fillStyle = b === vp.poc ? 'rgba(203,213,225,' + (mobileSimple ? .34 : .42) + ')' : (inVA ? 'rgba(148,163,184,' + (mobileSimple ? .20 : .25) + ')' : 'rgba(148,163,184,' + (mobileSimple ? .11 : .15) + ')');
+        const hRow = Math.max(1, (yBot - yTop) - Math.max(0.6, (yBot - yTop) * 0.16));
+        ctx.fillRect(mainR.x, yTop + Math.max(0.3, (yBot - yTop) * 0.08), Math.max(1, len), hRow);
       }
       const yPoc = yOf(vp.pocPrice);
       if (yPoc >= mainR.y && yPoc <= mainR.y + mainR.h && pVol > 0.2){
@@ -2968,6 +3182,17 @@ function drawPane(pane, animOverride){
         ctx.globalAlpha = clamp((pVol - 0.2) / 0.3, 0, 1);
         ctx.beginPath(); ctx.moveTo(mainR.x, yPoc); ctx.lineTo(mainR.x + vpMaxW * 0.9, yPoc); ctx.stroke();
         ctx.restore();
+        if (pVol > 0.55){
+          ctx.save();
+          ctx.globalAlpha = clamp((pVol - 0.55) / 0.25, 0, 1);
+          ctx.font = '700 9.5px ' + MONO; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+          ctx.fillStyle = 'rgba(11,14,17,.72)';
+          const plw = ctx.measureText('POC').width + 8;
+          ctx.fillRect(mainR.x + 1, yPoc - 7, plw, 14);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText('POC', mainR.x + 5, yPoc + 0.5);
+          ctx.restore();
+        }
       }
     });
     if (pVol > 0){
@@ -2979,12 +3204,14 @@ function drawPane(pane, animOverride){
       const b = vp.buckets - 1 - curOrder;
       const rp = easeOut(clamp(pVol * vp.buckets - curOrder, 0, 1));
       const len = Math.max(1, (vp.rows[b] / vp.maxV) * vpMaxW) * rp;
-      animCur.vol = {x: mainR.x + len + 2, y: mainR.y + mainR.h - (b + 0.5) * rowPx};
+      animCur.vol = {x: mainR.x + len + 2, y: yOf(vp.lo + (b + 0.5) * rowPriceH)};
     }
   }
 
   /* ---- fibonacci (behind) + 핑크 ◆ 스윙 피벗 ---- */
   const an = analyzePane(pane);
+  const anchorL = an ? an.anchorLeft : Math.max(0, n - ANCHOR_BARS);
+  const anchorR = an ? an.anchorRight : n - 1;
   const fibOn = !!(an && an.fib && (viewMode === 'simple' || (viewMode === 'all' && runOn('fib'))));
   const trendOn = !!(an && an.trend && (viewMode === 'simple' || (viewMode === 'all' && runOn('trend'))));
   if (fibOn){
@@ -3028,11 +3255,11 @@ function drawPane(pane, animOverride){
           /* crom44 스타일 박스 라벨: 우측 정렬 pill (1.618 T.P · 1 · 0.618 등) */
           const labTxt = lv.kind === 'ext' ? (rtxt + ' T.P (' + fmtPrice(lv.p) + ')') : (rtxt + ' · ' + fmtPrice(lv.p));
           const fibPrio = (lv.r === 0.618 || lv.r === 0.5 || lv.r === 1.0 || lv.r === 1.618 || lv.kind === 'ext') ? 1 : 0;
-          labelQueue.push({y: y, text: labTxt, color: col, font: '600 9.5px ' + MONO, alpha: clamp((pLv - 0.3) / 0.3, 0, 1), prio: fibPrio});
+          if (!mobileSimple) labelQueue.push({y: y, text: labTxt, color: col, font: '600 9.5px ' + MONO, alpha: clamp((pLv - 0.3) / 0.3, 0, 1), prio: fibPrio});
           levelHits.push({y: y, price: lv.p, title: (lv.kind === 'ext' ? '피보 확장 T.P ' : '피보나치 되돌림 ') + rtxt, color: col, src: '스윙 ' + fmtLevel(f.lo) + ' ↔ ' + fmtLevel(f.hi) + (f.up ? ' (상승)' : ' (하락)')});
         }
-        /* 화면 밖 확장 T.P는 우측 상단/하단 박스 라벨로 깔끔히 */
-        if (offTp.length){
+        /* 화면 밖 확장 T.P는 우측 상단/하단 박스 라벨로 깔끔히 (모바일 간단히는 생략) */
+        if (!mobileSimple && offTp.length){
           const aTp = clamp((pLv - 0.3) / 0.3, 0, 1);
           const aboveTp = offTp.filter(o => o.above).sort((a, b) => a.p - b.p).slice(0, 2);
           const belowTp = offTp.filter(o => !o.above).sort((a, b) => b.p - a.p).slice(0, 2);
@@ -3042,7 +3269,7 @@ function drawPane(pane, animOverride){
       }
       /* 핑크 다이아몬드 ◆ 스윙 피벗 마커 (피보 앵커 + 주요 스윙) */
       const pivots = [{i: f.hiI, p: f.hi, type: 'high'}, {i: f.loI, p: f.lo, type: 'low'}];
-      const spv = computeSwingPivots(C, left, right, 5);
+      const spv = computeSwingPivots(C, anchorL, anchorR, 5);
       const hs = spv.filter(q => q.type === 'high').sort((a, b) => b.i - a.i).slice(0, 2);
       const ls = spv.filter(q => q.type === 'low').sort((a, b) => b.i - a.i).slice(0, 2);
       for (const q of hs.concat(ls)){
@@ -3127,7 +3354,7 @@ function drawPane(pane, animOverride){
   /* ---- crom44 겹침 자리 (Confluence) lines + 우측 미래 구역 수평 존 ---- */
   const confAll = computeConfluence(pane, an);
   pane._confCount = confAll.length;
-  const confShow = pickConfluenceForChart(confAll, viewMode, lc, pmin, pmax);
+  const confShow = pickConfluenceForChart(confAll, viewMode, lc, pmin, pmax, mobileSimple);
   const confProgs = {};
   if (confShow.length){
     const xLast = xAt(right) + step * 0.52;
@@ -3214,8 +3441,10 @@ function drawPane(pane, animOverride){
       ctx.restore();
     });
     const byHi = yOf(bmsb.hi), byLo = yOf(bmsb.lo);
-    if (byHi >= mainR.y - 2 && byHi <= mainR.y + mainR.h + 2) labelQueue.push({y: byHi, text: (mainR.w < 520 ? 'BMSB ' : 'BMSB 상단 ') + fmtPrice(bmsb.hi), color: '#a3e635', font: '600 9.5px ' + MONO});
-    if (byLo >= mainR.y - 2 && byLo <= mainR.y + mainR.h + 2) labelQueue.push({y: byLo, text: (mainR.w < 520 ? 'BMSB ' : 'BMSB 하단 ') + fmtPrice(bmsb.lo), color: '#fde047', font: '600 9.5px ' + MONO});
+    if (!mobileSimple){
+      if (byHi >= mainR.y - 2 && byHi <= mainR.y + mainR.h + 2) labelQueue.push({y: byHi, text: (mainR.w < 520 ? 'BMSB ' : 'BMSB 상단 ') + fmtPrice(bmsb.hi), color: '#a3e635', font: '600 9.5px ' + MONO});
+      if (byLo >= mainR.y - 2 && byLo <= mainR.y + mainR.h + 2) labelQueue.push({y: byLo, text: (mainR.w < 520 ? 'BMSB ' : 'BMSB 하단 ') + fmtPrice(bmsb.lo), color: '#fde047', font: '600 9.5px ' + MONO});
+    }
     levelHits.push({y: (byHi + byLo) / 2, price: bmsb.hi, title: 'BMSB ' + fmtPrice(bmsb.lo) + '~' + fmtPrice(bmsb.hi), color: '#a3e635', src: 'Bull Market Support Band · 20W SMA ' + fmtPrice(bmsb.sma) + ' / 21W EMA ' + fmtPrice(bmsb.ema)});
   }
 
@@ -3253,7 +3482,7 @@ function drawPane(pane, animOverride){
         drawC(i => lAt(i) - hAt(i), 'rgba(148,163,184,.85)');         /* 하단 확장 하단 */
         if (!trendOn){ drawC(uAt, 'rgba(148,163,184,.7)'); drawC(lAt, 'rgba(148,163,184,.7)'); }
         ctx.restore();
-        if (mainR.w >= 480 && pC > 0.6){
+        if (!mobileSimple && mainR.w >= 480 && pC > 0.6){
           ctx.save();
           ctx.font = '600 8.5px ' + SANS; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
           const xLab = xAt(right) + step * 0.9;
@@ -3316,10 +3545,10 @@ function drawPane(pane, animOverride){
 
   /* ---- volume ---- */
   let vmax = 0;
-  for (let i = left; i <= right; i++) if (C[i][5] > vmax) vmax = C[i][5];
+  for (let i = Math.max(left, 0); i <= dataRight; i++) if (C[i][5] > vmax) vmax = C[i][5];
   if (vmax > 0){
     ctx.save();
-    for (let i = left; i <= right; i++){
+    for (let i = Math.max(left, 0); i <= dataRight; i++){
       const v = C[i][5], h = Math.max(1, (v / vmax) * (volR.h - 2));
       const up = C[i][4] >= C[i][1];
       ctx.fillStyle = up ? 'rgba(14,203,129,.42)' : 'rgba(246,70,93,.42)';
@@ -3332,7 +3561,7 @@ function drawPane(pane, animOverride){
 
   /* ---- candles ---- */
   ctx.save();
-  for (let i = left; i <= right; i++){
+  for (let i = Math.max(left, 0); i <= dataRight; i++){
     const c = C[i], up = c[4] >= c[1];
     const col = up ? upCol : dnCol;
     const x = xAt(i);
@@ -3400,7 +3629,7 @@ function drawPane(pane, animOverride){
           if (yT > mainR.y + 4 && yT < mainR.y + mainR.h - 4){
             ctx.save(); ctx.globalAlpha = clamp((pTrend - 0.75) / 0.2, 0, 1);
             line(mainR.x + mainR.w * 0.55, yT, mainR.x + mainR.w, yT, '#facc15', 1.1, [3, 3]);
-            pill(mainR.x + mainR.w - 4, yT - 1, '1:1 목표 ' + fmtLevel(t.target), '#facc15', 'right');
+            if (!mobileSimple) pill(mainR.x + mainR.w - 4, yT - 1, '1:1 목표 ' + fmtLevel(t.target), '#facc15', 'right');
             ctx.restore();
           }
         }
@@ -3428,7 +3657,7 @@ function drawPane(pane, animOverride){
     const txt = fmtPrice(lc); ctx.font = '700 10px ' + MONO;
     ctx.fillStyle = '#0b0e11'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(txt, bx + 4, boxTop + 9);
-    const lastBar = C[right];
+    const lastBar = C[dataRight];
     const closeMs = lastBar ? candleCloseMs(lastBar[0], pane.interval) : null;
     if (closeMs != null){
       const cd = fmtCountdown(closeMs - Date.now());
@@ -3438,6 +3667,28 @@ function drawPane(pane, animOverride){
       }
     }
     ctx.restore();
+  }
+
+  /* ---- 모바일 간단히: POC 가격 박스 (웨돔뷰식 회색 테두리 숫자 박스) ---- */
+  if (mobileSimple && vp && pVol > 0.5){
+    const yP = yOf(vp.pocPrice);
+    if (yP >= mainR.y + 2 && yP <= mainR.y + mainR.h - 2){
+      const bhP = 17;
+      const py = reserveRightY(yP, bhP, yP < yOf(lc) ? -1 : 1);
+      if (py != null){
+        const bxP = mainR.x + mainR.w + 1, bwP = padR - 2;
+        ctx.save();
+        ctx.fillStyle = 'rgba(13,17,23,.92)';
+        roundRectPath(bxP, py - bhP / 2, bwP, bhP, 3); ctx.fill();
+        ctx.strokeStyle = 'rgba(203,213,225,.75)'; ctx.lineWidth = 1;
+        roundRectPath(bxP + 0.5, py - bhP / 2 + 0.5, bwP - 1, bhP - 1, 3); ctx.stroke();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '700 10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        const ptxt = fmtPrice(vp.pocPrice);
+        if (ctx.measureText(ptxt).width > bwP - 6) ctx.font = '700 8.5px ' + MONO;
+        ctx.fillText(ptxt, bxP + 4, py + 0.5);
+        ctx.restore();
+      }
+    }
   }
 
   /* ---- crom44 겹침 자리 (Confluence) 우측 가격축 박스 + 차트 안쪽 라벨 ---- */
@@ -3479,8 +3730,8 @@ function drawPane(pane, animOverride){
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(pTxt, bx + 4, by + 0.5);
       ctx.restore();
-      /* 차트 안쪽 라벨: 좁은 화면(폰)은 캔들 안 가리게 '지지 3'/'저항 6' 축약, 넓은 화면은 전체 라벨 */
-      if (q.zp > 0.28){
+      /* 차트 안쪽 라벨: 좁은 화면(폰)은 캔들 안 가리게 '지지 3'/'저항 6' 축약, 넓은 화면은 전체 라벨 (모바일 간단히는 숫자 박스만) */
+      if (!mobileSimple && q.zp > 0.28){
         const ty = reserveTextY(by, 14);
         if (ty != null){
           const isNarrow = mainR.w < 520;
@@ -3505,7 +3756,7 @@ function drawPane(pane, animOverride){
   }
 
   /* ---- right-aligned labels (fib · refs · clusters) with collision avoidance ---- */
-  const maxRightLabels = mainR.w < 520 ? 5 : 18;
+  const maxRightLabels = mobileSimple ? 3 : (mainR.w < 520 ? 5 : 18);
   let shownRightLabels = 0;
   labelQueue.sort((a, b) => ((a.prio ? 0 : 1) - (b.prio ? 0 : 1)) || (a.y - b.y));
   for (const lb of labelQueue){
@@ -3530,6 +3781,7 @@ function drawPane(pane, animOverride){
     drawRightPill(ty, lb.text, lb.color, useFont, useAlpha);
     shownRightLabels++;
   }
+  pane._drawStats = {mode: viewMode, mobileSimple: mobileSimple, rightBoxes: usedRightYs.length, rightLabels: shownRightLabels, ticks: ticksShown, conf: confShow.length, pocBox: !!(mobileSimple && vp)};
 
   /* ---- RSI sub panel ---- */
   ctx.save();
@@ -3553,7 +3805,7 @@ function drawPane(pane, animOverride){
     ctx.beginPath(); ctx.rect(rsiR.x, rsiR.y, rsiR.w, rsiR.h); ctx.clip();
     ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1.25; ctx.setLineDash([2, 3]); ctx.beginPath();
     let st = false;
-    for (let i = left; i <= right; i++){
+    for (let i = Math.max(left, 0); i <= dataRight; i++){
       const v = rsiArr[i]; if (v == null) continue;
       const x = xAt(i), y = rY(v);
       if (!st){ ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
@@ -3565,7 +3817,7 @@ function drawPane(pane, animOverride){
     const rsiTrendOn = state.autoDrawEnabled && an && an.rsiTrend && viewMode !== 'confluence';
     if (rsiTrendOn){
       const rt = an.rsiTrend;
-      const iExtRt = Math.max(rt.p2, right);
+      const iExtRt = Math.max(rt.p2, dataRight);
       ctx.save();
       ctx.beginPath(); ctx.rect(rsiR.x, rsiR.y, rsiR.w, rsiR.h); ctx.clip();
       ctx.strokeStyle = 'rgba(250,204,21,.62)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
@@ -3576,21 +3828,24 @@ function drawPane(pane, animOverride){
       ctx.fillStyle = '#facc15';
       ctx.beginPath(); ctx.arc(xAt(rt.p1), rY(clamp(rt.lineAt(rt.p1), 0, 100)), 2.4, 0, 6.284); ctx.fill();
       ctx.beginPath(); ctx.arc(xAt(rt.p2), rY(clamp(rt.lineAt(rt.p2), 0, 100)), 2.4, 0, 6.284); ctx.fill();
+      let breakPos = null;
       if (rt.broken){
-        const bi = (rt.breakI != null && rt.breakI >= rt.p2) ? rt.breakI : right;
-        const bx = xAt(clamp(bi, left, right));
-        const bv = rsiArr[bi] != null ? rsiArr[bi] : rt.lineAt(bi);
-        const by = rY(clamp(bv, 0, 100));
-        ctx.fillStyle = 'rgba(250,204,21,.28)'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(bx, by, 5.2, 0, 6.284); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.1;
-        ctx.beginPath(); ctx.arc(bx, by, 7.4, 0, 6.284); ctx.stroke();
+        const bi = (rt.breakI != null && rt.breakI >= rt.p2) ? rt.breakI : dataRight;
+        if (bi >= left && bi <= dataRight){
+          const bx = xAt(bi);
+          const bv = rsiArr[bi] != null ? rsiArr[bi] : rt.lineAt(bi);
+          const by = rY(clamp(bv, 0, 100));
+          ctx.fillStyle = 'rgba(250,204,21,.28)'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(bx, by, 5.2, 0, 6.284); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(bx, by, 7.4, 0, 6.284); ctx.stroke();
+          breakPos = {bi: bi, bv: bv};
+        }
       }
       ctx.restore();
-      if (rt.broken){
-        const bi = clamp((rt.breakI != null && rt.breakI >= rt.p2) ? rt.breakI : right, left, right);
-        const bv = rsiArr[bi] != null ? rsiArr[bi] : 40;
-        pill(clamp(xAt(bi), rsiR.x + 27, rsiR.x + rsiR.w - 27), clamp(rY(clamp(bv, 0, 100)) + 13, rsiR.y + 9, rsiR.y + rsiR.h - 8), '추세선 이탈', '#fde047', 'center', 'rgba(11,14,17,.85)');
+      if (breakPos){
+        const bi = breakPos.bi, bv = breakPos.bv;
+        pill(clamp(xAt(bi), rsiR.x + (mobileSimple ? 16 : 27), rsiR.x + rsiR.w - (mobileSimple ? 16 : 27)), clamp(rY(clamp(bv, 0, 100)) + 13, rsiR.y + 9, rsiR.y + rsiR.h - 8), mobileSimple ? '이탈' : '추세선 이탈', '#fde047', 'center', 'rgba(11,14,17,.85)');
       }
     }
     /* divergence */
@@ -3606,8 +3861,8 @@ function drawPane(pane, animOverride){
         ctx.strokeStyle = col; ctx.lineWidth = d.over ? 2.4 : 1.4; ctx.globalAlpha = d.over ? 1 : .85;
         ctx.beginPath(); ctx.moveTo(xAt(d.p1), y1); ctx.lineTo(xAt(d.p2), y2); ctx.stroke();
         ctx.globalAlpha = .75; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
-        if (d.fresh && right > d.p2){
-          ctx.beginPath(); ctx.moveTo(xAt(d.p2), y2); ctx.lineTo(xAt(right), rY(clamp(d.lineAt(right), 0, 100))); ctx.stroke();
+        if (d.fresh && dataRight > d.p2){
+          ctx.beginPath(); ctx.moveTo(xAt(d.p2), y2); ctx.lineTo(xAt(dataRight), rY(clamp(d.lineAt(dataRight), 0, 100))); ctx.stroke();
         }
         ctx.setLineDash([]);
         ctx.fillStyle = col;
@@ -3622,11 +3877,11 @@ function drawPane(pane, animOverride){
   }
   ctx.save();
   ctx.font = '700 10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  if (pane.rsi && pane.rsi[right] != null){
-    const baseTxt = 'RSI(14) ' + pane.rsi[right].toFixed(1);
+  if (pane.rsi && pane.rsi[dataRight] != null){
+    const baseTxt = 'RSI(14) ' + pane.rsi[dataRight].toFixed(1);
     ctx.fillStyle = '#f1f5f9';
     ctx.fillText(baseTxt, rsiR.x + 5, rsiR.y + 3);
-    const rtTop = (state.autoDrawEnabled && an && an.rsiTrend && viewMode !== 'confluence') ? an.rsiTrend : null;
+    const rtTop = (!mobileSimple && state.autoDrawEnabled && an && an.rsiTrend && viewMode !== 'confluence') ? an.rsiTrend : null;
     if (rtTop){
       const wBase = ctx.measureText(baseTxt).width;
       ctx.fillStyle = rtTop.broken ? '#fde047' : 'rgba(250,204,21,.75)';
@@ -3764,7 +4019,7 @@ function drawPane(pane, animOverride){
 
   /* ---- 상단 1줄 OHLC 바 (커서가 올라간 캔들 / 마지막 캔들) ---- */
   {
-    const ci = (pane.cross && C[pane.cross.i]) ? pane.cross.i : right;
+    const ci = (pane.cross && C[pane.cross.i]) ? pane.cross.i : dataRight;
     const cb = C[ci];
     const showBar = !!pane.cross || mainR.w >= 680;
     if (showBar && cb){
@@ -3821,6 +4076,7 @@ function updateLegend(pane, overlays, an){
     parts.push('<span style="color:#5eead4"><b>겹침</b> ' + pane._confCount + '곳</span>');
   }
   el.innerHTML = parts.join('');
+  const il = $('#anLegend'); if (il) il.innerHTML = el.innerHTML;
 }
 
 function updateTooltip(pane){
@@ -3876,11 +4132,24 @@ function updateTooltip(pane){
 function setCross(pane, x, y, tap){
   const g = pane.geo;
   if (!g || !pane.candles.length) return;
+  const dRight = (g.dataRight != null) ? g.dataRight : Math.min(g.right, pane.candles.length - 1);
+  if (dRight < g.left) return;
   const xc = clamp(x, g.padL, g.padL + g.plotW);
-  const i = clamp(g.left + Math.floor((xc - g.padL) / g.step), g.left, g.right);
+  const i = clamp(g.left + Math.floor((xc - g.padL) / g.step), g.left, dRight);
   const cy = clamp(y, 0, pane.H);
   pane.cross = {i: i, x: g.xAt(i), y: cy};
   drawPane(pane);
+}
+
+/* 팬(슬라이드) 가능 범위: 왼쪽은 과거 한계(0), 오른쪽은 마지막 봉 + 미래 빈 봉까지 */
+function panMaxRight(pane, vis){
+  const n = pane.candles.length;
+  const fut = Math.max(20, Math.round(vis || pane.barsVisible || 120));
+  return n - 1 + fut;
+}
+function scheduleDraw(pane){
+  if (pane._raf) return;
+  pane._raf = requestAnimationFrame(() => { pane._raf = 0; drawPane(pane); });
 }
 
 function zoomAt(pane, factor, xPx){
@@ -3891,9 +4160,9 @@ function zoomAt(pane, factor, xPx){
   const anchorIdx = g.left + anchorFrac * g.vis;
   let nv = clamp(Math.round(pane.barsVisible * factor), 20, Math.min(n, 520));
   let newLeft = Math.round(anchorIdx - anchorFrac * nv);
-  newLeft = clamp(newLeft, 0, Math.max(0, n - nv));
+  newLeft = clamp(newLeft, 0, Math.max(0, n - 1 + Math.max(20, nv) - nv + 1));
   pane.barsVisible = nv;
-  pane.rightIdx = Math.min(n - 1, newLeft + nv - 1);
+  pane.rightIdx = clamp(newLeft + nv - 1, nv - 1, panMaxRight(pane, nv));
   pane.cross = null;
   drawPane(pane);
 }
@@ -3929,6 +4198,7 @@ function updateAutoDrawBtns(){
   $$('.js-autodraw-replay').forEach(b => {
     b.style.display = on ? '' : 'none';
   });
+  if ($('#anAuto')) renderAnalysisSheet();
 }
 function startAutoDraw(opts){
   const panes = (opts && opts.panes) ? opts.panes : animVisiblePanes();
@@ -3987,7 +4257,38 @@ function setupPane(pane){
 function bindCanvas(pane){
   const cv = pane.canvas;
   const pointers = new Map();
-  let drag = null, pinch = null;
+  let drag = null, pinch = null, inertia = null, lastTap = null;
+  const nowMs = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+
+  /* 관성 스크롤(모멘텀) — 손을 뗀 뒤 감속하며 미래 여백까지 부드럽게 */
+  function stopInertia(){
+    if (inertia && inertia.raf){ try { cancelAnimationFrame(inertia.raf); } catch (err) {} }
+    inertia = null;
+  }
+  function startInertia(v){
+    stopInertia();
+    if (!isFinite(v) || Math.abs(v) < 0.0008) return;
+    inertia = {pos: pane.rightIdx, v: v, raf: 0, last: nowMs()};
+    const step = () => {
+      if (!inertia) return;
+      const t = nowMs();
+      const dt = Math.min(48, Math.max(4, t - inertia.last));
+      inertia.last = t;
+      const vis = pane.barsVisible;
+      const maxR = panMaxRight(pane, vis);
+      let pos = inertia.pos + inertia.v * dt;
+      if (pos < vis - 1){ pos = vis - 1; inertia.v = 0; }
+      if (pos > maxR){ pos = maxR; inertia.v = 0; }
+      inertia.pos = pos;
+      inertia.v *= Math.pow(0.93, dt / 16.7);
+      pane.rightIdx = Math.round(pos);
+      pane.cross = null;
+      drawPane(pane);
+      if (Math.abs(inertia.v) < 0.0004){ inertia = null; return; }
+      inertia.raf = requestAnimationFrame(step);
+    };
+    inertia.raf = requestAnimationFrame(step);
+  }
 
   function pinchInit(){
     const pts = Array.from(pointers.values());
@@ -4009,16 +4310,20 @@ function bindCanvas(pane){
     const n = pane.candles.length;
     const nv = clamp(Math.round(pinch.vis0 * (pinch.dist / dist)), 20, Math.min(n, 520));
     let newLeft = Math.round(anchorIdx - anchorFrac * nv);
-    newLeft = clamp(newLeft, 0, Math.max(0, n - nv));
-    pane.barsVisible = nv; pane.rightIdx = Math.min(n - 1, newLeft + nv - 1);
-    drawPane(pane);
+    const maxLeft = Math.max(0, panMaxRight(pane, nv) - nv + 1);
+    newLeft = clamp(newLeft, 0, maxLeft);
+    pane.barsVisible = nv;
+    pane.rightIdx = clamp(newLeft + nv - 1, nv - 1, panMaxRight(pane, nv));
+    pane.cross = null;
+    scheduleDraw(pane);
   }
 
   cv.addEventListener('pointerdown', e => {
+    stopInertia();
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
-    if (pointers.size === 2){ pinchInit(); drag = null; return; }
-    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, moved: false, type: e.pointerType, crossMode: (e.pointerType !== 'mouse' && !!pane.cross)};
+    if (pointers.size === 2){ pinchInit(); drag = null; lastTap = null; return; }
+    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, moved: false, type: e.pointerType, crossMode: (e.pointerType !== 'mouse' && !!pane.cross), lastT: nowMs(), vBar: 0};
   });
   cv.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect();
@@ -4036,9 +4341,18 @@ function bindCanvas(pane){
         const g = pane.geo;
         if (!g) return;
         const shift = Math.round(dx / g.step);
-        pane.rightIdx = clamp(drag.right0 - shift, Math.min(pane.candles.length - 1, pane.barsVisible - 1), pane.candles.length - 1);
+        const t = nowMs();
+        const prev = pane.rightIdx;
+        const vis = pane.barsVisible;
+        pane.rightIdx = clamp(drag.right0 - shift, vis - 1, panMaxRight(pane, vis));
+        const dt = t - drag.lastT;
+        if (dt > 0 && dt < 140){
+          const dv = (pane.rightIdx - prev) / dt;
+          drag.vBar = drag.vBar * 0.65 + dv * 0.35;
+        }
+        drag.lastT = t;
         pane.cross = null;
-        drawPane(pane);
+        scheduleDraw(pane);
       } else if (drag.type === 'mouse'){
         setCross(pane, e.clientX - r.left, e.clientY - r.top);
       }
@@ -4050,14 +4364,25 @@ function bindCanvas(pane){
     pointers.delete(e.pointerId);
     if (pinch && pointers.size < 2){ pinch = null; drag = null; return; }
     if (drag && drag.id === e.pointerId){
-      if (!drag.moved && e.type === 'pointerup'){
-        const r = cv.getBoundingClientRect();
-        const x = e.clientX - r.left, y = e.clientY - r.top;
-        if (pane.cross && e.pointerType !== 'mouse'){
-          pane.cross = null; drawPane(pane);
+      const wasMoved = drag.moved;
+      const tNow = nowMs();
+      const r = cv.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      if (!wasMoved && e.type === 'pointerup'){
+        if (e.pointerType !== 'mouse' && lastTap && (tNow - lastTap.t) < 320 && Math.hypot(x - lastTap.x, y - lastTap.y) < 26){
+          /* 더블탭 → 뷰포트 초기화 (작도 좌표는 고정) */
+          lastTap = null;
+          resetView(pane);
+        } else if (e.pointerType !== 'mouse' && pane.cross){
+          /* 십자선 표시 중 한 번 더 탭 → 해제 */
+          pane.cross = null; drawPane(pane); lastTap = null;
         } else {
+          lastTap = {t: tNow, x: x, y: y};
           setCross(pane, x, y, true);
         }
+      } else if (wasMoved && e.type === 'pointerup' && e.pointerType !== 'mouse' && (tNow - drag.lastT) < 90){
+        const v = drag.vBar;
+        if (Math.abs(v) > 0.0015) startInertia(v);
       }
       drag = null;
     }
@@ -4106,7 +4431,7 @@ async function loadPane(pane, opts){
   opts = opts || {};
   const sym = pane.symbol, iv = state.interval, seq = ++loadSeq;
   const keepView = !!opts.keepView;
-  const oldN = pane.candles.length, oldRight = pane.rightIdx, atEnd = oldRight >= oldN - 1;
+  const oldN = pane.candles.length, oldRight = pane.rightIdx, atEnd = oldN > 0 && oldRight === oldN - 1;
   pane.loading = !keepView;
   pane.error = null;
   if (!keepView) { $('.pane-msg', pane.el) && $('.pane-msg', pane.el).classList.add('show'); drawPane(pane); }
@@ -4126,7 +4451,8 @@ async function loadPane(pane, opts){
     pane.rsi = calcRSI(mk.candles.map(c => c[4]), 14);
     if (!keepView || atEnd) pane.rightIdx = mk.candles.length - 1;
     if (!keepView && !opts.keepZoom) pane.barsVisible = DEFAULT_BARS[iv] || 120;
-    pane.rightIdx = clamp(pane.rightIdx, Math.min(pane.candles.length - 1, pane.barsVisible - 1), pane.candles.length - 1);
+    const maxR1 = atEnd ? (mk.candles.length - 1) : panMaxRight(pane, pane.barsVisible || 120);
+    pane.rightIdx = clamp(pane.rightIdx, Math.min(pane.candles.length - 1, pane.barsVisible - 1), maxR1);
     pane.cross = null;
     pane.loadedAt = Date.now();
     const ind = await getIndicators(sym);
@@ -4193,6 +4519,7 @@ function setSplit(n){
   state.split = n;
   if (n === 2 && !state.panes[1].symbol) state.panes[1].symbol = 'ETHUSDT';
   document.body.className = 'split' + n;
+  syncBodyFlags();
   saveSession();
   renderChrome();
   if (n === 2 && !state.panes[1].candles.length) loadPane(state.panes[1]);
@@ -4273,10 +4600,52 @@ function updateSummary(){
   }
 }
 
+const TAB_LABEL = {watch: '와치', draw: '작도', book: '호가', chain: '온체인', ask: '질문', guide: '기준'};
+function isMobileView(){
+  try { return window.matchMedia ? window.matchMedia('(max-width: 719px)').matches : ((window.innerWidth || 1024) < 720); } catch (e) { return false; }
+}
+function syncBodyFlags(){
+  const cl = document.body.classList;
+  cl.remove('vm-simple', 'vm-all', 'vm-confluence');
+  cl.add('vm-' + (VIEW_MODES[state.viewMode] ? state.viewMode : 'simple'));
+}
+function setSheetOpen(open){
+  document.body.classList.toggle('sheet-open', !!open);
+  const t = $('#sheetTitle'); if (t) t.textContent = TAB_LABEL[state.tab] || state.tab;
+  if (open) setAnSheet(false);
+}
+function setAnSheet(open){
+  const el = $('#anSheet'); if (!el) return;
+  el.classList.toggle('open', !!open);
+  const btn = $('#mAnalyze'); if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open){ setSheetOpen(false); renderAnalysisSheet(); }
+}
+function renderAnalysisSheet(){
+  const auto = $('#anAuto'); if (!auto) return;
+  const setSw = (el, on, txt) => { if (!el) return; const s = $('.sw', el); if (s) s.classList.toggle('on', !!on); const v = $('.val', el); if (v) v.textContent = txt || ''; };
+  setSw(auto, state.autoDrawEnabled, state.autoDrawEnabled ? 'ON' : 'OFF');
+  setSw($('#anVol'), state.showVolProfile, state.showVolProfile ? 'ON' : 'OFF');
+  const gapOn = autoOn('gap');
+  setSw($('#anGap'), gapOn, gapOn ? (state.autoDrawEnabled ? 'ON' : '자동작도 OFF') : 'OFF');
+  const bm = indOn('bmsb');
+  setSw($('#anBmsb'), bm, bm ? 'ON' : 'OFF');
+  const chOn = autoOn('channel');
+  setSw($('#anChannel'), chOn, chOn ? (state.autoDrawEnabled ? 'ON' : '자동작도 OFF') : 'OFF');
+  const ws = state.split === 1 ? 'single' : ((state.panes[0].symbol === 'BTC/PAXG' && state.panes[1].symbol === 'ETHBTC') ? 'gold' : 'split');
+  $$('#anWs button').forEach(b => b.classList.toggle('on', b.dataset.ws === ws));
+  const ap = activePane();
+  const lg = $('#anLegend');
+  if (lg){
+    const src = ap && ap.el ? $('.legend', ap.el) : null;
+    lg.innerHTML = (src && src.innerHTML) ? src.innerHTML : '<span class="dim">지표 없음</span>';
+  }
+}
+
 function renderChrome(){
   const ap = activePane();
   $$('#symrow .chip[data-sym]').forEach(el => el.classList.toggle('on', el.dataset.sym === ap.symbol));
   $$('#tfrow .chip[data-tf]').forEach(el => el.classList.toggle('on', el.dataset.tf === state.interval));
+  $$('#mtfrow button[data-tf]').forEach(el => el.classList.toggle('on', el.dataset.tf === state.interval));
   $('#split1').classList.toggle('on', state.split === 1);
   $('#split2').classList.toggle('on', state.split === 2);
   $('#activeInfo').textContent = (state.split === 2 ? (state.active === 0 ? 'A 편집' : 'B 편집') + ' · ' : '') + TF_LABEL[state.interval];
@@ -4290,19 +4659,22 @@ function renderChrome(){
   renderWsTabs();
   renderChartBar();
   renderModeBar();
+  renderAnalysisSheet();
 }
 
 function renderModeBar(){
   $$('#viewmodeSeg .modebtn').forEach(b => b.classList.toggle('on', b.dataset.mode === state.viewMode));
-  const vt = $('#volProfTog'); if (vt) vt.classList.toggle('on', !!state.showVolProfile);
+  $$('.js-volprof').forEach(vt => vt.classList.toggle('on', !!state.showVolProfile));
   updateAutoDrawBtns();
   const hint = $('#modeHint');
   if (hint){ const vm = VIEW_MODES[state.viewMode] || VIEW_MODES.simple; hint.textContent = vm.hint; }
+  renderAnalysisSheet();
 }
 function setViewMode(mode){
   if (!VIEW_MODES[mode]) return;
   state.viewMode = mode;
   lsSet('view_mode', mode);
+  syncBodyFlags();
   renderModeBar();
   drawAllPanes();
   if (state.tab === 'draw') renderDrawPanel();
@@ -4722,14 +5094,21 @@ function refreshSide(){
 }
 
 function switchTab(name){
+  const mobile = isMobileView();
+  if (mobile && state.tab === name && document.body.classList.contains('sheet-open')){
+    setSheetOpen(false);
+    return;
+  }
   state.tab = name;
   $$('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   ['watch', 'draw', 'book', 'chain', 'guide', 'ask'].forEach(t => { const el = $('#tab-' + t); if (el) el.classList.toggle('hidden', t !== name); });
   const side = $('#side'), sb = $('#sideBody');
   if (side && state.sideCollapsed){ state.sideCollapsed = false; side.classList.remove('side-collapsed'); }
   if (sb) sb.scrollTop = 0;
+  if (mobile){ setSheetOpen(true); const st = $('#sheetTitle'); if (st) st.textContent = TAB_LABEL[name] || name; }
   refreshSide();
   renderChartBar();
+  renderAnalysisSheet();
 }
 
 /* ---------------------------------------------------------------- calculator */
@@ -4829,11 +5208,16 @@ function renderHeader(){
 
   const ic = $('#hdrCoin');
   if (ic){ ic.textContent = COIN_GLYPH[sym] || String(meta.label || sym).slice(0, 1); ic.style.background = COIN_BG[sym] || '#334155'; }
-  const lab = $('#hdrSymLabel'); if (lab) lab.textContent = String(meta.label || sym).replace('/', ' / ');
+  const lab = $('#hdrSymLabel');
+  if (lab){
+    const fullLab = String(meta.label || sym).replace('/', ' / ');
+    const shortLab = (sym.length > 4 && sym.slice(-4) === 'USDT') ? sym.slice(0, sym.length - 4) : String(meta.label || sym);
+    lab.innerHTML = '<span class="sym-full">' + esc(fullLab) + '</span><span class="sym-short">' + esc(shortLab) + '</span>';
+  }
   const px = $('#hsPrice'); if (px) px.textContent = price != null ? fmtPrice(price) : '—';
   const chg = (tk && tk.changePct != null) ? tk.changePct : weeklyChange(sym);
   const cg = $('#hsChg');
-  if (cg){ cg.textContent = ((tk && tk.changePct != null) ? '24h ' : '주봉 ') + pct(chg, 2); cg.className = 'hs-c mono ' + (chg != null ? (chg >= 0 ? 'up' : 'down') : 'dim'); }
+  if (cg){ cg.innerHTML = '<span class="cg-k">' + ((tk && tk.changePct != null) ? '24h ' : '주봉 ') + '</span>' + pct(chg, 2); cg.className = 'hs-c mono ' + (chg != null ? (chg >= 0 ? 'up' : 'down') : 'dim'); }
 
   const lo = tk && tk.low > 0 ? tk.low : null, hi = tk && tk.high > 0 ? tk.high : null;
   const elLo = $('#hsLow'), elHi = $('#hsHigh'), dot = $('#hsRangeDot');
@@ -4868,6 +5252,14 @@ function renderHeader(){
   }
   const st = $('#hsStance');
   if (st){ st.className = 'stance ' + ev.stance; st.textContent = STANCE[ev.stance] + ' ' + (ev.score >= 0 ? '+' : '') + ev.score; }
+  /* 모바일 1줄 배지: 펀딩 + 판단 */
+  const mf = $('#mFund');
+  if (mf){
+    if (f && f.fundingPct != null){ mf.textContent = '펀딩 ' + (f.fundingPct >= 0 ? '+' : '') + f.fundingPct.toFixed(4) + '%'; mf.className = 'm-fund mono ' + (f.fundingPct >= 0 ? 'up' : 'down'); }
+    else { mf.textContent = '펀딩 —'; mf.className = 'm-fund mono dim'; }
+  }
+  const ms = $('#mStance');
+  if (ms){ ms.className = 'stance m-stance ' + ev.stance; ms.textContent = STANCE[ev.stance] + ' ' + (ev.score >= 0 ? '+' : '') + ev.score; }
 
   const lb = $('#hdrLog'); if (lb){ lb.classList.toggle('on', !!pane.log); lb.textContent = pane.log ? 'LOG' : 'LIN'; }
 }
@@ -4925,6 +5317,7 @@ function renderWatchPanel(){
   $$('.wrow', box).forEach(b => b.addEventListener('click', () => {
     setPaneSymbol(activePane(), b.dataset.sym);
     const sb = $('#sideBody'); if (sb) sb.scrollTop = 0;
+    if (isMobileView()) setSheetOpen(false);
   }));
 }
 
@@ -5102,13 +5495,94 @@ function bindEvents(){
       lsSet('auto_draw_enabled', '1');
     }
     if (autoDrawPlaying()) finishAutoDraw(); else startAutoDraw();
+    renderAnalysisSheet();
   }));
-  const volTog = $('#volProfTog');
-  if (volTog) volTog.addEventListener('click', () => {
+  /* 볼륨 프로파일 토글: 데스크톱 모드바 + 모바일 분석 시트 공통 */
+  $$('.js-volprof').forEach(b => b.addEventListener('click', e => {
+    e.preventDefault();
     state.showVolProfile = !state.showVolProfile;
     lsSet('vol_profile', state.showVolProfile ? '1' : '0');
     renderModeBar();
+    renderAnalysisSheet();
     drawAllPanes();
+  }));
+  /* ── 모바일 하단 바 · 분석 시트 · 바텀시트 조작 ── */
+  const mtf = $('#mtfrow');
+  if (mtf) mtf.addEventListener('click', e => {
+    const b = e.target.closest('button[data-tf]');
+    if (b) setInterval(b.dataset.tf);
+  });
+  const mReset = $('#mReset');
+  if (mReset) mReset.addEventListener('click', () => {
+    for (const p of state.panes) if (state.split === 2 || p.id === 0) resetView(p);
+  });
+  const mAnalyze = $('#mAnalyze');
+  if (mAnalyze) mAnalyze.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    const sh = $('#anSheet');
+    setAnSheet(!(sh && sh.classList.contains('open')));
+  });
+  const anClose = $('#anClose');
+  if (anClose) anClose.addEventListener('click', () => setAnSheet(false));
+  const sheetClose = $('#sheetClose');
+  if (sheetClose) sheetClose.addEventListener('click', () => setSheetOpen(false));
+  document.addEventListener('click', e => {
+    const sh = $('#anSheet'); if (!sh || !sh.classList.contains('open')) return;
+    if (e.target.closest('#anSheet') || e.target.closest('#mAnalyze')) return;
+    setAnSheet(false);
+  });
+  const anWs = $('#anWs');
+  if (anWs) anWs.addEventListener('click', e => {
+    const b = e.target.closest('button[data-ws]'); if (!b) return;
+    applyWorkspace(b.dataset.ws);
+    renderAnalysisSheet();
+  });
+  const anAuto = $('#anAuto');
+  if (anAuto) anAuto.addEventListener('click', e => {
+    e.preventDefault();
+    state.autoDrawEnabled = !state.autoDrawEnabled;
+    lsSet('auto_draw_enabled', state.autoDrawEnabled ? '1' : '0');
+    if (state.autoDrawEnabled){
+      if (state.animOn) startAutoDraw();
+      else { updateAutoDrawBtns(); drawAllPanes(); }
+    } else {
+      finishAutoDraw();
+      updateAutoDrawBtns();
+      drawAllPanes();
+    }
+    renderAnalysisSheet();
+  });
+  const bindAutoTog = (el, id) => {
+    if (!el) return;
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      state.toggles['auto_' + id] = !autoOn(id);
+      lsSet('auto_' + id, state.toggles['auto_' + id] ? '1' : '0');
+      state.toggles['run_' + id] = state.toggles['auto_' + id] ? true : false;
+      if (state.hideAll) state.hideAll = false;
+      drawAllPanes();
+      if (state.tab === 'draw') renderDrawPanel();
+      renderRail();
+      renderAnalysisSheet();
+    });
+  };
+  bindAutoTog($('#anGap'), 'gap');
+  bindAutoTog($('#anChannel'), 'channel');
+  const anBmsb = $('#anBmsb');
+  if (anBmsb) anBmsb.addEventListener('click', e => {
+    e.preventDefault();
+    state.toggles['ind_bmsb'] = !indOn('bmsb');
+    lsSet('ind_bmsb', state.toggles['ind_bmsb'] ? '1' : '0');
+    drawAllPanes();
+    if (state.tab === 'draw') renderDrawPanel();
+    renderAnalysisSheet();
+  });
+  const anIndMore = $('#anIndMore');
+  if (anIndMore) anIndMore.addEventListener('click', e => {
+    e.preventDefault();
+    setAnSheet(false);
+    switchTab('draw');
+    setTimeout(() => { const t = $('#drawIndList'); if (t && t.scrollIntoView) { try { t.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch (err) {} } }, 60);
   });
   setInterval(() => { const c = $('#tickerClock'); if (c) c.textContent = kstClock(); }, 1000);
   /* 현재 봉 마감 카운트다운: 보일 때만 1초마다 가볍게 다시 그리기 */
@@ -5196,6 +5670,9 @@ async function boot(){
   state.panes[0].log = ssGet('s_p0_log', '1') === '1';
   state.panes[1].log = ssGet('s_p1_log', '1') === '1';
   document.body.className = 'split' + state.split;
+  syncBodyFlags();
+  setSheetOpen(false);
+  setAnSheet(false);
 
   for (const p of state.panes){
     p.interval = state.interval;
