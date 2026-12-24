@@ -29,12 +29,13 @@
   #app{display:flex;flex-direction:column;min-height:100vh;min-width:0;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
 
   /* ---------- 1. 워크스페이스 탭 바 (~36px) ---------- */
-  #wsbar{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:36px;background:var(--bg4);border-bottom:1px solid var(--line);padding:0 10px;padding-top:env(safe-area-inset-top);overflow:hidden}
+  #wsbar{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:30px;background:var(--bg4);border-bottom:1px solid var(--line);padding:0 10px;padding-top:env(safe-area-inset-top);overflow:hidden}
   .brand{font-weight:800;font-size:13px;letter-spacing:.1px;white-space:nowrap;display:flex;align-items:center;gap:5px;flex:0 0 auto}
   .brand .logo{display:inline-flex;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;font-size:10px;align-items:center;justify-content:center}
+  .verbadge{font-size:8.5px;font-weight:800;letter-spacing:.2px;color:#7dd3fc;border:1px solid rgba(56,189,248,.45);border-radius:6px;padding:1px 5px;margin-left:2px;background:rgba(56,189,248,.08)}
   #wstabs{display:flex;gap:2px;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none}
   #wstabs::-webkit-scrollbar{display:none}
-  .wstab{flex:0 0 auto;height:26px;padding:0 10px;border-radius:6px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;border:1px solid transparent}
+  .wstab{flex:0 0 auto;height:23px;padding:0 10px;border-radius:6px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;border:1px solid transparent}
   .wstab:hover{color:var(--txt)}
   .wstab.on{background:#161c29;border-color:var(--line2);color:#e8eaf0}
   .tinybadge{flex:0 0 auto;font-size:9.5px;font-weight:700;color:var(--muted);border:1px solid var(--line2);border-radius:10px;padding:2px 7px;white-space:nowrap}
@@ -44,11 +45,11 @@
   .tb-icon.on{color:#dbeafe;border-color:var(--blue);background:#172554}
 
   /* ---------- 2. 종목 + 실시간 핵심 수치 헤더 (~48px) ---------- */
-  #hdr{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:48px;background:var(--bg2);border-bottom:1px solid var(--line);padding:0 10px;min-width:0}
+  #hdr{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:42px;background:var(--bg2);border-bottom:1px solid var(--line);padding:0 10px;min-width:0}
   .hdr-sym{position:relative;display:flex;align-items:center;gap:6px;flex:0 0 auto}
-  .coin-ic{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#0b0e14;background:#f0b90b;flex:0 0 auto;font-family:var(--mono);line-height:1}
+  .coin-ic{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#0b0e14;background:#f0b90b;flex:0 0 auto;font-family:var(--mono);line-height:1}
   .coin-ic.sm{width:20px;height:20px;font-size:9.5px}
-  .symbtn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 8px;border:1px solid #2f4f8f;border-radius:8px;background:#101827;font-weight:800;font-size:13px;white-space:nowrap}
+  .symbtn{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 8px;border:1px solid #2f4f8f;border-radius:8px;background:#101827;font-weight:800;font-size:13px;white-space:nowrap}
   .symbtn .caret{color:var(--muted);font-size:9px}
   .sym-short{display:none}
   .symmenu{position:absolute;top:36px;left:0;z-index:60;display:none;background:#0d1117;border:1px solid var(--line2);border-radius:10px;padding:5px;box-shadow:0 12px 32px rgba(0,0,0,.6);min-width:220px}
@@ -67,7 +68,7 @@
   .hs-s{font-size:9.5px;white-space:nowrap}
   .hs-price{flex-direction:row;align-items:baseline;gap:6px;padding-right:2px}
   .hs-price .hs-k{display:none}
-  .hs-price .hs-v{font-size:19px;font-weight:800;letter-spacing:-.3px}
+  .hs-price .hs-v{font-size:17px;font-weight:800;letter-spacing:-.3px}
   .hs-price .hs-c{font-size:11.5px;font-weight:700;white-space:nowrap}
   .hs-range{min-width:160px}
   .rng{display:flex;align-items:center;gap:5px}
@@ -77,20 +78,20 @@
   .hs-stance{flex-direction:row;align-items:center;gap:5px}
   .hdr-right{display:flex;align-items:center;gap:4px;flex:0 0 auto}
   .seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden;background:var(--panel2)}
-  .segbtn{height:26px;padding:0 8px;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .segbtn{height:23px;padding:0 8px;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
   .segbtn + .segbtn{border-left:1px solid var(--line2)}
   .segbtn.on{background:#172554;color:#dbeafe}
   .logbtn2{width:auto;padding:0 8px;font-size:10px;font-weight:800;font-family:var(--mono)}
   .hdr-label{font-size:9px;color:var(--dim);white-space:nowrap}
 
   /* ---------- 3. 차트 컨트롤 툴바 (~36px) ---------- */
-  #chartbar{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:36px;background:var(--bg3);border-bottom:1px solid var(--line);padding:0 10px;min-width:0;overflow-x:auto;scrollbar-width:none}
+  #chartbar{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:30px;background:var(--bg3);border-bottom:1px solid var(--line);padding:0 10px;min-width:0;overflow-x:auto;scrollbar-width:none}
   #chartbar::-webkit-scrollbar{display:none}
-  #tfrow .chip{flex:0 0 auto;height:26px;min-height:26px;padding:0 9px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+  #tfrow .chip{flex:0 0 auto;height:23px;min-height:23px;padding:0 9px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
   #tfrow .chip:hover{color:var(--txt)}
   #tfrow .chip.on{background:#1b2436;border-color:var(--line2);color:#e8eaf0}
   .cb-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto}
-  .cb-btn{height:26px;padding:0 9px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);font-size:11px;font-weight:700;color:#c6ccda;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+  .cb-btn{height:23px;padding:0 9px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);font-size:11px;font-weight:700;color:#c6ccda;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
   .cb-btn:hover{border-color:#3a4a6a}
   .cb-btn.on{background:#172554;border-color:var(--blue);color:#dbeafe}
   .cb-btn.accent{border-color:rgba(240,185,11,.55);color:#fcd34d;background:rgba(240,185,11,.08);font-weight:800}
@@ -98,9 +99,9 @@
   #sideToggle{display:none;width:26px;padding:0;justify-content:center;font-size:11px}
 
   /* ---------- 3.5 차트 표시 모드 (간단히 | 전부 | 겹친 자리만) ---------- */
-  #modebar{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:34px;background:var(--bg2);border-bottom:1px solid var(--line);padding:3px 10px;min-width:0}
+  #modebar{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:26px;background:var(--bg2);border-bottom:1px solid var(--line);padding:1px 10px;min-width:0}
   .mode-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:#0f1420;border:1px solid var(--line);flex:0 0 auto}
-  .modebtn{height:24px;padding:0 11px;border-radius:7px;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .modebtn{height:21px;padding:0 11px;border-radius:7px;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
   .modebtn:hover{color:var(--txt)}
   .modebtn.on{background:#2a3446;color:#f1f5f9;box-shadow:inset 0 0 0 1px rgba(148,163,184,.28)}
   .modebtn.on[data-mode="all"]{background:#172554;color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(59,130,246,.5)}
@@ -499,7 +500,7 @@
 
   <!-- ============ 1. 워크스페이스 탭 바 ============ -->
   <div id="wsbar">
-    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0723</span></div>
+    <div class="brand"><span class="logo">◈</span> crom44 View <span class="verbadge" title="wedomview.com 심층 분석 기반 전면 리빌드">wedom-v1</span></div>
     <nav id="wstabs" aria-label="워크스페이스">
       <button class="wstab" data-ws="single">단일 차트</button>
       <button class="wstab" data-ws="split">BTC·ETH 분할</button>
@@ -2920,6 +2921,7 @@ function drawPane(pane, animOverride){
   if (host.clientWidth < 10 || host.clientHeight < 10) return;
   fitCanvas(pane);
   const ctx = pane.ctx, W = pane.W, H = pane.H;
+  pane._confBoxes = [];
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#0b0e11'; ctx.fillRect(0, 0, W, H);
   const C = pane.candles;
@@ -2935,7 +2937,7 @@ function drawPane(pane, animOverride){
   const viewMode = (state.viewMode && VIEW_MODES[state.viewMode]) ? state.viewMode : 'simple';
   const simpleMode = (viewMode === 'simple');
   const mobileSimple = (simpleMode && W < 720);
-  const padL = 6, padR = (W < 380 ? 58 : 64), padT = mobileSimple ? 12 : 22, padB = 18;
+  const padL = 6, padR = (W < 380 ? 60 : (W < 520 ? 64 : 70)), padT = mobileSimple ? 12 : 22, padB = 18;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const volH = Math.max(24, Math.round(plotH * 0.12));
   const gap = 7;
@@ -3043,36 +3045,71 @@ function drawPane(pane, animOverride){
     }
   }
   if (!(pmax > pmin)){ pmax = pmin * 1.02 + 1e-9; pmin = pmin * 0.98; }
-  const span0 = pmax - pmin;
-  pmin -= span0 * 0.045; pmax += span0 * 0.045;
-  const logMode = pane.log && pmin > 0;
-  let lmin = Math.log(pmin), lmax = Math.log(pmax);
-  const yScale = clamp(pane.yScale || 1, 0.25, 6);
-  if (Math.abs(yScale - 1) > 0.001){
+  /* LOG 모드는 원본 가격이 모두 양수면 항상 유지하고 패딩도 로그(배수) 공간에서 — 1M/장기 차트처럼 고저 비율이 22배를 넘어도 LOG가 선형으로 몰래 풀리지 않게 */
+  const logMode = pane.log && pmin > 0 && pmax > 0;
+  if (logMode){
+    const lg0 = Math.log(pmin), lg1 = Math.log(pmax), lpad = (lg1 - lg0) * 0.045;
+    pmin = Math.exp(lg0 - lpad); pmax = Math.exp(lg1 + lpad);
+  } else {
+    const span0 = pmax - pmin;
+    pmin -= span0 * 0.045; pmax += span0 * 0.045;
+  }
+  let lmin = Math.log(Math.max(1e-12, pmin)), lmax = Math.log(Math.max(1e-12, pmax));
+  /* 수동 가격 스케일(상하 2D 드래그 · 우측 가격축 세로 드래그) — 한 번 잡으면 좌우 팬/줌에도 세로가 1:1 고정. 더블탭·⟲·종목/타임프레임 변경 시 자동 복귀 */
+  const mY = pane.manualY;
+  if (mY && mY.log === logMode && isFinite(mY.a) && isFinite(mY.b) && mY.b > mY.a){
     if (logMode){
-      const lcMid = (lmin + lmax) / 2, half = ((lmax - lmin) / 2) * yScale;
-      lmin = lcMid - half; lmax = lcMid + half;
-      pmin = Math.exp(lmin); pmax = Math.exp(lmax);
+      if (mY.a > 0 && mY.b > 0){ lmin = mY.a; lmax = mY.b; pmin = Math.exp(lmin); pmax = Math.exp(lmax); }
     } else {
-      const pMid = (pmin + pmax) / 2, half = ((pmax - pmin) / 2) * yScale;
-      pmin = pMid - half; pmax = pMid + half;
+      pmin = mY.a; pmax = mY.b; lmin = Math.log(Math.max(1e-12, pmin)); lmax = Math.log(Math.max(1e-12, pmax));
+    }
+  } else if (pane.manualY){ pane.manualY = null; }
+  if (!pane.manualY){
+    const yScale = clamp(pane.yScale || 1, 0.25, 6);
+    if (Math.abs(yScale - 1) > 0.001){
+      if (logMode){
+        const lcMid = (lmin + lmax) / 2, half = ((lmax - lmin) / 2) * yScale;
+        lmin = lcMid - half; lmax = lcMid + half;
+        pmin = Math.exp(lmin); pmax = Math.exp(lmax);
+      } else {
+        const pMid = (pmin + pmax) / 2, half = ((pmax - pmin) / 2) * yScale;
+        pmin = pMid - half; pmax = pMid + half;
+      }
+    }
+    const yShift = clamp(pane.yShift || 0, -2.5, 2.5);
+    if (Math.abs(yShift) > 0.0001){
+      if (logMode){
+        const lSpan = lmax - lmin;
+        lmin += lSpan * yShift; lmax += lSpan * yShift;
+        pmin = Math.exp(lmin); pmax = Math.exp(lmax);
+      } else {
+        const pSpan = pmax - pmin;
+        pmin += pSpan * yShift; pmax += pSpan * yShift;
+      }
     }
   }
-  const yShift = clamp(pane.yShift || 0, -2.5, 2.5);
-  if (Math.abs(yShift) > 0.0001){
-    if (logMode){
-      const lSpan = lmax - lmin;
-      lmin += lSpan * yShift; lmax += lSpan * yShift;
-      pmin = Math.exp(lmin); pmax = Math.exp(lmax);
-    } else {
-      const pSpan = pmax - pmin;
-      pmin += pSpan * yShift; pmax += pSpan * yShift;
-    }
-  }
+  pane._view = {log: logMode, a: logMode ? lmin : pmin, b: logMode ? lmax : pmax};
   const yOf = p => logMode
     ? mainR.y + mainR.h * (1 - (Math.log(Math.max(p, 1e-12)) - lmin) / (lmax - lmin))
     : mainR.y + mainR.h * (1 - (p - pmin) / (pmax - pmin));
   const pAtY = y => { const r = 1 - (y - mainR.y) / mainR.h; return logMode ? Math.exp(lmin + r * (lmax - lmin)) : pmin + r * (pmax - pmin); };
+
+  /* 수렴 삼각 꼭짓점(두 추세선의 교차) 인덱스: 교차점에서 깔끔히 컷해 V자 폭주를 막는다 (LOG/LIN 공통) */
+  function apexCap(t, iStart, iEnd, useLog){
+    if (!(iEnd > iStart)) return iEnd;
+    const uF = i => (useLog && t.upAtLog) ? Math.log(Math.max(1e-12, t.upAtLog(i))) : (useLog ? Math.log(Math.max(1e-12, t.upAt(i))) : t.upAt(i));
+    const lF = i => (useLog && t.loAtLog) ? Math.log(Math.max(1e-12, t.loAtLog(i))) : (useLog ? Math.log(Math.max(1e-12, t.loAt(i))) : t.loAt(i));
+    const dz = i => uF(i) - lF(i);
+    const z0 = dz(iStart);
+    if (!(z0 > 0)) return iStart;
+    if (dz(iEnd) > 0) return iEnd;
+    let lo = iStart, hi = iEnd;
+    for (let k = 0; k < 36; k++){
+      const mid = (lo + hi) / 2;
+      if (dz(mid) > 0) lo = mid; else hi = mid;
+    }
+    return Math.min(iEnd, Math.max(iStart, (lo + hi) / 2));
+  }
 
   /* helper: clip draw to main rect */
   function clipMain(fn){ ctx.save(); ctx.beginPath(); ctx.rect(mainR.x, mainR.y, mainR.w, mainR.h); ctx.clip(); fn(); ctx.restore(); }
@@ -3480,8 +3517,10 @@ function drawPane(pane, animOverride){
   if (channelOn){
     const t = an.trend;
     const xEdgeC = mainR.x + mainR.w;
-    const iEndC = left + (xEdgeC - mainR.x) / step - 0.5;
+    const iEndRawC = left + (xEdgeC - mainR.x) / step - 0.5;
     const iStartC = t.startI;
+    const iEndC = apexCap(t, iStartC, iEndRawC, logMode);
+    pane._chanDbg = {iStart: Math.round(iStartC), iEndRaw: iEndRawC, iEnd: iEndC, type: t.type};
     const pC = clamp(easeOut(pTrend) * 1.05, 0, 1);
     if (pC > 0.02){
       const iCurC = iStartC + (Math.max(iEndC, iStartC) - iStartC) * pC;
@@ -3582,6 +3621,7 @@ function drawPane(pane, animOverride){
   for (let i = Math.max(left, 0); i <= dataRight; i++) if (C[i][5] > vmax) vmax = C[i][5];
   if (vmax > 0){
     ctx.save();
+    ctx.beginPath(); ctx.rect(volR.x, volR.y, volR.w, volR.h); ctx.clip();
     for (let i = Math.max(left, 0); i <= dataRight; i++){
       const v = C[i][5], h = Math.max(1, (v / vmax) * (volR.h - 2));
       const up = C[i][4] >= C[i][1];
@@ -3610,17 +3650,19 @@ function drawPane(pane, animOverride){
     ctx.restore();
   });
 
-  /* ---- dynamic overlays ---- */
-  for (const o of overlays){
-    ctx.save();
-    ctx.strokeStyle = o.def.color; ctx.lineWidth = 1.25; if (o.def.dash) ctx.setLineDash(o.def.dash);
-    ctx.beginPath(); let started = false;
-    for (const pt of o.pts){
-      const x = xAt(pt.i), y = yOf(pt.v);
-      if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+  /* ---- dynamic overlays (clip main: 캔들·VOL·RSI 영역 침범 금지) ---- */
+  clipMain(() => {
+    for (const o of overlays){
+      ctx.save();
+      ctx.strokeStyle = o.def.color; ctx.lineWidth = 1.25; if (o.def.dash) ctx.setLineDash(o.def.dash);
+      ctx.beginPath(); let started = false;
+      for (const pt of o.pts){
+        const x = xAt(pt.i), y = yOf(pt.v);
+        if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
     }
-    ctx.stroke(); ctx.restore();
-  }
+  });
 
   /* ---- trendlines / channel (우측 가격축까지 연장 + 좌→우 스트로크) ---- */
   if (trendOn){
@@ -3631,16 +3673,8 @@ function drawPane(pane, animOverride){
     const uFn = i => (logMode && t.upAtLog) ? t.upAtLog(i) : t.upAt(i);
     const lFn = i => (logMode && t.loAtLog) ? t.loAtLog(i) : t.loAt(i);
     /* 두 선이 교차(수렴 삼각)하면 꼭짓점까지만 그려 반대편으로 V자 폭주하는 것을 방지 */
-    let iCap = iEnd;
-    if (uFn(iStart) > lFn(iStart)){
-      const sU = (logMode && t.upAtLog) ? Math.log(t.h2.p / Math.max(1e-9, t.h1.p)) / Math.max(1e-9, t.h2.i - t.h1.i) : t.uSlope;
-      const sL = (logMode && t.loAtLog) ? Math.log(t.l2.p / Math.max(1e-9, t.l1.p)) / Math.max(1e-9, t.l2.i - t.l1.i) : t.lSlope;
-      if (sU < sL){
-        const d0 = (logMode && t.upAtLog) ? (Math.log(uFn(iStart)) - Math.log(lFn(iStart))) : (uFn(iStart) - lFn(iStart));
-        const iApex = iStart + d0 / (sL - sU);
-        if (iApex > iStart) iCap = Math.min(iEnd, iApex);
-      }
-    }
+    const iCap = apexCap(t, iStart, iEnd, logMode);
+    pane._trendDbg = {iStart: Math.round(iStart), iEnd: iEnd, iCap: iCap, type: t.type, breakout: t.breakout};
     const iCur = iStart + Math.max(0, iCap - iStart) * easeOut(pTrend);
     clipMain(() => {
       if (pTrend > 0){
@@ -3682,10 +3716,10 @@ function drawPane(pane, animOverride){
         }
       }
     });
-    if (pTrend > 0.83){
-      const yU = yOf(t.upAt(iEnd)), yL = yOf(t.loAt(iEnd));
-      if (yU > mainR.y && yU < mainR.y + mainR.h) levelHits.push({y: yU, price: t.upAt(iEnd), title: '추세 채널 상단', color: '#60a5fa', src: '추세선/채널 · ' + t.typeLabel + ' · 연장값'});
-      if (yL > mainR.y && yL < mainR.y + mainR.h) levelHits.push({y: yL, price: t.loAt(iEnd), title: '추세 채널 하단', color: '#a78bfa', src: '추세선/채널 · ' + t.typeLabel + ' · 연장값'});
+    if (pTrend > 0.83 && iCap > iStart){
+      const yU = yOf(uFn(iCap)), yL = yOf(lFn(iCap));
+      if (yU > mainR.y && yU < mainR.y + mainR.h) levelHits.push({y: yU, price: uFn(iCap), title: '추세 채널 상단', color: '#60a5fa', src: '추세선/채널 · ' + t.typeLabel + ' · 연장값'});
+      if (yL > mainR.y && yL < mainR.y + mainR.h) levelHits.push({y: yL, price: lFn(iCap), title: '추세 채널 하단', color: '#a78bfa', src: '추세선/채널 · ' + t.typeLabel + ' · 연장값'});
     }
   }
 
@@ -3695,22 +3729,23 @@ function drawPane(pane, animOverride){
     const col = lc >= prevClose ? upCol : dnCol;
     ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = .8; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
     ctx.beginPath(); ctx.moveTo(mainR.x, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke(); ctx.restore();
-    /* 우측 가격축 박스: 현재가 + 캔들 마감 카운트다운 */
-    const bx = mainR.x + mainR.w + 1, bw = padR - 2, bh = 28;
+    /* 우측 가격축 박스: 현재가(n-1 고정) + 캔들 마감 카운트다운 */
+    const bx = mainR.x + mainR.w + 1, bw = padR - 2, bh = 25;
     const slotY = reserveRightY(y, bh);
     const boxTop = (slotY == null ? clamp(y, mainR.y + bh / 2, Math.max(mainR.y + bh / 2, mainR.y + mainR.h - bh / 2)) : slotY) - bh / 2;
     ctx.save();
     ctx.fillStyle = col; roundRectPath(bx, boxTop, bw, bh, 3); ctx.fill();
     const txt = fmtPrice(lc); ctx.font = '700 10px ' + MONO;
+    if (ctx.measureText(txt).width > bw - 7) ctx.font = '700 8.5px ' + MONO;
     ctx.fillStyle = '#0b0e11'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(txt, bx + 4, boxTop + 9);
+    ctx.fillText(txt, bx + 4, boxTop + 8.5);
     const lastBar = C[n - 1];
     const closeMs = lastBar ? candleCloseMs(lastBar[0], pane.interval) : null;
     if (closeMs != null){
       const cd = fmtCountdown(closeMs - Date.now());
       if (cd){
-        ctx.font = '600 8.5px ' + MONO; ctx.fillStyle = 'rgba(11,14,17,.82)';
-        ctx.fillText(cd, bx + 4, boxTop + 20.5);
+        ctx.font = '600 8px ' + MONO; ctx.fillStyle = 'rgba(11,14,17,.82)';
+        ctx.fillText(cd, bx + 4, boxTop + 19);
       }
     }
     ctx.restore();
@@ -3740,7 +3775,7 @@ function drawPane(pane, animOverride){
 
   /* ---- crom44 겹침 자리 (Confluence) 우측 가격축 박스 + 차트 안쪽 라벨 ---- */
   if (confShow.length){
-    const placed = [];
+    const placed = pane._confBoxes = [];
     confShow.forEach((cz, k) => {
       const zp = confProgs[k] != null ? confProgs[k] : 1;
       if (zp <= 0.03) return;
@@ -3857,7 +3892,7 @@ function drawPane(pane, animOverride){
     drawRightPill(ty, lb.text, lb.color, useFont, useAlpha);
     shownRightLabels++;
   }
-  pane._drawStats = {mode: viewMode, mobileSimple: mobileSimple, simpleMode: simpleMode, rightBoxes: usedRightYs.length, rightLabels: shownRightLabels, ticks: ticksShown, conf: confShow.length, pocBox: !!(simpleMode && vp), tickYs: tickLabels.map(tl => Math.round(tl.y)), boxYs: usedRightYs.map(u => Math.round(u.y))};
+  pane._drawStats = {mode: viewMode, mobileSimple: mobileSimple, simpleMode: simpleMode, rightBoxes: usedRightYs.length, rightLabels: shownRightLabels, ticks: ticksShown, conf: confShow.length, pocBox: !!(simpleMode && vp), tickYs: tickLabels.map(tl => Math.round(tl.y)), boxYs: usedRightYs.map(u => Math.round(u.y)), confBoxes: (pane._confBoxes || []).map(q => ({yTrue: Math.round(q.yTrue), by: Math.round(q.by), isSup: q.isSup})), view: pane._view ? {log: pane._view.log, a: pane._view.a, b: pane._view.b} : null};
 
   /* ---- RSI sub panel ---- */
   ctx.save();
@@ -4247,6 +4282,7 @@ function resetView(pane){
   pane.rightIdx = pane.candles.length - 1;
   pane.yScale = 1;
   pane.yShift = 0;
+  pane.manualY = null;
   pane.cross = null;
   drawPane(pane);
 }
@@ -4368,6 +4404,20 @@ function bindCanvas(pane){
     inertia.raf = requestAnimationFrame(step);
   }
 
+  /* 현재 화면의 가격 시야(LOG면 로그값, LIN이면 가격) — 세로 1:1 팬·가격축 스케일의 기준 */
+  function curView(){
+    const v = pane._view;
+    if (v && isFinite(v.a) && isFinite(v.b) && v.b > v.a) return {log: !!v.log, a: v.a, b: v.b};
+    return null;
+  }
+  function makeDrag(id, x, y, type, onYAxis){
+    const g = pane.geo;
+    const r = cv.getBoundingClientRect();
+    const f = g ? clamp((y - r.top - g.mainR.y) / Math.max(1, g.mainR.h), 0, 1) : 0.5;
+    return {id: id, x0: x, y0: y, right0: pane.rightIdx, vis0: pane.barsVisible, view0: curView(), anchorF: f,
+      onYAxis: !!onYAxis, moved: false, type: type, crossMode: false, lastT: nowMs(), vBar: 0};
+  }
+
   function pinchInit(){
     const pts = Array.from(pointers.values());
     if (pts.length < 2) return;
@@ -4378,7 +4428,8 @@ function bindCanvas(pane){
       const cx0 = (pts[0].x + pts[1].x) / 2 - cv.getBoundingClientRect().left;
       anchorIdx = g.left + ((cx0 - g.padL) / Math.max(1, g.step)) - 0.5;   /* 핀치 시작 시 두 손가락 중간의 캔들(분수 인덱스) */
     }
-    pinch = {dist: Math.max(10, Math.hypot(dx, dy)), vis0: pane.barsVisible, anchorIdx: anchorIdx};
+    pinch = {dist: Math.max(10, Math.hypot(dx, dy)), vis0: pane.barsVisible, anchorIdx: anchorIdx,
+      cy0: (pts[0].y + pts[1].y) / 2, view0: curView()};
   }
   function pinchMove(){
     if (!pinch) return;
@@ -4388,6 +4439,7 @@ function bindCanvas(pane){
     const dist = Math.max(10, Math.hypot(dx, dy));
     const g = pane.geo; if (!g) return;
     const cx = (pts[0].x + pts[1].x) / 2 - cv.getBoundingClientRect().left;
+    const cy = (pts[0].y + pts[1].y) / 2;
     const n = pane.candles.length;
     const nv = clamp(Math.round(pinch.vis0 * (pinch.dist / dist)), 20, Math.min(n, 520));
     /* 새 step 기준으로 "중간 지점 화면 위치"에 시작 앵커 캔들이 그대로 머물도록 newLeft 계산 */
@@ -4399,36 +4451,55 @@ function bindCanvas(pane){
     newLeft = clamp(newLeft, 0, maxLeft);
     pane.barsVisible = nv;
     pane.rightIdx = clamp(newLeft + nv - 1, nv - 1, panMaxRight(pane, nv));
+    /* 두 손가락을 함께 위/아래로 움직이면 세로도 1:1 팬 (웨돔뷰/트레이딩뷰 동일) */
+    if (pinch.view0 && Math.abs(cy - pinch.cy0) > 1){
+      const v0 = pinch.view0, span = v0.b - v0.a;
+      const d = ((cy - pinch.cy0) / Math.max(80, g.mainR.h)) * span;
+      pane.manualY = {log: v0.log, a: v0.a + d, b: v0.b + d};
+    }
     pane.cross = null;
     scheduleDraw(pane);
   }
 
   cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     stopInertia();
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     const tDown = nowMs();
+    /* 유령 터치(pointercancel/lostpointercapture 누락) 차단: 오래된 포인터 기록 정리 */
     for (const [pid, pt] of Array.from(pointers.entries())){
-      if (tDown - (pt.t || 0) > 1500) pointers.delete(pid);
+      if (tDown - (pt.t || 0) > 900) pointers.delete(pid);
     }
-    pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, t: tDown});
+    pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, t: tDown, type: e.pointerType || 'touch'});
     if (pointers.size === 2){ pinchInit(); drag = null; lastTap = null; return; }
-    if (pointers.size > 2){ pointers.clear(); pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, t: tDown}); pinch = null; }
+    if (pointers.size > 2){ pointers.clear(); pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, t: tDown, type: e.pointerType || 'touch'}); pinch = null; }
     const r = cv.getBoundingClientRect();
     const lx = e.clientX - r.left;
-    const onYAxis = !!(pane.geo && lx >= pane.geo.mainR.x + pane.geo.mainR.w + 2);
-    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, yShift0: pane.yShift || 0, onYAxis: onYAxis, moved: false, type: e.pointerType, crossMode: false, lastT: tDown, vBar: 0};
+    /* 오른쪽 가격 숫자 칸(축)과 차트 안쪽 드래그 영역 완전 분리 */
+    const onYAxis = !!(pane.geo && lx >= pane.geo.mainR.x + pane.geo.mainR.w - 1);
+    drag = makeDrag(e.pointerId, e.clientX, e.clientY, e.pointerType || 'mouse', onYAxis);
   });
+
   cv.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect();
-    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, t: nowMs()});
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, t: nowMs(), type: e.pointerType || 'touch'});
     if (pinch && pointers.size === 2){ pinchMove(); return; }
     if (drag && drag.id === e.pointerId){
       const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
-      if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
+      if (!drag.moved && Math.hypot(dx, dy) > 3) drag.moved = true;
       if (drag.moved){
-        /* 오른쪽 가격축(Y축) 세로 드래그 → 가격 스케일 확대/축소 */
+        const g = pane.geo;
+        const v0 = drag.view0;
         if (drag.onYAxis){
-          pane.yScale = clamp((drag.yScale0 || 1) * Math.exp(dy * 0.008), 0.25, 6);
+          /* 오른쪽 가격 숫자 칸 세로 드래그 = Y축(가격) 스케일 확대/축소 — 드래그 시작 지점의 가격 고정 */
+          if (v0){
+            const f = drag.anchorF, span = v0.b - v0.a;
+            const s = clamp(Math.exp(dy * 0.008), 0.08, 12);
+            const span1 = span * s;
+            const anchorVal = v0.b - f * span;
+            const a1 = anchorVal - f * span1, b1 = anchorVal + (1 - f) * span1;
+            if (isFinite(a1) && isFinite(b1) && b1 > a1) pane.manualY = {log: v0.log, a: a1, b: b1};
+          }
           pane.cross = null;
           scheduleDraw(pane);
           return;
@@ -4438,15 +4509,19 @@ function bindCanvas(pane){
           setCross(pane, e.clientX - r.left, e.clientY - r.top);
           return;
         }
-        const g = pane.geo;
         if (!g) return;
         const shift = Math.round(dx / g.step);
         const t = nowMs();
         const prev = pane.rightIdx;
         const vis = pane.barsVisible;
         pane.rightIdx = clamp(drag.right0 - shift, vis - 1, panMaxRight(pane, vis));
-        /* 상하 자유 이동(2D 팬): 손가락을 아래로 끌면 차트도 아래로, 위로 끌면 위로 1:1 이동 */
-        pane.yShift = clamp((drag.yShift0 || 0) + (dy / Math.max(80, g.mainR.h)), -2.5, 2.5);
+        /* 상하 자유 이동(2D 팬): 손가락을 아래로 끌면 차트도 아래로 정확히 1:1 px, 위로 끌면 위로 */
+        if (v0 && Math.abs(dy) > 2){
+          const h = Math.max(80, g.mainR.h);
+          const span = v0.b - v0.a;
+          const d = (dy / h) * span;
+          pane.manualY = {log: v0.log, a: v0.a + d, b: v0.b + d};
+        }
         const dt = t - drag.lastT;
         if (dt > 0 && dt < 140){
           const dv = (pane.rightIdx - prev) / dt;
@@ -4462,14 +4537,16 @@ function bindCanvas(pane){
     }
     if (e.pointerType === 'mouse') setCross(pane, e.clientX - r.left, e.clientY - r.top);
   });
+
   function endHandler(e){
     if (e.type === 'pointercancel'){ pointers.clear(); pinch = null; drag = null; return; }
     pointers.delete(e.pointerId);
     if (pinch && pointers.size < 2){
       pinch = null;
       if (pointers.size === 1){
+        /* 두 손가락 중 하나만 남으면 즉시 1손가락 팬으로 이어받기(남은 손가락의 실제 타입·좌표 기준) */
         const [remId, remPt] = pointers.entries().next().value;
-        drag = {id: remId, x0: remPt.x, y0: remPt.y, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, yShift0: pane.yShift || 0, onYAxis: false, moved: false, type: e.pointerType, crossMode: false, lastT: nowMs(), vBar: 0};
+        drag = makeDrag(remId, remPt.x, remPt.y, remPt.type || 'touch', false);
       } else {
         drag = null;
       }
@@ -4482,7 +4559,7 @@ function bindCanvas(pane){
       const x = e.clientX - r.left, y = e.clientY - r.top;
       if (!wasMoved && e.type === 'pointerup'){
         if (e.pointerType !== 'mouse' && lastTap && (tNow - lastTap.t) < 320 && Math.hypot(x - lastTap.x, y - lastTap.y) < 26){
-          /* 더블탭 → 뷰포트 초기화 (작도 좌표는 고정) */
+          /* 더블탭 → 자동 스케일 + 최신 봉 + 우측 미래 여백 리셋 (작도 좌표는 고정) */
           lastTap = null;
           resetView(pane);
         } else if (e.pointerType !== 'mouse' && pane.cross){
@@ -4501,6 +4578,12 @@ function bindCanvas(pane){
   }
   cv.addEventListener('pointerup', endHandler);
   cv.addEventListener('pointercancel', endHandler);
+  cv.addEventListener('lostpointercapture', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pinch && pointers.size < 2) pinch = null;
+    if (drag && drag.id === e.pointerId) drag = null;
+  });
   cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag){ pane.cross = null; drawPane(pane); } });
   cv.addEventListener('wheel', e => {
     e.preventDefault();
@@ -4509,7 +4592,15 @@ function bindCanvas(pane){
   }, {passive: false});
   cv.addEventListener('dblclick', () => resetView(pane));
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  /* 앱 전환·창 포커스 이탈 시 남아 있던 터치 기록 전부 폐기 */
+  const dropPointers = () => { pointers.clear(); pinch = null; drag = null; stopInertia(); };
+  try {
+    window.addEventListener('blur', dropPointers);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) dropPointers(); });
+  } catch (e) {}
 }
+
+
 
 function getIndicators(sym){
   if (indCache[sym]) return indCache[sym];
@@ -4562,6 +4653,7 @@ async function loadPane(pane, opts){
     if (iv === '1w') weeklyCache[sym] = mk.candles;
     pane.rsi = calcRSI(mk.candles.map(c => c[4]), 14);
     if (!keepView || atEnd) pane.rightIdx = mk.candles.length - 1;
+    if (!keepView) pane.manualY = null;
     if (!keepView && !opts.keepZoom) pane.barsVisible = DEFAULT_BARS[iv] || 120;
     const maxR1 = atEnd ? (mk.candles.length - 1) : panMaxRight(pane, pane.barsVisible || 120);
     pane.rightIdx = clamp(pane.rightIdx, Math.min(pane.candles.length - 1, pane.barsVisible - 1), maxR1);
