@@ -104,7 +104,22 @@
   .modebtn.on{background:#2a3446;color:#f1f5f9;box-shadow:inset 0 0 0 1px rgba(148,163,184,.28)}
   .modebtn.on[data-mode="all"]{background:#172554;color:#dbeafe;box-shadow:inset 0 0 0 1px rgba(59,130,246,.5)}
   .modebtn.on[data-mode="confluence"]{background:#12332b;color:#5eead4;box-shadow:inset 0 0 0 1px rgba(45,212,191,.45)}
-  .mode-hint{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .mode-hint{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  #modebar{overflow-x:auto;scrollbar-width:none}
+  #modebar::-webkit-scrollbar{display:none}
+  /* 자동작도 재생 버튼 + 볼륨 프로파일 토글 */
+  .cb-btn.autodraw{border-color:rgba(56,189,248,.6);color:#7dd3fc;background:rgba(56,189,248,.10);font-weight:800}
+  .cb-btn.autodraw:hover{border-color:#38bdf8}
+  .cb-btn.autodraw.playing{background:rgba(56,189,248,.24);border-color:#38bdf8;color:#e0f2fe}
+  .mp-tog{flex:0 0 auto;height:24px;padding:0 9px;border-radius:7px;font-size:10.5px;font-weight:700;color:var(--dim);border:1px solid var(--line);background:#0f1420;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .mp-tog:hover{color:var(--txt)}
+  .mp-tog.on{color:#cbd5e1;border-color:var(--line2);background:#1b2436}
+  .mp-tog i{width:6px;height:6px;border-radius:50%;background:#475569;display:inline-block}
+  .mp-tog.on i{background:#38bdf8}
+  .mp-tog.autodraw{color:#7dd3fc;border-color:rgba(56,189,248,.55);background:rgba(56,189,248,.10);font-weight:800}
+  .mp-tog.autodraw.playing{background:rgba(56,189,248,.24);border-color:#38bdf8;color:#e0f2fe}
+  .mp-tog.autodraw.playing .ad-ic{animation:adpulse .8s ease-in-out infinite}
+  @keyframes adpulse{0%,100%{opacity:1}50%{opacity:.3}}
 
   /* ---------- 4. 메인 워크스페이스 ---------- */
   #main{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
@@ -131,7 +146,8 @@
   .chart-top{position:absolute;left:6px;top:3px;right:58px;display:flex;align-items:center;gap:4px;z-index:3;pointer-events:none;min-width:0}
   .pilltog{pointer-events:auto;flex:0 0 auto;font-size:9px;font-weight:700;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:1px 4px;background:rgba(13,17,23,.8);line-height:1.25}
   .pilltog.off{color:#60a5fa;border-color:#2f4f8f}
-  .legend{display:flex;flex-wrap:nowrap;gap:3px;font-size:9px;font-family:var(--mono);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.95);min-width:0}
+  .legend{display:flex;flex-wrap:nowrap;gap:3px;font-size:9px;font-family:var(--mono);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.95);min-width:0;flex:1}
+  .pane-chart.crossing .legend{display:none}
   .legend span{background:rgba(13,17,23,.78);border:1px solid var(--line);border-radius:4px;padding:1px 4px;white-space:nowrap;color:var(--muted)}
   .legend b{font-weight:700}
   .pills-off .legend{display:none}
@@ -139,6 +155,12 @@
   .tooltip .tt-date{font-weight:700;color:var(--txt);margin-bottom:3px;font-size:10px}
   .tooltip .tt-row{display:flex;justify-content:space-between;gap:10px;color:var(--muted);line-height:1.45}
   .tooltip .tt-row b{color:var(--txt);font-weight:600}
+  /* 레벨 근접 플로팅 카드 (겹침·피보·기준선·POC) */
+  .lvl-tip{position:absolute;z-index:7;display:none;pointer-events:none;background:rgba(12,16,23,.95);border:1px solid #64748b;border-radius:8px;padding:5px 9px 6px;font-family:var(--sans);box-shadow:0 8px 22px rgba(0,0,0,.55);max-width:230px}
+  .lvl-tip .lt-h{font-size:10.5px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+  .lvl-tip .lt-p{font-family:var(--mono);font-size:12px;font-weight:800;color:#f1f5f9;line-height:1.35;white-space:nowrap}
+  .lvl-tip .lt-p span{font-size:10px;font-weight:700}
+  .lvl-tip .lt-s{font-size:9px;color:var(--muted);line-height:1.35;margin-top:1px;white-space:normal;word-break:break-word}
   .pane-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);background:rgba(11,14,20,.6);text-align:center;padding:20px}
   .pane-msg.show{display:flex}
   .spin{width:16px;height:16px;border:2px solid var(--line2);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite}
@@ -452,6 +474,7 @@
     <div class="grow"></div>
     <div class="cb-actions">
       <button class="cb-btn" id="cbIndicators" data-side="draw" data-focus="ind">지표</button>
+      <button class="cb-btn autodraw js-autodraw" type="button" title="자동작도 애니메이션 재생 (다시 보기)"><span class="ad-ic">▶</span> 자동작도</button>
       <button class="cb-btn accent" id="cbDraw" data-side="draw" data-focus="auto">★ crom44 작도</button>
       <button class="cb-btn" id="cbChain" data-side="chain">온체인</button>
       <button class="cb-btn" id="cbAsk" data-side="ask">질문</button>
@@ -466,6 +489,8 @@
       <button class="modebtn" type="button" data-mode="all">전부</button>
       <button class="modebtn" type="button" data-mode="confluence">겹친 자리만</button>
     </div>
+    <button class="mp-tog autodraw js-autodraw" type="button" title="자동작도 애니메이션 재생 (다시 보기)"><span class="ad-ic">▶</span> 자동작도</button>
+    <button class="mp-tog on" id="volProfTog" type="button" title="왼쪽 볼륨 프로파일 표시/숨김"><i></i> 볼륨 프로파일</button>
     <span class="mode-hint" id="modeHint"></span>
   </div>
 
@@ -521,6 +546,7 @@
             <div class="legend"></div>
           </div>
           <div class="tooltip"></div>
+          <div class="lvl-tip"></div>
           <div class="pane-msg"><div class="spin"></div><div class="msg-t">불러오는 중…</div></div>
         </div>
       </div>
@@ -541,6 +567,7 @@
             <div class="legend"></div>
           </div>
           <div class="tooltip"></div>
+          <div class="lvl-tip"></div>
           <div class="pane-msg"><div class="spin"></div><div class="msg-t">불러오는 중…</div></div>
         </div>
       </div>
@@ -569,6 +596,7 @@
           <button class="swrow" id="rowRefs"><span class="dot" style="background:#94a3b8"></span><span class="nm">기준선 자동작도 표시</span><span class="val"></span><span class="sw"></span></button>
           <div id="drawRefList"></div>
           <div class="sect-title">자동작도 <span class="badge">보이는 차트 구간 기준</span></div>
+          <button class="swrow" id="rowAutoAnim"><span class="dot" style="background:#38bdf8"></span><span class="nm">자동작도 애니메이션 자동재생</span><span class="val"></span><span class="sw"></span></button>
           <div id="drawAutoList"></div>
           <div id="calcBox"></div>
         </div>
@@ -1365,13 +1393,17 @@ const AUTO_DEFS = {
 
 /* 차트 표시 모드: 간단히(기본) / 전부 / 겹친 자리만 */
 const VIEW_MODES = {
-  simple:     {label: '간단히', hint: '핵심 이평(20W/200W/365W) + 강한 겹침 자리'},
-  all:        {label: '전부', hint: '켜진 작도 전부 + 겹침 자리'},
-  confluence: {label: '겹친 자리만', hint: '2개 이상 겹치는 자리만 표시'}
+  simple:     {label: '간단히', hint: '핵심 이평(20W/200W/365W) + 자동작도(볼륨 프로파일·피보나치·추세선·겹침 구역)'},
+  all:        {label: '전부', hint: '켜진 작도 전부 + 피보·기준선·스윙·겹침 자리 가격 라벨'},
+  confluence: {label: '겹친 자리만', hint: '2개 이상 겹치는 자리 + 볼륨 프로파일'}
 };
 const CORE_EMA_IDS = ['ema20w', 'ema200w', 'ema365w'];
 const CONF_TOL = 0.015;   // 서로 1.5% 이내면 같은 자리로 클러스터링
 const CONF_FIB_RATIOS = [0.382, 0.5, 0.618, 0.786, 1.0, 1.618];
+/* 자동작도 애니메이션·미래 여백·볼륨 프로파일 설정 */
+const ANIM_DUR = 2800;         // 자동작도 타임라인(ms) ~2.8초
+const RIGHT_PAD_FRAC = 0.22;   // 차트 오른쪽 미래 여백 비율(플롯 폭의 22% → 마지막 캔들이 ~78% 지점)
+const VOL_BUCKETS = 32;        // 볼륨 프로파일 가격 버킷 수
 const CONF_IND_DEFS = [
   ['ema20w', '20W EMA', '#f0b90b'], ['ema60w', '60W EMA', '#ff8c42'], ['ema120w', '120W EMA', '#c084fc'],
   ['ema200w', '200W EMA', '#ff4d8d'], ['ema365w', '365W EMA', '#22d3ee'], ['ma365w', '365W MA', '#60a5fa'],
@@ -1404,6 +1436,8 @@ const state = {
   tab: 'watch',
   viewMode: 'simple',
   hideAll: false,
+  animOn: true,          // 자동작도 자동재생(localStorage cv_auto_draw_anim)
+  showVolProfile: true,  // 왼쪽 볼륨 프로파일 표시(localStorage cv_vol_profile)
   savedToggles: null,
   sideCollapsed: false,
   panes: [
@@ -2015,6 +2049,105 @@ function paneLastClose(pane){
   const r = pane.rightIdx == null ? pane.candles.length - 1 : clamp(pane.rightIdx, 0, pane.candles.length - 1);
   return pane.candles[r] ? pane.candles[r][4] : null;
 }
+/* ---- 겹침 구역 테스트(버팀/돌파) 감지 ---- */
+function confluenceStats(C, left, right, level, lc){
+  const tol = level * 0.0045;
+  const hiL = level + tol, loL = level - tol;
+  const eps = [];
+  let i = left;
+  while (i <= right){
+    if (C[i][3] <= hiL && C[i][2] >= loL){
+      let j = i;
+      while (j + 1 <= right && C[j + 1][3] <= hiL && C[j + 1][2] >= loL) j++;
+      const before = i > 0 ? C[i - 1][4] : C[i][1];
+      const side = before < level ? 'resistance' : 'support';
+      const afterBar = j < right ? C[j + 1] : C[j];
+      const after = afterBar[4];
+      const broke = side === 'resistance' ? (after > hiL) : (after < loL);
+      eps.push({i: i, j: j, side: side, broke: broke});
+      i = j + 2;
+    } else i++;
+  }
+  let resN = 0, supN = 0;
+  for (const e of eps){ if (e.side === 'resistance') resN++; else supN++; }
+  let role;
+  if (resN > supN) role = 'resistance';
+  else if (supN > resN) role = 'support';
+  else role = level <= lc ? 'support' : 'resistance';
+  let defends = 0, lastBroke = false, brokeOnce = false;
+  for (const e of eps){
+    if (e.side !== role) continue;
+    if (e.broke){ lastBroke = true; brokeOnce = true; }
+    else { defends++; lastBroke = false; }
+  }
+  const curBroken = role === 'resistance' ? (lc > hiL) : (lc < loL);
+  return {role: role, defends: defends, broken: curBroken && (lastBroke || brokeOnce), tests: eps.length};
+}
+function confLabel(cz){
+  const base = (cz.side === 'resistance' ? '저항' : '지지') + ' 겹침 ' + cz.count;
+  let s = base;
+  if (cz.defends > 0) s += ' · 버팀 ' + cz.defends;
+  if (cz.broken) s += ' 뒤 ' + (cz.side === 'resistance' ? '뚫림' : '이탈');
+  return s;
+}
+
+/* ---- 좌측 수평 볼륨 프로파일 (보이는 캔들 가격대별 거래량 분포) ---- */
+function computeVolProfile(C, left, right, buckets){
+  buckets = buckets || VOL_BUCKETS;
+  if (!C || right < left) return null;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = left; i <= right; i++){
+    if (C[i][3] < lo) lo = C[i][3];
+    if (C[i][2] > hi) hi = C[i][2];
+  }
+  if (!(hi > lo) || !isFinite(lo) || !isFinite(hi)) return null;
+  const rows = new Array(buckets).fill(0);
+  for (let i = left; i <= right; i++){
+    const tpv = (C[i][2] + C[i][3] + C[i][4]) / 3;
+    let b = Math.floor((tpv - lo) / (hi - lo) * buckets);
+    b = clamp(b, 0, buckets - 1);
+    rows[b] += (C[i][5] || 0);
+  }
+  let maxV = 0, poc = 0, total = 0;
+  for (let b = 0; b < buckets; b++){ total += rows[b]; if (rows[b] > maxV){ maxV = rows[b]; poc = b; } }
+  if (!(maxV > 0)) return null;
+  let up = poc, dn = poc, vaSum = rows[poc];
+  while (vaSum < total * 0.7 && (up < buckets - 1 || dn > 0)){
+    const u = up < buckets - 1 ? rows[up + 1] : -1;
+    const d = dn > 0 ? rows[dn - 1] : -1;
+    if (u >= d){ up++; vaSum += Math.max(0, u); } else { dn--; vaSum += Math.max(0, d); }
+  }
+  const rowH = (hi - lo) / buckets;
+  return {lo: lo, hi: hi, rows: rows, maxV: maxV, poc: poc, vaUp: up, vaDn: dn, buckets: buckets, rowH: rowH,
+    pocPrice: lo + (poc + 0.5) * rowH, vahPrice: lo + (up + 1) * rowH, valPrice: lo + dn * rowH};
+}
+
+/* ---- 주요 스윙 피벗 (핑크 ◆ 마커) ---- */
+function computeSwingPivots(C, left, right, k){
+  k = k || 5;
+  const out = [];
+  const a = Math.max(left + k, k), b = Math.min(right, C.length - 1 - k);
+  for (let i = a; i <= b; i++){
+    let isH = true, isL = true;
+    for (let j = i - k; j <= i + k; j++){
+      if (j === i) continue;
+      if (C[j][2] >= C[i][2]) isH = false;
+      if (C[j][3] <= C[i][3]) isL = false;
+    }
+    if (isH) out.push({i: i, p: C[i][2], type: 'high'});
+    if (isL) out.push({i: i, p: C[i][3], type: 'low'});
+  }
+  return out;
+}
+function fmtCrossLabel(tsSec, iv){
+  const d = kstDate(tsSec);
+  const wd = ['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()];
+  const Y = d.getUTCFullYear(), M = pad2(d.getUTCMonth() + 1), D = pad2(d.getUTCDate());
+  if (iv === '1M') return Y + '-' + M + ' ' + wd + ' (월봉)';
+  if (iv === '1w' || iv === '1d') return wd + ' ' + Y + '-' + M + '-' + D;
+  return wd + ' ' + Y + '-' + M + '-' + D + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+}
+
 function computeConfluence(pane, an){
   if (!pane || !pane.candles || !pane.candles.length) return [];
   const lc = paneLastClose(pane);
@@ -2064,6 +2197,8 @@ function computeConfluence(pane, an){
     } else groups.push({sum: it.p, cnt: 1, items: [it]});
   }
   const out = [];
+  const Cc = pane.candles, gg = pane.geo;
+  const cl = gg ? gg.left : 0, cr = gg ? gg.right : Cc.length - 1;
   for (const g of groups){
     const uniq = [];
     for (const it of g.items){
@@ -2075,7 +2210,8 @@ function computeConfluence(pane, an){
     let sum = 0;
     for (const u of uniq) sum += u.p;
     const level = sum / uniq.length;
-    out.push({level: level, count: uniq.length, items: uniq, side: level <= lc ? 'support' : 'resistance', distPct: (level / lc - 1) * 100});
+    const st = confluenceStats(Cc, cl, cr, level, lc);
+    out.push({level: level, count: uniq.length, items: uniq, side: st.role, liveSide: level <= lc ? 'support' : 'resistance', defends: st.defends, broken: st.broken, tests: st.tests, distPct: (level / lc - 1) * 100});
   }
   out.sort((a, b) => a.level - b.level);
   return out;
@@ -2164,7 +2300,7 @@ function analyzePane(pane){
   return {clusters: clusters, fib: fib, trend: trend, div: div, rsiNow: rsiNow};
 }
 
-function drawPane(pane){
+function drawPane(pane, animOverride){
   if (!pane.canvas || !pane.host) return;
   const host = pane.host;
   if (host.clientWidth < 10 || host.clientHeight < 10) return;
@@ -2199,10 +2335,13 @@ function drawPane(pane){
   if (pane.rightIdx == null) right = n - 1;
   pane.barsVisible = vis; pane.rightIdx = right;
   const left = right - vis + 1;
-  const step = plotW / vis;
+  /* 오른쪽 미래 여백(Right Projection Padding): 마지막 캔들이 플롯의 ~78% 지점에 오도록 */
+  const futSlots = Math.max(6, Math.round(vis * RIGHT_PAD_FRAC / (1 - RIGHT_PAD_FRAC)));
+  const totalSlots = vis + futSlots;
+  const step = plotW / totalSlots;
   const xAt = i => padL + (i - left + 0.5) * step;
   const bodyW = Math.max(1, Math.min(step * 0.68, 16));
-  pane.geo = {padL: padL, padR: padR, padT: padT, plotW: plotW, plotH: plotH, left: left, right: right, step: step, xAt: xAt, vis: vis, mainR: mainR, volR: volR, rsiR: rsiR, axisY: axisY};
+  pane.geo = {padL: padL, padR: padR, padT: padT, plotW: plotW, plotH: plotH, left: left, right: right, step: step, xAt: xAt, vis: vis, futSlots: futSlots, totalSlots: totalSlots, candleW: vis * step, lastCandleX: xAt(right), rightEdgeX: mainR.x + mainR.w, mainR: mainR, volR: volR, rsiR: rsiR, axisY: axisY};
 
   /* price range */
   let pmin = Infinity, pmax = -Infinity;
@@ -2212,6 +2351,25 @@ function drawPane(pane){
   }
   const overlays = [];
   const viewMode = (state.viewMode && VIEW_MODES[state.viewMode]) ? state.viewMode : 'simple';
+  /* ---- 자동작도 타임라인 (tp: 0→1) ---- */
+  let tp = 1;
+  if (animOverride != null) tp = clamp(animOverride, 0, 1);
+  else if (pane.anim && pane.anim.active && pane.anim.start != null){
+    const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    tp = clamp((nowMs - pane.anim.start) / (pane.anim.dur || ANIM_DUR), 0, 1);
+  }
+  pane._animP = tp;
+  const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const segP = (a, b) => clamp((tp - a) / (b - a), 0, 1);
+  const pVol = segP(0.00, 0.45);   // 볼륨 프로파일
+  const pFib = segP(0.15, 0.65);   // 피보나치 되돌림 + 핑크 ◆
+  const pTrend = segP(0.30, 0.80); // 추세선/채널
+  const pConf = segP(0.50, 0.95);  // 지지·저항 / 겹침 구역
+  const cursorAlpha = 1 - segP(0.95, 1.0);
+  const levelHits = [];   // 커서 근접 레벨 툴팁용
+  const animCur = {};      // 각 단계 커서 위치
+  pane._animCur = animCur;
+  pane._levels = levelHits;
   function emaVisible(id){
     if (viewMode === 'simple') return CORE_EMA_IDS.indexOf(id) >= 0;
     if (viewMode === 'confluence') return false;
@@ -2300,7 +2458,7 @@ function drawPane(pane){
     const base = clamp(y0, top, bot);
     const fits = (y) => { for (const u of usedTextYs) if (Math.abs(y - u) < gap) return false; return true; };
     if (fits(base)){ usedTextYs.push(base); return base; }
-    for (let n = 1; n <= 8; n++){
+    for (let n = 1; n <= 14; n++){
       for (const sgn of [1, -1]){
         const y = base + sgn * gap * n;
         if (y < top || y > bot) continue;
@@ -2317,8 +2475,9 @@ function drawPane(pane){
     ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
     ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
   }
-  function drawRightPill(y, text, color, font){
+  function drawRightPill(y, text, color, font, alpha){
     ctx.save();
+    if (alpha != null) ctx.globalAlpha = clamp(alpha, 0, 1);
     ctx.font = font || ('600 9.5px ' + MONO);
     const tw = ctx.measureText(text).width;
     const xr = mainR.x + mainR.w - 4;
@@ -2354,30 +2513,126 @@ function drawPane(pane){
   ctx.restore();
 
   const lc = C[right][4];
+  pane._lastClose = lc;
   const prevClose = right > 0 ? C[right - 1][4] : C[right][1];
   const upCol = '#0ecb81', dnCol = '#f6465d';
 
-  /* ---- fibonacci (behind) ---- */
-  const an = analyzePane(pane);
-  if (an && an.fib && runOn('fib') && viewMode === 'all'){
-    const f = an.fib;
+  /* ---- 좌측 수평 볼륨 프로파일 (Volume Profile) ---- */
+  const vp = state.showVolProfile ? computeVolProfile(C, left, right, VOL_BUCKETS) : null;
+  pane._volProfile = vp;
+  if (vp){
+    const vpMaxW = Math.max(34, plotW * 0.18);
+    const rowPx = mainR.h / vp.buckets;
+    const gapPx = Math.max(1, rowPx * 0.16);
     clipMain(() => {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(148,163,184,.55)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.moveTo(xAt(f.loI), yOf(f.lo)); ctx.lineTo(xAt(f.hiI), yOf(f.hi)); ctx.stroke();
-      ctx.restore();
-      for (const lv of f.levels){
-        const y = yOf(lv.p);
-        if (y < mainR.y - 1 || y > mainR.y + mainR.h + 1) continue;
-        let col = '#6b7280', w = 1, dash = [2, 4];
-        if (lv.kind === 'retr' && (lv.r === 0.5 || lv.r === 0.618 || lv.r === 0.786)){ col = lv.r === 0.618 ? '#f97316' : (lv.r === 0.5 ? '#f0b90b' : '#e879f9'); w = 1.4; dash = [6, 3]; }
-        else if (lv.kind === 'full'){ col = '#60a5fa'; w = 1.4; dash = null; }
-        else if (lv.kind === 'ext'){ col = '#a855f7'; w = 1.4; dash = [5, 3]; }
-        line(mainR.x, y, mainR.x + mainR.w, y, col, w, dash);
-        /* 라벨은 오른쪽 정렬 + 어두운 알약 배경 + 겹침 방지 (labelQueue) */
-        labelQueue.push({y: y, text: lv.r.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') + ' · ' + fmtPrice(lv.p), color: col, font: '600 9.5px ' + MONO});
+      for (let b = 0; b < vp.buckets; b++){
+        const order = vp.buckets - 1 - b; // 위 → 아래로 그려 내려가기
+        const rp = easeOut(clamp(pVol * vp.buckets - order, 0, 1));
+        if (rp <= 0) continue;
+        const v = vp.rows[b];
+        if (v <= 0) continue;
+        const len = Math.max(1, (v / vp.maxV) * vpMaxW) * rp;
+        const yB = mainR.y + mainR.h - (b + 1) * rowPx;
+        const inVA = b >= vp.vaDn && b <= vp.vaUp;
+        ctx.fillStyle = b === vp.poc ? 'rgba(203,213,225,.42)' : (inVA ? 'rgba(148,163,184,.25)' : 'rgba(148,163,184,.15)');
+        ctx.fillRect(mainR.x, yB + gapPx / 2, len, Math.max(1, rowPx - gapPx));
       }
+      const yPoc = yOf(vp.pocPrice);
+      if (yPoc >= mainR.y && yPoc <= mainR.y + mainR.h && pVol > 0.2){
+        ctx.save();
+        ctx.strokeStyle = 'rgba(226,232,240,.45)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.globalAlpha = clamp((pVol - 0.2) / 0.3, 0, 1);
+        ctx.beginPath(); ctx.moveTo(mainR.x, yPoc); ctx.lineTo(mainR.x + vpMaxW * 0.9, yPoc); ctx.stroke();
+        ctx.restore();
+      }
+    });
+    if (pVol > 0){
+      const yP = yOf(vp.pocPrice), yVah = yOf(vp.vahPrice), yVal = yOf(vp.valPrice);
+      if (yP >= mainR.y && yP <= mainR.y + mainR.h) levelHits.push({y: yP, price: vp.pocPrice, title: 'POC · 최대 거래량', color: '#cbd5e1', src: '볼륨 프로파일 최대 거래량 버킷'});
+      if (yVah >= mainR.y && yVah <= mainR.y + mainR.h) levelHits.push({y: yVah, price: vp.vahPrice, title: 'VAH · 가치영역 상단', color: '#94a3b8', src: '볼륨 프로파일 70% 가치영역'});
+      if (yVal >= mainR.y && yVal <= mainR.y + mainR.h) levelHits.push({y: yVal, price: vp.valPrice, title: 'VAL · 가치영역 하단', color: '#94a3b8', src: '볼륨 프로파일 70% 가치영역'});
+      const curOrder = Math.min(vp.buckets - 1, Math.floor(pVol * vp.buckets));
+      const b = vp.buckets - 1 - curOrder;
+      const rp = easeOut(clamp(pVol * vp.buckets - curOrder, 0, 1));
+      const len = Math.max(1, (vp.rows[b] / vp.maxV) * vpMaxW) * rp;
+      animCur.vol = {x: mainR.x + len + 2, y: mainR.y + mainR.h - (b + 0.5) * rowPx};
+    }
+  }
+
+  /* ---- fibonacci (behind) + 핑크 ◆ 스윙 피벗 ---- */
+  const an = analyzePane(pane);
+  const fibOn = !!(an && an.fib && (viewMode === 'simple' || (viewMode === 'all' && runOn('fib'))));
+  const trendOn = !!(an && an.trend && (viewMode === 'simple' || (viewMode === 'all' && runOn('trend'))));
+  if (fibOn){
+    const f = an.fib;
+    const pAd = easeOut(clamp(pFib / 0.5, 0, 1));
+    const pLv = clamp((pFib - 0.32) / 0.55, 0, 1);
+    clipMain(() => {
+      /* 대각선 스윙 앵커 라인: 저점 → 고점 드로우 */
+      if (pAd > 0){
+        const ax = xAt(f.loI), ay = yOf(f.lo), bx = xAt(f.hiI), by = yOf(f.hi);
+        const ex = ax + (bx - ax) * pAd, ey = ay + (by - ay) * pAd;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(232,121,249,.75)'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 3]);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e879f9';
+        ctx.beginPath(); ctx.arc(ax, ay, 2.4, 0, 6.284); ctx.fill();
+        ctx.beginPath(); ctx.arc(ex, ey, 2.8, 0, 6.284); ctx.fill();
+        ctx.restore();
+        animCur.fib = {x: ex + 2, y: ey};
+      }
+      /* 피보나치 되돌림 라인: 왼쪽 → 오른쪽으로 확장 */
+      if (pLv > 0){
+        const revealW = mainR.w * easeOut(pLv);
+        let idx = 0;
+        for (const lv of f.levels){
+          idx++;
+          const y = yOf(lv.p);
+          if (y < mainR.y - 1 || y > mainR.y + mainR.h + 1) continue;
+          let col = '#6b7280', w = 1, dash = [2, 4];
+          if (lv.kind === 'retr' && (lv.r === 0.5 || lv.r === 0.618 || lv.r === 0.786)){ col = lv.r === 0.618 ? '#f97316' : (lv.r === 0.5 ? '#f0b90b' : '#e879f9'); w = 1.4; dash = [6, 3]; }
+          else if (lv.kind === 'full'){ col = '#60a5fa'; w = 1.4; dash = null; }
+          else if (lv.kind === 'ext'){ col = '#a855f7'; w = 1.4; dash = [5, 3]; }
+          const lw = clamp(revealW * 1.15 - (idx - 1) * step * 0.6, 0, mainR.w);
+          if (lw > 1) line(mainR.x, y, mainR.x + lw, y, col, w, dash);
+          const rtxt = lv.r === 1 ? '1.0' : lv.r.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+          labelQueue.push({y: y, text: rtxt + ' · ' + fmtPrice(lv.p), color: col, font: '600 9.5px ' + MONO, alpha: clamp((pLv - 0.3) / 0.3, 0, 1)});
+          levelHits.push({y: y, price: lv.p, title: '피보나치 되돌림 ' + rtxt, color: col, src: '스윙 ' + fmtLevel(f.lo) + ' ↔ ' + fmtLevel(f.hi) + (f.up ? ' (상승)' : ' (하락)')});
+        }
+      }
+      /* 핑크 다이아몬드 ◆ 스윙 피벗 마커 (피보 앵커 + 주요 스윙) */
+      const pivots = [{i: f.hiI, p: f.hi, type: 'high'}, {i: f.loI, p: f.lo, type: 'low'}];
+      const spv = computeSwingPivots(C, left, right, 5);
+      const hs = spv.filter(q => q.type === 'high').sort((a, b) => b.i - a.i).slice(0, 2);
+      const ls = spv.filter(q => q.type === 'low').sort((a, b) => b.i - a.i).slice(0, 2);
+      for (const q of hs.concat(ls)){
+        let nearAnchor = false;
+        for (const a of pivots) if (Math.abs(a.i - q.i) <= 2) nearAnchor = true;
+        if (!nearAnchor) pivots.push(q);
+      }
+      pivots.sort((a, b) => a.i - b.i);
+      pivots.forEach((q, k) => {
+        const y0 = yOf(q.p) + (q.type === 'high' ? -5 : 5);
+        const cx = xAt(q.i);
+        if (cx < mainR.x - 2 || cx > mainR.x + mainR.w + 2) return;
+        if (y0 < mainR.y - 8 || y0 > mainR.y + mainR.h + 8) return;
+        const pp = clamp((pFib - 0.04 - k * 0.06) / 0.3, 0, 1);
+        if (pp <= 0) return;
+        const sc = easeOut(pp) * (1 + 0.25 * Math.sin(Math.PI * pp));
+        const r = 4.6 * sc;
+        const cy = clamp(y0, mainR.y + 2, mainR.y + mainR.h - 2);
+        ctx.save();
+        ctx.globalAlpha = clamp(pp * 1.4, 0, 1);
+        ctx.shadowColor = 'rgba(236,72,153,.85)'; ctx.shadowBlur = 6;
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#f9a8d4';
+        const r2 = r * 0.42;
+        ctx.beginPath(); ctx.moveTo(cx, cy - r2); ctx.lineTo(cx + r2, cy); ctx.lineTo(cx, cy + r2); ctx.lineTo(cx - r2, cy); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
     });
   }
 
@@ -2398,6 +2653,7 @@ function drawPane(pane){
         ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke();
         ctx.restore();
         labelQueue.push({y: y, text: (isRes ? '저항 ' : '지지 ') + fmtLevel(z.level) + ' · ' + z.cnt + '터치', color: col, font: '600 9.5px ' + SANS});
+        levelHits.push({y: y, price: z.level, title: (isRes ? '저항 ' : '지지 ') + fmtLevel(z.level), color: col, src: '스윙 클러스터 · ' + z.cnt + '터치'});
       }
     });
   }
@@ -2416,33 +2672,76 @@ function drawPane(pane){
           ctx.beginPath(); ctx.moveTo(mainR.x, ya); ctx.lineTo(mainR.x + mainR.w, ya);
           ctx.moveTo(mainR.x, yb); ctx.lineTo(mainR.x + mainR.w, yb); ctx.stroke(); ctx.restore();
           labelQueue.push({y: ya + 7, text: r.label, color: '#0ecb81', font: '600 9.5px ' + SANS});
+          levelHits.push({y: (ya + yb) / 2, price: (r.band[0] + r.band[1]) / 2, title: r.label, color: '#0ecb81', src: '플레이북 분할매수 밴드 ' + fmtPrice(r.band[0]) + '~' + fmtPrice(r.band[1])});
           continue;
         }
         const y = yOf(r.p);
         if (y < mainR.y + 4 || y > mainR.y + mainR.h - 4) continue;
         line(mainR.x, y, mainR.x + mainR.w, y, r.color, 1.2, r.dash || null);
         labelQueue.push({y: y, text: r.label, color: r.color, font: '600 9.5px ' + SANS});
+        levelHits.push({y: y, price: r.p, title: r.short || r.label, color: r.color, src: r.label});
       }
     });
   }
 
-  /* ---- crom44 겹침 자리 (Confluence) lines behind candles ---- */
+  /* ---- crom44 겹침 자리 (Confluence) lines + 우측 미래 구역 수평 존 ---- */
   const confAll = computeConfluence(pane, an);
   pane._confCount = confAll.length;
   const confShow = pickConfluenceForChart(confAll, viewMode, lc, pmin, pmax);
+  const confProgs = {};
   if (confShow.length){
-    clipMain(() => {
-      for (const cz of confShow){
-        const yTrue = yOf(cz.level);
-        if (yTrue < mainR.y - 2 || yTrue > mainR.y + mainR.h + 2) continue;
-        const col = cz.side === 'support' ? '#0ecb81' : '#f6465d';
-        ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = cz.side === 'support' ? .8 : .75;
-        ctx.lineWidth = cz.count >= 3 ? 1.5 : 1;
-        if (cz.count < 3) ctx.setLineDash([6, 3]);
-        ctx.beginPath(); ctx.moveTo(mainR.x, yTrue); ctx.lineTo(mainR.x + mainR.w, yTrue); ctx.stroke();
-        ctx.restore();
+    const xLast = xAt(right) + step * 0.52;
+    const xEdge = mainR.x + mainR.w;
+    const bandHalf = Math.max((pmax - pmin) * 0.008, 1);
+    confShow.forEach((cz, k) => {
+      const zp = clamp((pConf - k * 0.06) / 0.62, 0, 1);
+      confProgs[k] = zp;
+      const yTrue = yOf(cz.level);
+      if (yTrue < mainR.y - 2 || yTrue > mainR.y + mainR.h + 2) return;
+      const col = cz.side === 'support' ? '#0ecb81' : '#f6465d';
+      const colRGB = cz.side === 'support' ? '14,203,129' : '246,70,93';
+      clipMain(() => {
+        const ez = easeOut(zp);
+        if (ez > 0){
+          ctx.save();
+          /* 전체 라인: 캔들 위 → 우측 가격축까지 */
+          ctx.strokeStyle = col; ctx.globalAlpha = ez * (cz.side === 'support' ? .85 : .8);
+          ctx.lineWidth = cz.count >= 3 ? 1.5 : 1;
+          if (cz.count < 3) ctx.setLineDash([6, 3]);
+          ctx.beginPath(); ctx.moveTo(mainR.x, yTrue); ctx.lineTo(xEdge, yTrue); ctx.stroke();
+          ctx.restore();
+          /* 미래 여백 구간 반투명 수평 존: 마지막 캔들 뒤 → 우측 가격축까지 쭉 채움 */
+          const xEnd = xLast + (xEdge - xLast) * ez;
+          const yTop = yOf(cz.level + bandHalf), yBot = yOf(cz.level - bandHalf);
+          const bh2 = Math.max(3, Math.abs(yBot - yTop));
+          const yMin = Math.min(yTop, yBot), yMax = Math.max(yTop, yBot);
+          const grad = ctx.createLinearGradient(xLast, 0, xEdge, 0);
+          grad.addColorStop(0, 'rgba(' + colRGB + ',.10)');
+          grad.addColorStop(0.7, 'rgba(' + colRGB + ',.18)');
+          grad.addColorStop(1, 'rgba(' + colRGB + ',.30)');
+          ctx.save();
+          ctx.fillStyle = grad; ctx.globalAlpha = ez;
+          ctx.fillRect(xLast, yMin, Math.max(0, xEnd - xLast), bh2);
+          ctx.strokeStyle = 'rgba(' + colRGB + ',.55)'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(xLast, yMin); ctx.lineTo(xEnd, yMin);
+          ctx.moveTo(xLast, yMax); ctx.lineTo(xEnd, yMax);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+      if (zp > 0.15){
+        const srcs = cz.items.slice(0, 4).map(it => it.label).join(' + ') + (cz.items.length > 4 ? ' 외 ' + (cz.items.length - 4) : '');
+        levelHits.push({y: yTrue, price: cz.level, title: confLabel(cz), color: col, src: srcs, kind: 'conf'});
       }
     });
+    /* 겹침 구역 커서: 미래 존 프론티어를 따라 이동 */
+    if (pConf > 0){
+      const k = Math.min(confShow.length - 1, Math.floor(pConf * confShow.length * 0.999));
+      const cz = confShow[k];
+      const zpx = confProgs[k] != null ? confProgs[k] : 1;
+      animCur.conf = {x: xLast + (xEdge - xLast) * easeOut(zpx) - 2, y: clamp(yOf(cz.level), mainR.y + 10, mainR.y + mainR.h - 10), k: k};
+    }
   }
 
   /* ---- volume ---- */
@@ -2488,27 +2787,60 @@ function drawPane(pane){
     ctx.stroke(); ctx.restore();
   }
 
-  /* ---- trendlines ---- */
-  if (an && an.trend && runOn('trend') && viewMode === 'all'){
+  /* ---- trendlines / channel (우측 가격축까지 연장 + 좌→우 스트로크) ---- */
+  if (trendOn){
     const t = an.trend;
+    const xEdgeT = mainR.x + mainR.w;
+    const iEnd = left + (xEdgeT - mainR.x) / step - 0.5;
+    const iStartU = Math.max(left, Math.min(t.h1.i, t.h2.i));
+    const iStartL = Math.max(left, Math.min(t.l1.i, t.l2.i));
+    const iStart = Math.min(iStartU, iStartL);
+    const iCur = iStart + (iEnd - iStart) * easeOut(pTrend);
     clipMain(() => {
-      const x1 = xAt(t.h1.i), x2 = xAt(Math.min(n - 1, right + Math.round(vis * 0.06)));
-      line(x1, yOf(t.upAt(t.h1.i)), x2, yOf(t.upAt(Math.min(n - 1, right + Math.round(vis * 0.06)))), '#fb7185', 1.3, [8, 4]);
-      const x3 = xAt(t.l1.i);
-      line(x3, yOf(t.loAt(t.l1.i)), x2, yOf(t.loAt(Math.min(n - 1, right + Math.round(vis * 0.06)))), '#2dd4bf', 1.3, [8, 4]);
-      /* pivot dots */
-      ctx.fillStyle = '#fb7185';
-      for (const p of [t.h1, t.h2]){ ctx.beginPath(); ctx.arc(xAt(p.i), yOf(p.p), 2.5, 0, 6.284); ctx.fill(); }
-      ctx.fillStyle = '#2dd4bf';
-      for (const p of [t.l1, t.l2]){ ctx.beginPath(); ctx.arc(xAt(p.i), yOf(p.p), 2.5, 0, 6.284); ctx.fill(); }
-      if (t.breakout && t.target != null && t.target > 0){
-        const yT = yOf(t.target);
-        if (yT > mainR.y + 4 && yT < mainR.y + mainR.h - 4){
-          line(mainR.x + mainR.w * 0.55, yT, mainR.x + mainR.w, yT, '#facc15', 1.1, [3, 3]);
-          pill(mainR.x + mainR.w - 4, yT - 1, '1:1 목표 ' + fmtLevel(t.target), '#facc15', 'right');
+      if (pTrend > 0){
+        const xa = xAt(iStart), xb = Math.min(xEdgeT, xAt(iCur));
+        /* 채널 음영 */
+        ctx.save();
+        ctx.fillStyle = 'rgba(99,102,241,.065)';
+        ctx.beginPath();
+        ctx.moveTo(xa, yOf(t.upAt(iStart)));
+        ctx.lineTo(xb, yOf(t.upAt(iCur)));
+        ctx.lineTo(xb, yOf(t.loAt(iCur)));
+        ctx.lineTo(xa, yOf(t.loAt(iStart)));
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+        /* 상단(파랑) · 하단(보라) 실선 — 우측 끝까지 연장 */
+        ctx.save();
+        ctx.lineWidth = 1.4; ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#60a5fa';
+        ctx.beginPath(); ctx.moveTo(xa, yOf(t.upAt(iStart))); ctx.lineTo(xb, yOf(t.upAt(iCur))); ctx.stroke();
+        ctx.strokeStyle = '#a78bfa';
+        ctx.beginPath(); ctx.moveTo(xa, yOf(t.loAt(iStart))); ctx.lineTo(xb, yOf(t.loAt(iCur))); ctx.stroke();
+        ctx.restore();
+        /* pivot dots */
+        ctx.save(); ctx.globalAlpha = easeOut(pTrend);
+        ctx.fillStyle = '#93c5fd';
+        for (const p of [t.h1, t.h2]){ if (xAt(p.i) <= xb + 2){ ctx.beginPath(); ctx.arc(xAt(p.i), yOf(p.p), 2.5, 0, 6.284); ctx.fill(); } }
+        ctx.fillStyle = '#c4b5fd';
+        for (const p of [t.l1, t.l2]){ if (xAt(p.i) <= xb + 2){ ctx.beginPath(); ctx.arc(xAt(p.i), yOf(p.p), 2.5, 0, 6.284); ctx.fill(); } }
+        ctx.restore();
+        animCur.trend = {x: xb - 2, y: yOf(t.upAt(iCur))};
+        if (t.breakout && t.target != null && t.target > 0 && pTrend > 0.75){
+          const yT = yOf(t.target);
+          if (yT > mainR.y + 4 && yT < mainR.y + mainR.h - 4){
+            ctx.save(); ctx.globalAlpha = clamp((pTrend - 0.75) / 0.2, 0, 1);
+            line(mainR.x + mainR.w * 0.55, yT, mainR.x + mainR.w, yT, '#facc15', 1.1, [3, 3]);
+            pill(mainR.x + mainR.w - 4, yT - 1, '1:1 목표 ' + fmtLevel(t.target), '#facc15', 'right');
+            ctx.restore();
+          }
         }
       }
     });
+    if (pTrend > 0.83){
+      const yU = yOf(t.upAt(iEnd)), yL = yOf(t.loAt(iEnd));
+      if (yU > mainR.y && yU < mainR.y + mainR.h) levelHits.push({y: yU, price: t.upAt(iEnd), title: '추세 채널 상단', color: '#60a5fa', src: '추세선/채널 · ' + t.typeLabel + ' · 연장값'});
+      if (yL > mainR.y && yL < mainR.y + mainR.h) levelHits.push({y: yL, price: t.loAt(iEnd), title: '추세 채널 하단', color: '#a78bfa', src: '추세선/채널 · ' + t.typeLabel + ' · 연장값'});
+    }
   }
 
   /* ---- last price line + candle close countdown ---- */
@@ -2541,53 +2873,60 @@ function drawPane(pane){
   /* ---- crom44 겹침 자리 (Confluence) 우측 가격축 박스 + 차트 안쪽 라벨 ---- */
   if (confShow.length){
     const placed = [];
-    for (const cz of confShow){
+    confShow.forEach((cz, k) => {
+      const zp = confProgs[k] != null ? confProgs[k] : 1;
+      if (zp <= 0.03) return;
       const yTrue = yOf(cz.level);
-      if (yTrue < mainR.y - 2 || yTrue > mainR.y + mainR.h + 2) continue;
+      if (yTrue < mainR.y - 2 || yTrue > mainR.y + mainR.h + 2) return;
       const isSup = cz.side === 'support';
-      const bh = 16;
+      const bh = 17;
       /* 지지는 아래로, 저항은 위로 밀어 박스를 쌓는다 (현재가 박스와의 방향 일치) */
       const by = reserveRightY(yTrue, bh, isSup ? 1 : -1);
-      if (by == null) continue;
-      placed.push({cz: cz, yTrue: yTrue, by: by, isSup: isSup});
-    }
-    const bx = mainR.x + mainR.w + 1, bw = padR - 2, bh = 16;
+      if (by == null) return;
+      placed.push({cz: cz, yTrue: yTrue, by: by, isSup: isSup, zp: zp, k: k});
+    });
+    const bx0 = mainR.x + mainR.w + 1, bw = padR - 2, bh = 17;
     /* 선과 박스가 떨어졌으면 연결 지시선 (박스보다 뒤에 그림) */
     for (const q of placed){
       if (Math.abs(q.by - q.yTrue) > 1.5){
-        ctx.save(); ctx.strokeStyle = q.isSup ? '#0ecb81' : '#f6465d'; ctx.globalAlpha = .55; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(mainR.x + mainR.w, q.yTrue); ctx.lineTo(bx, q.by); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.strokeStyle = q.isSup ? '#0ecb81' : '#f6465d'; ctx.globalAlpha = .55 * easeOut(q.zp); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mainR.x + mainR.w, q.yTrue); ctx.lineTo(bx0, q.by); ctx.stroke(); ctx.restore();
       }
     }
     for (const q of placed){
       const cz = q.cz, by = q.by, isSup = q.isSup;
       const col = isSup ? '#0ecb81' : '#f6465d';
+      const ez = easeOut(q.zp);
+      const bx = bx0 + (1 - ez) * 12;
       ctx.save();
-      if (isSup){
-        ctx.fillStyle = col; roundRectPath(bx, by - bh / 2, bw, bh, 3); ctx.fill();
-      } else {
-        ctx.fillStyle = 'rgba(20,10,13,.94)'; roundRectPath(bx, by - bh / 2, bw, bh, 3); ctx.fill();
-        ctx.strokeStyle = col; ctx.lineWidth = 1.2; roundRectPath(bx + 0.6, by - bh / 2 + 0.6, bw - 1.2, bh - 1.2, 3); ctx.stroke();
-      }
-      ctx.font = '700 9.5px ' + MONO;
-      ctx.fillStyle = isSup ? '#04120b' : '#fca5a5';
+      ctx.globalAlpha = clamp(ez * 1.15, 0, 1);
+      /* 밝은 채움 박스 + 선명한 가격 숫자 (쉼표 포함) */
+      ctx.fillStyle = col; roundRectPath(bx, by - bh / 2, bw, bh, 3); ctx.fill();
+      const pTxt = fmtPrice(cz.level);
+      ctx.font = '700 10px ' + MONO;
+      if (ctx.measureText(pTxt).width > bw - 6) ctx.font = '700 8.5px ' + MONO;
+      ctx.fillStyle = isSup ? '#04120b' : '#ffffff';
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(fmtPrice(cz.level), bx + 4, by + 0.5);
+      ctx.fillText(pTxt, bx + 4, by + 0.5);
       ctx.restore();
-      /* 차트 안쪽 라벨: 지지 겹침 N / 저항 겹침 N + 다이아몬드 포인트 */
-      const ty = reserveTextY(by, 14);
-      if (ty != null){
-        const lab = (isSup ? '지지 겹침 ' : '저항 겹침 ') + cz.count;
-        ctx.save(); ctx.font = '700 9.5px ' + SANS;
-        const tw = ctx.measureText(lab).width;
-        const dx = mainR.x + mainR.w - 5;
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.moveTo(dx, ty - 4); ctx.lineTo(dx + 4, ty); ctx.lineTo(dx, ty + 4); ctx.lineTo(dx - 4, ty); ctx.closePath(); ctx.fill();
-        const xr = dx - 7, x = xr - tw - 8;
-        ctx.fillStyle = 'rgba(11,14,17,.84)'; roundRectPath(x, ty - 7, tw + 8, 14, 3); ctx.fill();
-        ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText(lab, x + 4, ty + 0.5);
-        ctx.restore();
+      /* 차트 안쪽 라벨: 지지 겹침 N · 버팀 K 뒤 뚫림 + 다이아몬드 포인트 */
+      if (q.zp > 0.28){
+        const ty = reserveTextY(by, 14);
+        if (ty != null){
+          const lab = confLabel(cz);
+          ctx.save();
+          ctx.globalAlpha = clamp((q.zp - 0.28) / 0.4, 0, 1);
+          ctx.font = '700 9.5px ' + SANS;
+          const tw = ctx.measureText(lab).width;
+          const dx = mainR.x + mainR.w - 5;
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.moveTo(dx, ty - 4); ctx.lineTo(dx + 4, ty); ctx.lineTo(dx, ty + 4); ctx.lineTo(dx - 4, ty); ctx.closePath(); ctx.fill();
+          const xr = dx - 7, x = xr - tw - 8;
+          ctx.fillStyle = 'rgba(11,14,17,.84)'; roundRectPath(x, ty - 7, tw + 8, 14, 3); ctx.fill();
+          ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(lab, x + 4, ty + 0.5);
+          ctx.restore();
+        }
       }
     }
   }
@@ -2595,9 +2934,11 @@ function drawPane(pane){
   /* ---- right-aligned labels (fib · refs · clusters) with collision avoidance ---- */
   labelQueue.sort((a, b) => a.y - b.y);
   for (const lb of labelQueue){
+    const la = lb.alpha == null ? 1 : lb.alpha;
+    if (la <= 0.03) continue;
     const ty = reserveTextY(lb.y, 14);
     if (ty == null) continue;
-    drawRightPill(ty, lb.text, lb.color, lb.font);
+    drawRightPill(ty, lb.text, lb.color, lb.font, la);
   }
 
   /* ---- RSI sub panel ---- */
@@ -2663,34 +3004,158 @@ function drawPane(pane){
   }
   ctx.restore();
 
-  /* ---- crosshair ---- */
+  /* ---- 자동작도 커서 + 말풍선 칩 (애니메이션 중에만, 0.95~1.00 페이드아웃) ---- */
+  if (cursorAlpha > 0.01){
+    const drawCursor = (cxp, cyp, label, alpha) => {
+      if (!cxp || alpha <= 0.01) return;
+      const px = clamp(cxp, mainR.x + 2, mainR.x + mainR.w - 14);
+      const py = clamp(cyp, mainR.y + 2, mainR.y + mainR.h - 14);
+      ctx.save();
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      /* 흰색 화살표 포인터 */
+      ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1;
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = 'rgba(15,23,42,.9)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px, py + 13);
+      ctx.lineTo(px + 3.4, py + 10);
+      ctx.lineTo(px + 5.8, py + 14.6);
+      ctx.lineTo(px + 7.8, py + 13.6);
+      ctx.lineTo(px + 5.4, py + 9.1);
+      ctx.lineTo(px + 9.8, py + 9.1);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      /* 다크 반투명 라벨 칩 */
+      ctx.font = '700 10px ' + SANS;
+      const tw = ctx.measureText(label).width;
+      const chipW = tw + 14, chipH = 19;
+      let chipX = px + 11, chipY = py + 15;
+      if (chipX + chipW > mainR.x + mainR.w - 2) chipX = Math.max(mainR.x + 2, px - chipW - 8);
+      if (chipY + chipH > mainR.y + mainR.h - 2) chipY = py - chipH - 4;
+      ctx.fillStyle = 'rgba(15,23,42,.88)';
+      roundRectPath(chipX, chipY, chipW, chipH, 5); ctx.fill();
+      ctx.strokeStyle = 'rgba(148,163,184,.5)'; ctx.lineWidth = 1;
+      roundRectPath(chipX + 0.5, chipY + 0.5, chipW - 1, chipH - 1, 5); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, chipX + 7, chipY + chipH / 2 + 0.5);
+      ctx.restore();
+    };
+    if (animCur.vol){
+      const vis = clamp(tp / 0.03, 0, 1);
+      drawCursor(animCur.vol.x, animCur.vol.y, '볼륨 프로파일', vis * cursorAlpha);
+    }
+    if (fibOn && animCur.fib){
+      const vis = clamp((tp - 0.15) / 0.03, 0, 1);
+      drawCursor(animCur.fib.x, animCur.fib.y, '피보나치 되돌림', vis * cursorAlpha);
+    }
+    if (trendOn && animCur.trend){
+      const vis = clamp((tp - 0.30) / 0.03, 0, 1);
+      drawCursor(animCur.trend.x, animCur.trend.y, '추세선', vis * cursorAlpha);
+    }
+    if (animCur.conf){
+      const vis = clamp((tp - 0.50) / 0.03, 0, 1);
+      const lab = pConf < 0.45 ? '지지·저항' : '겹침 구역';
+      drawCursor(animCur.conf.x, animCur.conf.y, lab, vis * cursorAlpha);
+    }
+  }
+
+  /* ---- crosshair: 십자선 + 우측 가격·% 박스 + 하단 시간 배지 + 레벨 근접 마커 ---- */
+  let nearLv = null;
   if (pane.cross && pane.cross.i >= left && pane.cross.i <= right){
     const i = pane.cross.i, x = Math.round(xAt(i)) + 0.5;
     ctx.save();
-    ctx.strokeStyle = 'rgba(200,210,230,.45)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(200,210,230,.5)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(x, mainR.y); ctx.lineTo(x, rsiR.y + rsiR.h); ctx.stroke();
     const y = pane.cross.y;
+    const bx = mainR.x + mainR.w + 1, bw = padR - 2;
     if (y >= mainR.y && y <= mainR.y + mainR.h){
       ctx.beginPath(); ctx.moveTo(mainR.x, Math.round(y) + 0.5); ctx.lineTo(mainR.x + mainR.w, Math.round(y) + 0.5); ctx.stroke();
       ctx.setLineDash([]);
+      /* 근접 레벨 찾기 (±10px) */
+      let bestD = 10.5;
+      for (const lv of levelHits){
+        if (lv.y < mainR.y || lv.y > mainR.y + mainR.h) continue;
+        const dd = Math.abs(lv.y - y);
+        if (dd < bestD){ bestD = dd; nearLv = lv; }
+      }
+      if (nearLv){
+        ctx.save();
+        ctx.fillStyle = 'rgba(148,163,184,.78)';
+        ctx.strokeStyle = 'rgba(15,23,42,.9)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(x, nearLv.y, 5.5, 0, 6.284); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      /* 오른쪽 가격축 실시간 추적 박스 */
       const pv = pAtY(y), txt = fmtPrice(pv);
-      ctx.font = '700 10px ' + MONO; const tw = ctx.measureText(txt).width + 8;
-      ctx.fillStyle = '#2a3142'; ctx.fillRect(mainR.x + mainR.w + 1, y - 8, Math.min(padR - 2, tw), 16);
-      ctx.fillStyle = '#e8eaf0'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, mainR.x + mainR.w + 5, y + 0.5);
+      const bhP = 18;
+      const boxTop = clamp(y - bhP / 2, mainR.y, Math.max(mainR.y, mainR.y + mainR.h - bhP));
+      ctx.fillStyle = '#2a3040'; roundRectPath(bx, boxTop, bw, bhP, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(148,163,184,.55)'; ctx.lineWidth = 1;
+      roundRectPath(bx + 0.5, boxTop + 0.5, bw - 1, bhP - 1, 3); ctx.stroke();
+      ctx.fillStyle = '#f1f5f9'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = '700 10px ' + MONO;
+      if (ctx.measureText(txt).width > bw - 6) ctx.font = '700 8.5px ' + MONO;
+      ctx.fillText(txt, bx + 4, boxTop + bhP / 2 + 0.5);
+      /* 그 바로 아래 현재가 대비 % 배지 (위면 초록 / 아래면 빨강) */
+      const dpct = lc ? (pv / lc - 1) * 100 : 0;
+      const upP = dpct >= 0;
+      const bt = (upP ? '+' : '') + dpct.toFixed(2) + '%';
+      const bhPct = 13;
+      let byPct = boxTop + bhP + 2;
+      if (byPct + bhPct > pane.H - 1) byPct = boxTop - bhPct - 2;
+      ctx.fillStyle = upP ? 'rgba(14,203,129,.28)' : 'rgba(246,70,93,.28)';
+      roundRectPath(bx, byPct, bw, bhPct, 3); ctx.fill();
+      ctx.strokeStyle = upP ? 'rgba(14,203,129,.85)' : 'rgba(246,70,93,.85)'; ctx.lineWidth = 1;
+      roundRectPath(bx + 0.5, byPct + 0.5, bw - 1, bhPct - 1, 3); ctx.stroke();
+      ctx.fillStyle = upP ? '#86efac' : '#fda4af'; ctx.font = '700 8.5px ' + MONO;
+      ctx.fillText(bt, bx + 4, byPct + bhPct / 2 + 0.5);
     } else if (y >= rsiR.y && y <= rsiR.y + rsiR.h && pane.rsi && pane.rsi[i] != null){
       ctx.beginPath(); ctx.moveTo(rsiR.x, Math.round(y) + 0.5); ctx.lineTo(rsiR.x + rsiR.w, Math.round(y) + 0.5); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#c084fc'; ctx.font = '700 10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(pane.rsi[i].toFixed(1), rsiR.x + rsiR.w + 5, y);
     }
-    /* time tag */
+    /* 하단 시간축 실시간 추적 박스 (요일·날짜·시간) */
     ctx.setLineDash([]);
-    const tt = fmtTime(C[i][0], pane.interval); ctx.font = '600 9.5px ' + MONO;
-    const tw2 = ctx.measureText(tt).width + 8;
+    const tt = fmtCrossLabel(C[i][0], pane.interval);
+    ctx.font = '700 9.5px ' + MONO;
+    const tw2 = ctx.measureText(tt).width + 12;
     const tx = clamp(x - tw2 / 2, mainR.x, mainR.x + mainR.w - tw2);
-    ctx.fillStyle = '#2a3142'; ctx.fillRect(tx, axisY, tw2, 14);
-    ctx.fillStyle = '#e8eaf0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tt, tx + tw2 / 2, axisY + 7.5);
+    ctx.fillStyle = '#2a3040'; roundRectPath(tx, axisY, tw2, 17, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(148,163,184,.55)'; ctx.lineWidth = 1;
+    roundRectPath(tx + 0.5, axisY + 0.5, tw2 - 1, 16, 4); ctx.stroke();
+    ctx.fillStyle = '#f1f5f9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tt, tx + tw2 / 2, axisY + 9);
     ctx.restore();
+  }
+  pane._nearLevel = nearLv;
+
+  /* ---- 상단 1줄 OHLC 바 (커서가 올라간 캔들 / 마지막 캔들) ---- */
+  {
+    const ci = (pane.cross && C[pane.cross.i]) ? pane.cross.i : right;
+    const cb = C[ci];
+    const showBar = !!pane.cross || mainR.w >= 680;
+    if (showBar && cb){
+      const upC = cb[4] >= cb[1];
+      const colC = upC ? '#0ecb81' : '#f6465d';
+      const chgC = cb[1] ? (cb[4] / cb[1] - 1) * 100 : 0;
+      const segs = [
+        ['시 ', '#8b93a7'], [fmtPrice(cb[1]), colC], ['  고 ', '#8b93a7'], [fmtPrice(cb[2]), colC],
+        ['  저 ', '#8b93a7'], [fmtPrice(cb[3]), colC], ['  종 ', '#8b93a7'], [fmtPrice(cb[4]), colC],
+        ['  ' + (chgC >= 0 ? '+' : '') + chgC.toFixed(2) + '%', colC]
+      ];
+      ctx.save();
+      ctx.font = '600 9px ' + MONO; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      let totalW = 0;
+      for (const s of segs) totalW += ctx.measureText(s[0]).width;
+      const barH = 13, barY = 3;
+      const bx0 = mainR.x + mainR.w - totalW - 8;
+      ctx.fillStyle = 'rgba(11,14,17,.82)'; roundRectPath(bx0 - 3, barY, totalW + 10, barH, 3); ctx.fill();
+      let tx2 = bx0;
+      for (const s of segs){ ctx.fillStyle = s[1]; ctx.fillText(s[0], tx2, barY + barH / 2 + 0.5); tx2 += ctx.measureText(s[0]).width; }
+      ctx.restore();
+    }
   }
 
   /* ---- legend overlay (DOM) ---- */
@@ -2715,7 +3180,7 @@ function updateLegend(pane, overlays, an){
     if (parts.length >= 4){ parts.push('<span style="color:#64748b">+' + (overlays.length - 4) + '</span>'); break; }
     parts.push('<span style="color:' + o.def.color + '"><b>' + esc(o.def.short || o.def.label) + '</b> ' + fmtCompactVal(last.v) + '</span>');
   }
-  if (an && runOn('trend') && an.trend && state.viewMode === 'all'){
+  if (an && an.trend && state.viewMode !== 'confluence'){
     const t = an.trend;
     const s = t.breakout ? (t.breakout === 'up' ? '↑' : '↓') : '';
     parts.push('<span style="color:#facc15"><b>추세</b>' + s + '</span>');
@@ -2728,10 +3193,36 @@ function updateLegend(pane, overlays, an){
 
 function updateTooltip(pane){
   const tip = $('.tooltip', pane.el);
-  if (!tip) return;
+  const lvl = $('.lvl-tip', pane.el);
+  const host = $('.pane-chart', pane.el);
   const cr = pane.cross;
-  if (!cr || !pane.candles[cr.i]){ tip.style.display = 'none'; return; }
+  const hasCross = !!(cr && pane.candles[cr.i]);
+  if (host) host.classList.toggle('crossing', hasCross);
+  if (!hasCross){ if (tip) tip.style.display = 'none'; if (lvl) lvl.style.display = 'none'; return; }
   const C = pane.candles, i = cr.i, c = C[i], prev = i > 0 ? C[i - 1][4] : c[1];
+  const near = pane._nearLevel;
+  const lc = pane._lastClose != null ? pane._lastClose : c[4];
+  if (near && lvl){
+    /* 레벨 근접 플로팅 카드: 제목 / 가격·거리% / 출처 */
+    if (tip) tip.style.display = 'none';
+    const d = lc ? (near.price / lc - 1) * 100 : 0;
+    lvl.innerHTML =
+      '<div class="lt-h" style="color:' + near.color + '\">' + esc(near.title) + '</div>' +
+      '<div class="lt-p">' + fmtPrice(near.price) + ' <span class="' + (d >= 0 ? 'up' : 'down') + '\">' + pct(d, 2) + '</span></div>' +
+      (near.src ? '<div class="lt-s">' + esc(near.src) + '</div>' : '');
+    lvl.style.borderColor = near.color;
+    lvl.style.display = 'block';
+    const lw = lvl.offsetWidth, lh = lvl.offsetHeight;
+    let left = cr.x + 16;
+    if (left + lw > pane.W - 6) left = Math.max(4, cr.x - lw - 16);
+    let top = near.y - lh / 2;
+    if (top + lh > pane.H - 4) top = Math.max(2, pane.H - lh - 4);
+    if (top < 2) top = 2;
+    lvl.style.left = left + 'px'; lvl.style.top = top + 'px';
+    return;
+  }
+  if (lvl) lvl.style.display = 'none';
+  if (!tip) return;
   const chg = prev ? (c[4] / prev - 1) * 100 : 0;
   const rsi = pane.rsi ? pane.rsi[i] : null;
   tip.innerHTML =
@@ -2740,7 +3231,7 @@ function updateTooltip(pane){
     '<div class="tt-row"><span>고가</span><b>' + fmtPrice(c[2]) + '</b></div>' +
     '<div class="tt-row"><span>저가</span><b>' + fmtPrice(c[3]) + '</b></div>' +
     '<div class="tt-row"><span>종가</span><b>' + fmtPrice(c[4]) + '</b></div>' +
-    '<div class="tt-row"><span>등락</span><b class="' + (chg >= 0 ? 'up' : 'down') + '">' + pct(chg, 2) + '</b></div>' +
+    '<div class="tt-row"><span>등락</span><b class="' + (chg >= 0 ? 'up' : 'down') + '\">' + pct(chg, 2) + '</b></div>' +
     '<div class="tt-row"><span>거래량</span><b>' + fmtVol(c[5]) + '</b></div>' +
     (rsi != null ? '<div class="tt-row"><span>RSI(14)</span><b>' + rsi.toFixed(1) + '</b></div>' : '');
   tip.style.display = 'block';
@@ -2763,7 +3254,8 @@ function setCross(pane, x, y, tap){
 function zoomAt(pane, factor, xPx){
   const g = pane.geo; if (!g) return;
   const n = pane.candles.length;
-  const anchorFrac = clamp((xPx - g.padL) / g.plotW, 0, 1);
+  const candleWpx = Math.max(1, g.vis * g.step);
+  const anchorFrac = clamp((xPx - g.padL) / candleWpx, 0, 1);
   const anchorIdx = g.left + anchorFrac * g.vis;
   let nv = clamp(Math.round(pane.barsVisible * factor), 20, Math.min(n, 520));
   let newLeft = Math.round(anchorIdx - anchorFrac * nv);
@@ -2782,6 +3274,64 @@ function resetView(pane){
 
 function drawAllPanes(){
   for (const p of state.panes) if (p.el && (state.split === 2 || p.id === 0)) drawPane(p);
+}
+
+/* ---------------------------------------------------------------- 자동작도 애니메이션 엔진 (rAF, ~2.8초) */
+let animRaf = 0, animRunning = false;
+function animVisiblePanes(){
+  return state.panes.filter(p => p.el && p.candles && p.candles.length && (state.split === 2 || p.id === 0));
+}
+function autoDrawPlaying(){
+  for (const p of state.panes) if (p.anim && p.anim.active) return true;
+  return false;
+}
+function updateAutoDrawBtns(){
+  const playing = autoDrawPlaying();
+  $$('.js-autodraw').forEach(b => {
+    b.classList.toggle('playing', playing);
+    const ic = $('.ad-ic', b);
+    if (ic) ic.textContent = playing ? '■' : '▶';
+  });
+}
+function startAutoDraw(opts){
+  const panes = (opts && opts.panes) ? opts.panes : animVisiblePanes();
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  let any = false;
+  for (const p of panes){
+    if (!p.el || !p.candles || !p.candles.length) continue;
+    p.anim = {start: now + 20, dur: ANIM_DUR, active: true};
+    any = true;
+  }
+  if (!any) return;
+  updateAutoDrawBtns();
+  if (!animRunning){
+    animRunning = true;
+    animRaf = requestAnimationFrame(animTick);
+  }
+}
+function finishAutoDraw(){
+  for (const p of state.panes){
+    if (p.anim && p.anim.active){ p.anim.active = false; drawPane(p, 1); }
+  }
+  if (animRunning){ try { cancelAnimationFrame(animRaf); } catch (e) {} animRaf = 0; animRunning = false; }
+  updateAutoDrawBtns();
+}
+function animTick(){
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  let allDone = true;
+  for (const p of animVisiblePanes()){
+    if (p.anim && p.anim.active){
+      const pr = (now - p.anim.start) / p.anim.dur;
+      if (pr >= 1){ p.anim.active = false; drawPane(p, 1); }
+      else { drawPane(p, Math.max(0, pr)); allDone = false; }
+    }
+  }
+  if (allDone){
+    animRunning = false; animRaf = 0;
+    updateAutoDrawBtns();
+    return;
+  }
+  animRaf = requestAnimationFrame(animTick);
 }
 
 /* ---------------------------------------------------------------- panes & data loading */
@@ -2816,7 +3366,8 @@ function bindCanvas(pane){
     const dist = Math.max(10, Math.hypot(dx, dy));
     const g = pane.geo; if (!g) return;
     const cx = (pts[0].x + pts[1].x) / 2 - cv.getBoundingClientRect().left;
-    const anchorFrac = clamp((cx - g.padL) / g.plotW, 0, 1);
+    const candleWpx = Math.max(1, g.vis * g.step);
+    const anchorFrac = clamp((cx - g.padL) / candleWpx, 0, 1);
     const anchorIdx = g.left + anchorFrac * g.vis;
     const n = pane.candles.length;
     const nv = clamp(Math.round(pinch.vis0 * (pinch.dist / dist)), 20, Math.min(n, 520));
@@ -2830,7 +3381,7 @@ function bindCanvas(pane){
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
     if (pointers.size === 2){ pinchInit(); drag = null; return; }
-    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, moved: false, type: e.pointerType};
+    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, moved: false, type: e.pointerType, crossMode: (e.pointerType !== 'mouse' && !!pane.cross)};
   });
   cv.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect();
@@ -2840,6 +3391,11 @@ function bindCanvas(pane){
       const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
       if (!drag.moved && Math.hypot(dx, dy) > 6) drag.moved = true;
       if (drag.moved){
+        /* 모바일 터치: 십자선이 떠 있는 상태에서 드래그하면 십자선이 손가락을 따라 이동 */
+        if (drag.type !== 'mouse' && drag.crossMode){
+          setCross(pane, e.clientX - r.left, e.clientY - r.top);
+          return;
+        }
         const g = pane.geo;
         if (!g) return;
         const shift = Math.round(dx / g.step);
@@ -2943,7 +3499,10 @@ async function loadPane(pane, opts){
     pane.error = String(e && e.message ? e.message : e);
   }
   pane.loading = false;
-  drawPane(pane);
+  if (!keepView && state.animOn && !pane.error){
+    drawPane(pane, 0);
+    startAutoDraw({panes: [pane]});
+  } else drawPane(pane);
   renderChrome();
   refreshSide();
 }
@@ -3098,6 +3657,8 @@ function renderChrome(){
 
 function renderModeBar(){
   $$('#viewmodeSeg .modebtn').forEach(b => b.classList.toggle('on', b.dataset.mode === state.viewMode));
+  const vt = $('#volProfTog'); if (vt) vt.classList.toggle('on', !!state.showVolProfile);
+  updateAutoDrawBtns();
   const hint = $('#modeHint');
   if (hint){ const vm = VIEW_MODES[state.viewMode] || VIEW_MODES.simple; hint.textContent = vm.hint; }
 }
@@ -3122,7 +3683,7 @@ function renderDrawPanel(){
   const modeNote = $('#drawModeNote');
   if (modeNote){
     const vm = VIEW_MODES[state.viewMode] || VIEW_MODES.simple;
-    modeNote.innerHTML = '표시 모드: <b>' + esc(vm.label) + '</b> — ' + esc(vm.hint) + (state.viewMode === 'simple' ? '. 기준선·피보나치·클러스터·추세선은 <b>전부</b>에서 표시됩니다.' : (state.viewMode === 'confluence' ? '. 이평선·기준선·피보나치 선은 숨기고 겹침 자리만 표시합니다.' : ''));
+    modeNote.innerHTML = '표시 모드: <b>' + esc(vm.label) + '</b> — ' + esc(vm.hint) + (state.viewMode === 'simple' ? '. 기준선·클러스터·RSI 다이버전스는 <b>전부</b>에서 표시됩니다.' : (state.viewMode === 'confluence' ? '. 이평선·기준선·피보나치·추세선 선은 숨기고 겹침 자리와 볼륨 프로파일만 표시합니다.' : ''));
   }
   const indBox = $('#drawIndList');
   if (indBox){
@@ -3145,6 +3706,19 @@ function renderDrawPanel(){
       lsSet('ind_' + id, state.toggles['ind_' + id] ? '1' : '0');
       renderDrawPanel(); drawAllPanes();
     }));
+  }
+
+  /* 자동작도 애니메이션 자동재생 토글 */
+  const rowAutoAnim = $('#rowAutoAnim');
+  if (rowAutoAnim){
+    $('.sw', rowAutoAnim).classList.toggle('on', !!state.animOn);
+    $('.val', rowAutoAnim).textContent = state.animOn ? '켬' : '끔 (즉시 정적)';
+    rowAutoAnim.onclick = () => {
+      state.animOn = !state.animOn;
+      lsSet('auto_draw_anim', state.animOn ? '1' : '0');
+      if (!state.animOn) finishAutoDraw();
+      renderDrawPanel(); drawAllPanes();
+    };
   }
 
   /* refs toggle */
@@ -3189,7 +3763,8 @@ function renderDrawPanel(){
     for (const id of ['clusters', 'fib', 'rsiDiv', 'trend']){
       const def = AUTO_DEFS[id];
       let val = '꺼짐';
-      if (runOn(id) && an){
+      const coreSimple = (state.viewMode === 'simple' && (id === 'fib' || id === 'trend'));
+      if ((runOn(id) || coreSimple) && an){
         if (id === 'clusters') val = '지지 ' + an.clusters.supports.length + ' · 저항 ' + an.clusters.resistances.length;
         else if (id === 'fib') val = an.fib ? ('스윙 ' + fmtLevel(an.fib.lo) + '↔' + fmtLevel(an.fib.hi) + (an.fib.up ? ' ↑' : ' ↓')) : '스윙 없음';
         else if (id === 'rsiDiv'){
@@ -3205,11 +3780,11 @@ function renderDrawPanel(){
         '<span class="val" style="max-width:52%;overflow:hidden;text-overflow:ellipsis">' + esc(val) + '</span>' +
         '<span class="sw ' + (autoOn(id) ? 'on' : '') + '"></span></button>';
     }
-    if (an && an.trend && runOn('trend')){
+    if (an && an.trend && (runOn('trend') || state.viewMode === 'simple')){
       const t = an.trend;
       html += '<div class="statusline">추세선: 상단 <b>' + fmtLevel(t.uNow) + '</b> · 하단 <b>' + fmtLevel(t.lNow) + '</b>' + (t.breakout && t.target ? ' · 1:1 목표 <b>' + fmtLevel(t.target) + '</b>' : '') + ' · 접점은 최근 스윙 고점 2개/저점 2개 기준</div>';
     }
-    if (an && an.fib && runOn('fib')){
+    if (an && an.fib && (runOn('fib') || state.viewMode === 'simple')){
       const f = an.fib;
       html += '<div class="statusline">피보나치 되돌림(58~62K 밴드가 0.5~0.618 사이에 걸리는지 확인): ' + f.levels.filter(l => l.kind === 'retr' && [0.5, 0.618, 0.786].indexOf(l.r) >= 0).map(l => l.r + '=' + fmtLevel(l.p)).join(' · ') + '</div>';
     }
@@ -3244,8 +3819,9 @@ function renderDrawPanel(){
       for (const c of res.concat(sup)){
         const isSup = c.side === 'support';
         const d = lc != null ? (c.level / lc - 1) * 100 : null;
+        const cLab = (isSup ? '지지' : '저항') + ' 겹침 ' + c.count + (c.defends ? ' · 버팀 ' + c.defends : '') + (c.broken ? (isSup ? ' 뒤 이탈' : ' 뒤 뚫림') : '');
         h2 += '<div class="confrow ' + (isSup ? 'sup' : 'res') + '">' +
-          '<div class="conf-top"><span class="conf-side">' + (isSup ? '지지' : '저항') + ' 겹침 ' + c.count + '</span>' +
+          '<div class="conf-top"><span class="conf-side">' + cLab + '</span>' +
           '<span class="conf-px">' + fmtPrice(c.level) + '</span>' +
           '<span class="conf-d mono ' + (d != null ? (d >= 0 ? 'up' : 'down') : 'dim') + '">' + (d != null ? pct(d) : '') + '</span></div>' +
           '<div class="conf-tags">' + c.items.map(it => '<span class="ctag"><i style="background:' + it.color + '"></i>' + esc(it.label) + '</span>').join('') + '</div>' +
@@ -3835,6 +4411,18 @@ function bindEvents(){
     const b = e.target.closest('.modebtn'); if (!b) return;
     setViewMode(b.dataset.mode);
   });
+  /* 자동작도 재생/정지 버튼 (상단 툴바 + 모드바 양쪽) */
+  $$('.js-autodraw').forEach(b => b.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (autoDrawPlaying()) finishAutoDraw(); else startAutoDraw();
+  }));
+  const volTog = $('#volProfTog');
+  if (volTog) volTog.addEventListener('click', () => {
+    state.showVolProfile = !state.showVolProfile;
+    lsSet('vol_profile', state.showVolProfile ? '1' : '0');
+    renderModeBar();
+    drawAllPanes();
+  });
   setInterval(() => { const c = $('#tickerClock'); if (c) c.textContent = kstClock(); }, 1000);
   /* 현재 봉 마감 카운트다운: 보일 때만 1초마다 가볍게 다시 그리기 */
   setInterval(() => {
@@ -3903,6 +4491,8 @@ async function boot(){
   state.manual = loadManual();
   const sMode = lsGet('view_mode', 'simple');
   state.viewMode = VIEW_MODES[sMode] ? sMode : 'simple';
+  state.animOn = lsGet('auto_draw_anim', '1') !== '0';
+  state.showVolProfile = lsGet('vol_profile', '1') !== '0';
 
   /* restore per-device view state */
   const sSplit = parseInt(ssGet('s_split', '2'), 10);
