@@ -499,7 +499,7 @@
 
   <!-- ============ 1. 워크스페이스 탭 바 ============ -->
   <div id="wsbar">
-    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0713</span></div>
+    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0718</span></div>
     <nav id="wstabs" aria-label="워크스페이스">
       <button class="wstab" data-ws="single">단일 차트</button>
       <button class="wstab" data-ws="split">BTC·ETH 분할</button>
@@ -4393,16 +4393,21 @@ function bindCanvas(pane){
   cv.addEventListener('pointerdown', e => {
     stopInertia();
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-    pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    const tDown = nowMs();
+    for (const [pid, pt] of Array.from(pointers.entries())){
+      if (tDown - (pt.t || 0) > 1500) pointers.delete(pid);
+    }
+    pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, t: tDown});
     if (pointers.size === 2){ pinchInit(); drag = null; lastTap = null; return; }
+    if (pointers.size > 2){ pointers.clear(); pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, t: tDown}); pinch = null; }
     const r = cv.getBoundingClientRect();
     const lx = e.clientX - r.left;
     const onYAxis = !!(pane.geo && lx >= pane.geo.mainR.x + pane.geo.mainR.w + 2);
-    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, onYAxis: onYAxis, moved: false, type: e.pointerType, crossMode: (!onYAxis && e.pointerType !== 'mouse' && !!pane.cross), lastT: nowMs(), vBar: 0};
+    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, onYAxis: onYAxis, moved: false, type: e.pointerType, crossMode: false, lastT: tDown, vBar: 0};
   });
   cv.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect();
-    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, t: nowMs()});
     if (pinch && pointers.size === 2){ pinchMove(); return; }
     if (drag && drag.id === e.pointerId){
       const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
@@ -4443,8 +4448,18 @@ function bindCanvas(pane){
     if (e.pointerType === 'mouse') setCross(pane, e.clientX - r.left, e.clientY - r.top);
   });
   function endHandler(e){
+    if (e.type === 'pointercancel'){ pointers.clear(); pinch = null; drag = null; return; }
     pointers.delete(e.pointerId);
-    if (pinch && pointers.size < 2){ pinch = null; drag = null; return; }
+    if (pinch && pointers.size < 2){
+      pinch = null;
+      if (pointers.size === 1){
+        const [remId, remPt] = pointers.entries().next().value;
+        drag = {id: remId, x0: remPt.x, y0: remPt.y, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, onYAxis: false, moved: false, type: e.pointerType, crossMode: false, lastT: nowMs(), vBar: 0};
+      } else {
+        drag = null;
+      }
+      return;
+    }
     if (drag && drag.id === e.pointerId){
       const wasMoved = drag.moved;
       const tNow = nowMs();
