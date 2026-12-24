@@ -2540,21 +2540,28 @@ function drawPane(pane){
 
   /* ---- crom44 겹침 자리 (Confluence) 우측 가격축 박스 + 차트 안쪽 라벨 ---- */
   if (confShow.length){
+    const placed = [];
     for (const cz of confShow){
       const yTrue = yOf(cz.level);
       if (yTrue < mainR.y - 2 || yTrue > mainR.y + mainR.h + 2) continue;
       const isSup = cz.side === 'support';
-      const col = isSup ? '#0ecb81' : '#f6465d';
       const bh = 16;
       /* 지지는 아래로, 저항은 위로 밀어 박스를 쌓는다 (현재가 박스와의 방향 일치) */
       const by = reserveRightY(yTrue, bh, isSup ? 1 : -1);
       if (by == null) continue;
-      const bx = mainR.x + mainR.w + 1, bw = padR - 2;
-      /* 선과 박스가 떨어졌으면 연결 지시선 */
-      if (Math.abs(by - yTrue) > 1.5){
-        ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = .5; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(mainR.x + mainR.w, yTrue); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
+      placed.push({cz: cz, yTrue: yTrue, by: by, isSup: isSup});
+    }
+    const bx = mainR.x + mainR.w + 1, bw = padR - 2, bh = 16;
+    /* 선과 박스가 떨어졌으면 연결 지시선 (박스보다 뒤에 그림) */
+    for (const q of placed){
+      if (Math.abs(q.by - q.yTrue) > 1.5){
+        ctx.save(); ctx.strokeStyle = q.isSup ? '#0ecb81' : '#f6465d'; ctx.globalAlpha = .55; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mainR.x + mainR.w, q.yTrue); ctx.lineTo(bx, q.by); ctx.stroke(); ctx.restore();
       }
+    }
+    for (const q of placed){
+      const cz = q.cz, by = q.by, isSup = q.isSup;
+      const col = isSup ? '#0ecb81' : '#f6465d';
       ctx.save();
       if (isSup){
         ctx.fillStyle = col; roundRectPath(bx, by - bh / 2, bw, bh, 3); ctx.fill();
