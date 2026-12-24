@@ -4972,6 +4972,29 @@ async function askSend(text){
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
+
+/* ---- 자동 버전 감지 & 무인 새로고침 (30초마다 HEAD 체크) ---- */
+(function autoReloadOnUpdate(){
+  let baseTag = null;
+  let reloading = false;
+  async function check(){
+    if (reloading || document.hidden) return;
+    try {
+      const r = await fetch(location.pathname + '?_chk=' + Date.now(), {method: 'HEAD', cache: 'no-store'});
+      if (!r.ok) return;
+      const tag = r.headers.get('etag') || r.headers.get('last-modified');
+      if (!tag) return;
+      if (baseTag === null){ baseTag = tag; return; }
+      if (tag !== baseTag){
+        reloading = true;
+        location.reload();
+      }
+    } catch (e) {}
+  }
+  setTimeout(check, 2500);
+  setInterval(check, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
 </script>
 </body>
 </html>
