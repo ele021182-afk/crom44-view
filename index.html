@@ -499,7 +499,7 @@
 
   <!-- ============ 1. 워크스페이스 탭 바 ============ -->
   <div id="wsbar">
-    <div class="brand"><span class="logo">◈</span> crom44 View</div>
+    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0629</span></div>
     <nav id="wstabs" aria-label="워크스페이스">
       <button class="wstab" data-ws="single">단일 차트</button>
       <button class="wstab" data-ws="split">BTC·ETH 분할</button>
@@ -3461,7 +3461,7 @@ function drawPane(pane, animOverride){
     const t = an.trend;
     const xEdgeC = mainR.x + mainR.w;
     const iEndC = left + (xEdgeC - mainR.x) / step - 0.5;
-    const iStartC = Math.max(left, t.startI);
+    const iStartC = t.startI;
     const pC = clamp(easeOut(pTrend) * 1.05, 0, 1);
     if (pC > 0.02){
       const iCurC = iStartC + (Math.max(iEndC, iStartC) - iStartC) * pC;
