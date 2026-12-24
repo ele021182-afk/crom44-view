@@ -2082,8 +2082,8 @@ function computeConfluence(pane, an){
 }
 function pickConfluenceForChart(list, viewMode, lc, pmin, pmax){
   const inRange = list.filter(c => c.level >= pmin && c.level <= pmax);
-  const sup = inRange.filter(c => c.side === 'support').sort((a, b) => (b.count - a.count) || (Math.abs(lc - b.level) - Math.abs(lc - a.level)));
-  const res = inRange.filter(c => c.side === 'resistance').sort((a, b) => (b.count - a.count) || (Math.abs(b.level - lc) - Math.abs(a.level - lc)));
+  const sup = inRange.filter(c => c.side === 'support').sort((a, b) => (b.count - a.count) || (Math.abs(lc - a.level) - Math.abs(lc - b.level)));
+  const res = inRange.filter(c => c.side === 'resistance').sort((a, b) => (b.count - a.count) || (Math.abs(a.level - lc) - Math.abs(b.level - lc)));
   const cap = viewMode === 'simple' ? 3 : (viewMode === 'confluence' ? 5 : 6);
   return sup.slice(0, cap).concat(res.slice(0, cap));
 }
@@ -2277,14 +2277,15 @@ function drawPane(pane){
   const usedRightYs = [];    // right price-axis boxes {y, h}
   const usedTextYs = [];     // in-chart right-aligned labels (min 14px apart)
   const labelQueue = [];     // {y, text, color, font} drawn after candles
-  function reserveRightY(y0, h){
+  function reserveRightY(y0, h, prefer){
     const top = mainR.y + 2, bot = mainR.y + mainR.h - 2;
     const lo = top + h / 2, hi = Math.max(lo, bot - h / 2);
     const base = clamp(y0, lo, hi);
     const hits = (y) => { for (const u of usedRightYs){ if (Math.abs(y - u.y) < (h + u.h) / 2 + 2) return true; } return false; };
     if (!hits(base)){ usedRightYs.push({y: base, h: h}); return base; }
-    for (let n = 1; n <= 16; n++){
-      for (const sgn of [1, -1]){
+    const order = prefer < 0 ? [-1, 1] : [1, -1];
+    for (let n = 1; n <= 8; n++){
+      for (const sgn of order){
         const y = Math.round(base + sgn * (h + 2) * n);
         if (y < lo || y > hi) continue;
         if (!hits(y)){ usedRightYs.push({y: y, h: h}); return y; }
@@ -2545,9 +2546,15 @@ function drawPane(pane){
       const isSup = cz.side === 'support';
       const col = isSup ? '#0ecb81' : '#f6465d';
       const bh = 16;
-      const by = reserveRightY(yTrue, bh);
+      /* 지지는 아래로, 저항은 위로 밀어 박스를 쌓는다 (현재가 박스와의 방향 일치) */
+      const by = reserveRightY(yTrue, bh, isSup ? 1 : -1);
       if (by == null) continue;
       const bx = mainR.x + mainR.w + 1, bw = padR - 2;
+      /* 선과 박스가 떨어졌으면 연결 지시선 */
+      if (Math.abs(by - yTrue) > 1.5){
+        ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = .5; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mainR.x + mainR.w, yTrue); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
+      }
       ctx.save();
       if (isSup){
         ctx.fillStyle = col; roundRectPath(bx, by - bh / 2, bw, bh, 3); ctx.fill();
