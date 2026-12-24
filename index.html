@@ -3121,22 +3121,18 @@ function drawPane(pane, animOverride){
   const lc = C[dataRight][4];
   pane._lastClose = lc;
   const prevClose = dataRight > 0 ? C[dataRight - 1][4] : C[dataRight][1];
-  const yLast = yOf(lc);
-  const tickTarget = clamp(Math.round(mainH / 48), 5, 8);
+  const tickTarget = clamp(Math.round(mainH / 44) + 1, 6, 9);  /* 박스와 겹치는 눈금 1~2개를 빼고도 6~8개가 남도록 */
   const ticks = logMode ? niceLogTicks(pmin, pmax, tickTarget, mainH, lmin, lmax) : niceTicks(pmin, pmax, tickTarget);
+  const tickLabels = [];
   ctx.save();
   ctx.font = '10px ' + MONO; ctx.textBaseline = 'middle';
-  let ticksShown = 0;
   for (const tv of ticks){
     if (tv < pmin || tv > pmax) continue;
     const y = Math.round(yOf(tv)) + 0.5;
     if (y < mainR.y + 2 || y > mainR.y + mainR.h - 2) continue;
-    if (Math.abs(y - yLast) < 20) continue;   /* 현재가 박스가 덮는 자리는 눈금 생략 */
     ctx.strokeStyle = '#181c26'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(mainR.x, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke();
-    ctx.fillStyle = '#7c8497'; ctx.textAlign = 'left';
-    ctx.fillText(fmtPrice(tv), mainR.x + mainR.w + 5, y);
-    ticksShown++;
+    tickLabels.push({v: tv, y: y});
   }
   /* vertical time grid (미래 여백은 마지막 봉 시각에서 간격을 연장해 예상 날짜 표시) */
   const ivSec = { '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2592000 }[pane.interval] || 604800;
@@ -3150,7 +3146,6 @@ function drawPane(pane, animOverride){
     ctx.fillText(fmtTime(barTs(i), pane.interval), x, axisY + 8);
   }
   ctx.restore();
-  pane._yTicks = {all: ticks, shown: ticksShown};
 
   const upCol = '#0ecb81', dnCol = '#f6465d';
 
@@ -3755,6 +3750,21 @@ function drawPane(pane, animOverride){
       }
     }
   }
+
+  /* ---- 가격축 눈금 라벨: 우측 가격 박스(현재가·POC·겹침)와 겹치지 않는 자리에만 마지막에 그림 ---- */
+  ctx.save();
+  ctx.font = '10px ' + MONO; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#7c8497';
+  let ticksShown = 0;
+  for (const tl of tickLabels){
+    if (tl.y < mainR.y + 8 || tl.y > mainR.y + mainR.h - 8) continue;
+    let hitBox = false;
+    for (const u of usedRightYs){ if (Math.abs(tl.y - u.y) < (u.h / 2 + 8)){ hitBox = true; break; } }
+    if (hitBox) continue;
+    ctx.fillText(fmtPrice(tl.v), mainR.x + mainR.w + 5, tl.y);
+    ticksShown++;
+  }
+  ctx.restore();
+  pane._yTicks = {all: ticks, shown: ticksShown};
 
   /* ---- right-aligned labels (fib · refs · clusters) with collision avoidance ---- */
   const maxRightLabels = simpleMode ? 3 : (mainR.w < 520 ? 5 : 18);
