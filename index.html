@@ -2927,7 +2927,7 @@ function drawPane(pane, animOverride){
   const viewMode = (state.viewMode && VIEW_MODES[state.viewMode]) ? state.viewMode : 'simple';
   const simpleMode = (viewMode === 'simple');
   const mobileSimple = (simpleMode && W < 720);
-  const padL = 6, padR = (W < 380 ? 54 : 62), padT = mobileSimple ? 12 : 22, padB = 18;
+  const padL = 6, padR = (W < 380 ? 58 : 64), padT = mobileSimple ? 12 : 22, padB = 18;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const volH = Math.max(24, Math.round(plotH * 0.12));
   const gap = 7;
@@ -3038,7 +3038,18 @@ function drawPane(pane, animOverride){
   const span0 = pmax - pmin;
   pmin -= span0 * 0.045; pmax += span0 * 0.045;
   const logMode = pane.log && pmin > 0;
-  const lmin = Math.log(pmin), lmax = Math.log(pmax);
+  let lmin = Math.log(pmin), lmax = Math.log(pmax);
+  const yScale = clamp(pane.yScale || 1, 0.25, 6);
+  if (Math.abs(yScale - 1) > 0.001){
+    if (logMode){
+      const lcMid = (lmin + lmax) / 2, half = ((lmax - lmin) / 2) * yScale;
+      lmin = lcMid - half; lmax = lcMid + half;
+      pmin = Math.exp(lmin); pmax = Math.exp(lmax);
+    } else {
+      const pMid = (pmin + pmax) / 2, half = ((pmax - pmin) / 2) * yScale;
+      pmin = pMid - half; pmax = pMid + half;
+    }
+  }
   const yOf = p => logMode
     ? mainR.y + mainR.h * (1 - (Math.log(Math.max(p, 1e-12)) - lmin) / (lmax - lmin))
     : mainR.y + mainR.h * (1 - (p - pmin) / (pmax - pmin));
@@ -3118,9 +3129,9 @@ function drawPane(pane, animOverride){
   }
 
   /* ---- grid & axes ---- */
-  const lc = C[dataRight][4];
+  const lc = C[n - 1][4];
   pane._lastClose = lc;
-  const prevClose = dataRight > 0 ? C[dataRight - 1][4] : C[dataRight][1];
+  const prevClose = n > 1 ? C[n - 2][4] : C[n - 1][1];
   const tickTarget = clamp(Math.round(mainH / 44) + 1, 6, 9);  /* 박스와 겹치는 눈금 1~2개를 빼고도 6~8개가 남도록 */
   const ticks = logMode ? niceLogTicks(pmin, pmax, tickTarget, mainH, lmin, lmax) : niceTicks(pmin, pmax, tickTarget);
   const tickLabels = [];
@@ -3653,7 +3664,7 @@ function drawPane(pane, animOverride){
     const txt = fmtPrice(lc); ctx.font = '700 10px ' + MONO;
     ctx.fillStyle = '#0b0e11'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(txt, bx + 4, boxTop + 9);
-    const lastBar = C[dataRight];
+    const lastBar = C[n - 1];
     const closeMs = lastBar ? candleCloseMs(lastBar[0], pane.interval) : null;
     if (closeMs != null){
       const cd = fmtCountdown(closeMs - Date.now());
@@ -3902,8 +3913,8 @@ function drawPane(pane, animOverride){
   }
   ctx.save();
   ctx.font = '700 10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  if (pane.rsi && pane.rsi[dataRight] != null){
-    const baseTxt = 'RSI(14) ' + pane.rsi[dataRight].toFixed(1);
+  if (pane.rsi && pane.rsi[n - 1] != null){
+    const baseTxt = 'RSI(14) ' + pane.rsi[n - 1].toFixed(1);
     ctx.fillStyle = '#f1f5f9';
     ctx.fillText(baseTxt, rsiR.x + 5, rsiR.y + 3);
     const rtTop = (!simpleMode && state.autoDrawEnabled && an && an.rsiTrend && viewMode !== 'confluence') ? an.rsiTrend : null;
@@ -4194,6 +4205,7 @@ function zoomAt(pane, factor, xPx){
 function resetView(pane){
   pane.barsVisible = DEFAULT_BARS[pane.interval] || 120;
   pane.rightIdx = pane.candles.length - 1;
+  pane.yScale = 1;
   pane.cross = null;
   drawPane(pane);
 }
@@ -4355,7 +4367,10 @@ function bindCanvas(pane){
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
     if (pointers.size === 2){ pinchInit(); drag = null; lastTap = null; return; }
-    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, moved: false, type: e.pointerType, crossMode: (e.pointerType !== 'mouse' && !!pane.cross), lastT: nowMs(), vBar: 0};
+    const r = cv.getBoundingClientRect();
+    const lx = e.clientX - r.left;
+    const onYAxis = !!(pane.geo && lx >= pane.geo.mainR.x + pane.geo.mainR.w - 4);
+    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, onYAxis: onYAxis, moved: false, type: e.pointerType, crossMode: (!onYAxis && e.pointerType !== 'mouse' && !!pane.cross), lastT: nowMs(), vBar: 0};
   });
   cv.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect();
@@ -4363,8 +4378,15 @@ function bindCanvas(pane){
     if (pinch && pointers.size === 2){ pinchMove(); return; }
     if (drag && drag.id === e.pointerId){
       const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
-      if (!drag.moved && Math.hypot(dx, dy) > 6) drag.moved = true;
+      if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
       if (drag.moved){
+        /* 오른쪽 가격축(Y축) 세로 드래그 → 가격 스케일 확대/축소 */
+        if (drag.onYAxis){
+          pane.yScale = clamp((drag.yScale0 || 1) * Math.exp(dy * 0.008), 0.25, 6);
+          pane.cross = null;
+          scheduleDraw(pane);
+          return;
+        }
         /* 모바일 터치: 십자선이 떠 있는 상태에서 드래그하면 십자선이 손가락을 따라 이동 */
         if (drag.type !== 'mouse' && drag.crossMode){
           setCross(pane, e.clientX - r.left, e.clientY - r.top);
@@ -4412,7 +4434,7 @@ function bindCanvas(pane){
           lastTap = {t: tNow, x: x, y: y};
           setCross(pane, x, y, true);
         }
-      } else if (wasMoved && e.type === 'pointerup' && e.pointerType !== 'mouse' && (tNow - drag.lastT) < 90){
+      } else if (wasMoved && !drag.onYAxis && e.type === 'pointerup' && e.pointerType !== 'mouse' && (tNow - drag.lastT) < 90){
         const v = drag.vBar;
         if (Math.abs(v) > 0.0015) startInertia(v);
       }
