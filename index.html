@@ -3131,7 +3131,7 @@ function drawPane(pane, animOverride){
     if (tv < pmin || tv > pmax) continue;
     const y = Math.round(yOf(tv)) + 0.5;
     if (y < mainR.y + 2 || y > mainR.y + mainR.h - 2) continue;
-    if (Math.abs(y - yLast) < 26) continue;   /* 현재가 박스가 덮거나 스치게 되는 자리는 눈금 생략 */
+    if (Math.abs(y - yLast) < 20) continue;   /* 현재가 박스가 덮는 자리는 눈금 생략 */
     ctx.strokeStyle = '#181c26'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(mainR.x, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke();
     ctx.fillStyle = '#7c8497'; ctx.textAlign = 'left';
