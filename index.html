@@ -3180,7 +3180,7 @@ function updateLegend(pane, overlays, an){
     if (parts.length >= 4){ parts.push('<span style="color:#64748b">+' + (overlays.length - 4) + '</span>'); break; }
     parts.push('<span style="color:' + o.def.color + '"><b>' + esc(o.def.short || o.def.label) + '</b> ' + fmtCompactVal(last.v) + '</span>');
   }
-  if (an && an.trend && state.viewMode !== 'confluence'){
+  if (an && an.trend && (state.viewMode === 'simple' || (state.viewMode === 'all' && runOn('trend')))){
     const t = an.trend;
     const s = t.breakout ? (t.breakout === 'up' ? '↑' : '↓') : '';
     parts.push('<span style="color:#facc15"><b>추세</b>' + s + '</span>');
