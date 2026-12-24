@@ -230,8 +230,22 @@
   .stance.off{background:rgba(246,70,93,.17);color:#ff8a9a}
   .stance.hedge{background:rgba(249,115,22,.17);color:#fdba74}
   .stance.watch{background:rgba(148,163,184,.16);color:#cbd5e1}
+  .stance.boundary{background:rgba(240,185,11,.18);color:#fde68a}
   .stance.buy{background:rgba(14,203,129,.18);color:#6ee7b7}
   .stance.aggr{background:rgba(14,203,129,.34);color:#a7f3d0}
+  /* crom44 교차시장 체크리스트 */
+  .ck-list{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+  .ck-row{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .ck-top{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .ck-no{font-family:var(--mono);font-size:11px;font-weight:800;flex:0 0 auto}
+  .ck-t{font-size:10.5px;font-weight:800;color:#dbeafe;line-height:1.3;min-width:0}
+  .ck-v{font-family:var(--mono);font-size:10.5px;font-weight:700;line-height:1.4;word-break:break-word}
+  .ck-d{font-size:9.5px;color:var(--dim);line-height:1.35;word-break:break-word}
+  .ck-verdict{background:rgba(37,99,235,.08);border:1px solid rgba(59,130,246,.35);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;margin-top:8px}
+  .ck-vh{display:flex;align-items:center;gap:6px}
+  .ck-vl{font-size:11.5px;font-weight:700;color:#e8eaf0;line-height:1.5}
+  .ck-vw{font-size:10.5px;color:var(--muted);line-height:1.45}
+  .ck-vw b{color:var(--txt)}
   .swrow{display:flex;align-items:center;gap:7px;min-height:44px;width:100%;text-align:left;border-bottom:1px dashed rgba(255,255,255,.045);color:var(--txt)}
   .swrow:active{background:rgba(255,255,255,.03)}
   .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
@@ -631,7 +645,20 @@
         <!-- ===== 기준 탭 ===== -->
         <div class="panel hidden" id="tab-guide">
           <div class="guide">
-            <div class="g-note">출처: <b>crom44 공개 유튜브·게시물 분석 요약</b> (2026-12-24 갱신). 투자 조언이 아니라 crom44가 공개적으로 말한 기준의 요약 레퍼런스입니다.</div>
+            <div class="g-note">출처: <b>crom44 공개 유튜브·게시물·스냅샷 353장 판독 요약</b> (2026-12-25 갱신, 부록 D·D-2·D-3 반영). 투자 조언이 아니라 crom44가 공개적으로 말한 기준의 요약 레퍼런스입니다.</div>
+            <details open>
+              <summary>⓪ crom44 교차시장 판정 체크리스트 (①~⑦) — 실시간 자동 판정</summary>
+              <ul>
+                <li><b>① BTC 주봉 / BMSB 76,250 · 스트래티지 평단 74,035 · 120W EMA</b> — BMSB(20W SMA/21W EMA) 상단 76,250은 핵심 저항/지지. 120W EMA 이탈은 사이클 붕괴 경고. 75K 이탈 시 차트상 다음 노란선 <b>57,500~58,000</b>.</li>
+                <li><b>② BTC/GOLD</b> — 2027-28 QE 박스 · 골드 강세는 글로벌 유동성 측면에서 BTC 시즌 종료의 가장 직접적 원인 · BTCXAU 365W EMA/MA 완전 이탈 = 시장 오프(PAXG는 200W 대체 확인) · 최종 목표 23.8.</li>
+                <li><b>③ ETHBTC</b> — <b>0.03267 이하 ALT 매수 최적기</b>(초록 존) / <b>0.0563 이상 시즌 종료 Danger Zone</b> / 0.07255~0.08367 극단 Danger Zone.</li>
+                <li><b>④ USDT.D &amp; ETH.D</b> — USDT.D <b>8.2~9.4% BUY ZONE</b> / <b>3.6~4.1% SELL ZONE</b>(바나나존 직전 사이클 알트 최대 상승 구간) · <b>ETH.D 17.4~19.6% 돌파 시 비트 가격·시기와 무관하게 시즌 종료 !!!</b></li>
+                <li><b>⑤ 하단 오실레이터 추세선 이탈</b> — RSI 저점→저점 상승 추세선(노란 점선)을 하향 이탈하면 <b>선행 매수 강도 꺾임·추세 전환 신호</b> (하단 RSI 패널 흰 점선 오실레이터 + 40/80 참고선 + ○ 이탈 마커).</li>
+                <li><b>⑥ 미채움 GAP 상태</b> — BTC CME 79,940~99,660 · ETH CME 3,950~4,065 (노란 점선 띠, 되돌림 자석) + 최근 미채움 일봉·주봉 갭 자동 탐지 최대 2개.</li>
+                <li><b>⑦ MSTR 연계 경고</b> — MSTR 60W EMA 주봉 종가 이탈 + 채널 하단 이탈 = 시즌 종료 !!! · mNAV 1x(160~175) / 2x(350~370) 계단선 · BTC가 스트래티지 평단 74,035 아래면 경고.</li>
+                <li><b>최종 한 줄 관점</b>: <b>완전 오프</b> / <b>리스크 관리·관망</b> / <b>분할 매집 구간</b> / <b>미니 시즌 경계</b> — 하나를 고르고 "지금 행동하면 안 되는 이유 / 기다릴 기준"까지 같은 화면에 표시.</li>
+              </ul>
+            </details>
             <details open>
               <summary>① 핵심 철학</summary>
               <ul>
@@ -643,33 +670,36 @@
               </ul>
             </details>
             <details open>
-              <summary>② 이평선 역할</summary>
+              <summary>② 이평선 · BMSB 역할</summary>
               <table>
                 <tr><th>라인</th><th>역할 (플레이북)</th></tr>
+                <tr><td>BMSB (20W SMA / 21W EMA)</td><td>Bull Market Support Band — 연한 녹색/노란 띠. BTC 상단 76,250(일봉 120/200 EMA·주봉 20W EMA·스트래티지 평단 겹침)은 핵심 저항/지지</td></tr>
                 <tr><td>20W EMA</td><td>단기 사이클 생명선 — 주봉 종가 이탈 시 추가 리스크 관리(헷지·추가 축소)</td></tr>
-                <tr><td>60W EMA</td><td>직전 시즌 추세 상승 마지노선 — 이탈 시 "다 던져라"</td></tr>
-                <tr><td>120W EMA</td><td>중기 추세 — 20/60/120 압축·응축 강도 체크</td></tr>
+                <tr><td>60W EMA</td><td>직전 시즌 추세 상승 마지노선 — 이탈 시 "다 던져라" (MSTR 60W EMA 이탈 = 시즌 종료 경고)</td></tr>
+                <tr><td>120W EMA</td><td>중기 추세 — 20/60/120 압축·응축 강도 체크 · 갭 하락으로 120W EMA 이탈 = 사이클 붕괴 트리거</td></tr>
                 <tr><td>200W EMA</td><td>사이클 핵심 지지, 하반기 바나나존 기준 — 깨면 60W EMA 못 지키고 시즌 종료</td></tr>
                 <tr><td>50W MA</td><td>75K(50W MA + 9월 지지) 등 병행 지지선</td></tr>
                 <tr><td>365W EMA</td><td>코로나 V자 반등 레벨(≈55K) — "사실상 마지노선"</td></tr>
                 <tr><td>365W MA</td><td>FTX 빔 반등 레벨(≈50K) — "사실상 마지노선"</td></tr>
                 <tr><td>일봉 20·120·200 EMA</td><td>일봉 20 이탈 → 쌍바닥 시나리오 / 120·200 EMA 반등 매매</td></tr>
-                <tr><td>월봉 20·60개월 EMA</td><td>20개월 EMA 저항/지지, 60개월(5년선) EMA = 5년선</td></tr>
+                <tr><td>월봉 20·60개월 EMA</td><td>20개월 EMA 79,275 저항/지지, 60개월(5년선) EMA = 5년선</td></tr>
                 <tr><td>4H 200 EMA</td><td>4시간봉 반등 기준</td></tr>
               </table>
             </details>
             <details>
-              <summary>③ BTC 기준선 (2026-11~12 최신)</summary>
+              <summary>③ BTC 기준선 (2026-12-25 부록 D 최신)</summary>
               <table>
+                <tr><td>79,940~99,660</td><td>CME GAP 상단 밴드 — 2026-02 1주 미채움 갭 (노란 점선 띠, 되돌림 자석)</td></tr>
+                <tr><td>79,275</td><td>20개월 EMA(월봉 20 EMA) — 월봉 저항/지지</td></tr>
                 <tr><td>77.1K</td><td>쌍봉 넥라인(일봉 종가 이탈 → 알트·레버리지 정리)</td></tr>
-                <tr><td>75K</td><td>MSTR(스트래티지) BTC 매수 평단 + 넥라인 + 미니시즌선 — 일봉 종가 이탈은 상당한 의미</td></tr>
-                <tr><td>73K</td><td>20W MA + 볼밴 중단</td></tr>
-                <tr><td>70K</td><td>200W EMA</td></tr>
-                <tr><td>58~62K</td><td>5분할 매수 밴드</td></tr>
-                <tr><td>55K</td><td>365W EMA 마지노선</td></tr>
-                <tr><td>53K</td><td>전체 네트워크 Realized Price(전체 BTC 매수 평단)</td></tr>
-                <tr><td>50~51K</td><td>365W MA 마지노선</td></tr>
-                <tr><td>65~65.7K / 70K / 73~74K</td><td>반등 시 분할 축소 레벨 (일봉 20일선 / 200W EMA / 20W EMA)</td></tr>
+                <tr><td>76,250</td><td><b>BMSB 상단 (20W SMA / 21W EMA)</b> — 일봉 120/200 EMA·주봉 20W EMA·스트래티지 평단이 겹친 핵심 저항/지지</td></tr>
+                <tr><td>75K</td><td>미니시즌선 · 수평 지지 (2024-08·2026-08·2026-10) — 이탈 시 상당한 의미</td></tr>
+                <tr><td>74,035</td><td><b>스트래티지(MSTR) BTC 매수 평단 · CME 넥라인</b> — 이탈 시 다음 노란선 57,500~58,000</td></tr>
+                <tr><td>57,500~58,000</td><td>75K 이탈 시 차트상 다음 주요 지지 (2026-10~11 지지 밴드 겹침)</td></tr>
+                <tr><td>58~62K (60K / 62.5K)</td><td>5분할 매수 밴드 — 지난 여름 5분할 권유 구간</td></tr>
+                <tr><td>55K / 50K</td><td>365W EMA / 365W MA 마지노선</td></tr>
+                <tr><td>53K</td><td>전체 네트워크 Realized Price(전체 BTC 매수 평단, 수동 변경 가능)</td></tr>
+                <tr><td>65~65.7K / 70K</td><td>반등 시 분할 축소 레벨 (일봉 20일선 / 200W EMA)</td></tr>
               </table>
             </details>
             <details>
@@ -686,29 +716,31 @@
               <ul>
                 <li>① 20W EMA 주봉 종가 이탈 → 헷지숏·추가 축소·현금</li>
                 <li>② 일봉 20일선 이탈 → 쌍바닥 시나리오</li>
-                <li>③ 75K(넥라인+MSTR 평단) 일봉 종가 이탈 / 77.1K 1차 넥라인 이탈</li>
+                <li>③ <b>76,250(BMSB 상단) / 75K / 74,035(스트래티지 평단·CME 넥라인)</b> 이탈 — 다음 지지 57,500~58,000</li>
                 <li>④ 실러 RSI 추세 이탈(AI 사이클) / 나스닥</li>
                 <li>⑤ BTCXAU 365W EMA 이탈·200W 이하 → "주봉 5만 완전 이탈 후 회복 못 하면 완전 오프"</li>
                 <li>⑥ 골드 상단 추세 돌파(QT에서 금과 BTC는 경쟁자산)</li>
-                <li>⑦ USDT.D 반등</li>
+                <li>⑦ USDT.D 반등 · MSTR 60W EMA 주봉 종가 이탈</li>
               </ul>
             </details>
             <details>
-              <summary>⑥ ETH · 알트 기준</summary>
+              <summary>⑥ ETH · ETHBTC · 알트 · 도미넌스 기준</summary>
               <ul>
+                <li><b>ETH 1주 4단채널</b>: 상단확장 1-2 / 1-1 / 베이스 / 하단확장 — <b>로그 T.P 20,881.69</b> · <b>선형 T.P 6,683</b> · 기존 4,000(2026 최대) → 7,500(선형) → 18,000(로그) 계층 병행 확인.</li>
+                <li><b>ETH CME GAP 3,950~4,065</b> (Ether Futures CME 미채움 갭) · ETH 실전 T.P 4,071.80 · 비트마인 ETH 매수 평단 3,349.20.</li>
+                <li><b>ETHBTC</b>: <b>0.03267 이하 ALT 매수 최적기</b> / <b>0.0563 이상 시즌 종료 Danger Zone</b> / 0.07255~0.08367 극단 Danger Zone.</li>
+                <li><b>USDT.D</b>: <b>8.2~9.4% BUY ZONE</b> / <b>3.6~4.1% SELL ZONE</b> · 1.618(2.958%) · <b>ETH.D 17.4~19.6% 돌파 시 시즌 종료 !!!</b> (0.786 17.42%, 장기 레인지 8.9~15.6%)</li>
                 <li><b>알트 매매 제1원칙</b>: 비트/이더 비중을 줄여가면 알트를 사지 않는다.</li>
                 <li><b>제2원칙</b>: 99.99% 알트는 사라진다 — 장기 투자 절대 금지, 살아남을 0.01%를 고를 선구안이 없으면 쳐다도 보지 마라.</li>
                 <li>BTC·ETH <b>현물만 존버</b>, 베타주식·알트는 사팔(존버 금지).</li>
-                <li>ETH TP: 4,000달러(2026 최대) → 7,500(선형) → 18,000(로그). ETH 고점 27년 3분기(비트 27년 2분기).</li>
                 <li>ETH 언스테이킹 대기 물량(잠재 매도 대기)이 지난 5월 수준 차오르기 전엔 현물 매도 이유 없음.</li>
-                <li>ETH Realized Price 돌파 후 리테스트 자리 / ETH.D 장기 하락 추세선 돌파(선형 먼저) → ETH 매수.</li>
                 <li>BTC.D 57~58% 돌파 = 알트 멸망선. 알트장은 통상 2~3주, 최대 1~4개월.</li>
               </ul>
             </details>
             <details>
               <summary>⑦ BTCXAU · 온체인 · 센티멘트</summary>
               <ul>
-                <li>BTCXAU: 20W EMA = 조정 마지노선, 20/60개월 EMA 돌파 시 시즌 시작, <b>365W EMA/MA 완전 이탈 = 시장 오프</b>, 최종 목표 23.8. (여기선 PAXGUSDT를 금 프록시로 쓴 근사치)</li>
+                <li>BTCXAU: 20W EMA = 조정 마지노선, 20/60개월 EMA 돌파 시 시즌 시작, <b>365W EMA/MA 완전 이탈 = 시장 오프</b>, 최종 목표 23.8. (여기선 PAXGUSDT를 금 프록시로 쓴 근사치) · 2027-28 QE 박스, 골드 강세는 시즌 종료의 가장 직접적 원인.</li>
                 <li><b>장기홀더·1K~10K 고래 매집/분산 = 최우선 선행 지표</b>. 누적 주소 2.9M / 단기홀더 6.6M 레벨.</li>
                 <li>MVRV/NUPL/SOPR은 구간 보정 필수. SOPR ≥1.05 중간 과열, 2021/2017 고점 수준 = 최대 과열.</li>
                 <li>주간 청산 1.7~1.8B$ 초과 → 단기 저점 사례 많음(최소 반등).</li>
@@ -717,11 +749,11 @@
               </ul>
             </details>
             <details>
-              <summary>⑧ 다이버전스 규칙</summary>
+              <summary>⑧ 다이버전스 · 오실레이터 규칙</summary>
               <ul>
-                <li><b>몸통(종가) 기준</b>, 라인 차트로 확인 — 꼬리 기준 아님.</li>
+                <li><b>몸통(종가) 기준</b>, 라인 차트로 확인 — 꼬리 기준 아님. RSI 참고선은 <b>40 / 80</b>.</li>
                 <li>과열(과매수)·과매도 구간에서 나온 <b>두 번째 봉우리</b> 다이버전스가 신뢰 높음.</li>
-                <li>다이버전스 자체보다 <b>다이버전스 추세선 이탈</b>이 더 중요 — 추세 전환 신호.</li>
+                <li>다이버전스 자체보다 <b>추세선 이탈</b>이 더 중요 — 하단 오실레이터의 <b>저점→저점 상승 추세선(노란 점선)을 하향 이탈</b>하면 선행 매수 강도 꺾임·추세 전환 신호 (흰/노란 ○ '이탈' 마커).</li>
                 <li>시간프레임이 높을수록 신뢰. 추세가 바뀌면 다이버전스 무효.</li>
               </ul>
             </details>
@@ -731,8 +763,18 @@
                 <li>온체인 과열(SOPR 1.05·열지도 전부 주황빛) + 가격 목표 + 센티멘트 + <b>월봉 상승 추세선 이탈</b>.</li>
                 <li>반등 시 분할 축소 레벨, "추가 상승 두려우면 리스크 관리 포지션의 50%는 비트 현물로 치환".</li>
                 <li>시즌오프는 사전 약속: 18개월~3년 UTXO 밴드가 팔기 시작할 때 같이.</li>
-                <li>목표가 계층: 13.2만 → 15~17만 → 38만(BTC), ETH 4K → 7.5K → 18K.</li>
+                <li>목표가 계층: 13.2만 → 15~17만 → 38만(BTC), ETH 4K → 6.68K/7.5K → 18K → 20.88K.</li>
                 <li>최신(2026-12): 365W MA/EMA 다 깨짐 → 매수 근거 없음. BTCXAU까지 무너지면 완전 오프. 패닉셀 금지.</li>
+              </ul>
+            </details>
+            <details open>
+              <summary>⑩ 차트 작도 체계 (부록 D — 2026-12-25 판독)</summary>
+              <ul>
+                <li><b>점선 평행채널 4분할</b>: 상단 확장 1-2 / 1-1 / 베이스 / 하단 확장 (흰 실선=주경계, 점선=보조·연장, 노란 점선=중단). 자동작도 ON 시 현재 추세에 맞춰 연한 점선으로 자동 작도 — 캔들 뒤 레이어.</li>
+                <li><b>피보나치 박스 라벨</b>: 되돌림(0.236·0.382·0.5·0.618·0.786·1) + 확장 T.P(1.272·1.414·1.618·2·2.618)를 우측 여백 pill 박스로 표기. 화면 밖 확장은 상·하단 T.P 박스로.</li>
+                <li><b>미채움 GAP</b>: BTC CME 79,940~99,660 (2026-02 1주) · ETH CME 3,950~4,065 — 반투명 노란 점선 띠. 최근 미채움 일봉·주봉 갭 최대 2개 자동 탐지. 미채움 갭은 되돌림 자석.</li>
+                <li><b>BMSB 띠</b>: 20W SMA(연녹색) / 21W EMA(연노랑) 은은한 띠 — 주봉·일봉 차트 표시. BTC 상단 76,250.</li>
+                <li><b>하단 오실레이터</b>: RSI를 흰 점선 오실레이터로 표시 + 40/80 참고선 + 노란 점선 추세선 + 하향 이탈 ○ 마커 (자동작도 OFF 시 숨김).</li>
               </ul>
             </details>
           </div>
@@ -741,7 +783,7 @@
         <!-- ===== 질문 탭 ===== -->
         <div class="panel hidden" id="tab-ask">
           <div class="sect-title">crom44에게 물어보기 <span class="badge auto">실시간 차트·플레이북 기반 규칙 답변 (AI API 키 없이 무료 즉시 응답)</span></div>
-          <div class="hint">투자 조언 아님 · 지금 불러온 실시간 가격·이평선·RSI·다이버전스·온체인 숫자와 crom44 플레이북 기준으로 브라우저 안에서 즉시 답합니다. 대화는 이 탭(세션)에 유지됩니다.</div>
+          <div class="hint">투자 조언 아님 · 지금 불러온 실시간 가격·이평선·RSI·다이버전스·도미넌스 숫자와 crom44 교차시장 체크리스트(①~⑦)로 브라우저 안에서 즉시 답합니다. 대화는 이 탭(세션)에 유지됩니다.</div>
           <div class="ask-chips" id="askChips"></div>
           <div class="ask-log" id="askLog"></div>
           <div class="ask-form">
@@ -1149,7 +1191,7 @@ async function marketData(sym, iv){
 }
 
 /* ---- indicator payload (replaces /api/indicators — computed in the browser) ---- */
-const IND_SPECS_W = [['ema20', 'ema', 20], ['ema60', 'ema', 60], ['ema120', 'ema', 120], ['ema200', 'ema', 200], ['ma50', 'sma', 50], ['ema50', 'ema', 50], ['ma365', 'sma', 365], ['ema365', 'ema', 365]];
+const IND_SPECS_W = [['ema20', 'ema', 20], ['ema60', 'ema', 60], ['ema120', 'ema', 120], ['ema200', 'ema', 200], ['ma50', 'sma', 50], ['ema50', 'ema', 50], ['ma365', 'sma', 365], ['ema365', 'ema', 365], ['ma20', 'sma', 20], ['ema21', 'ema', 21]];
 const IND_SPECS_D = [['ema20', 'ema', 20], ['ema120', 'ema', 120], ['ema200', 'ema', 200]];
 const IND_SPECS_M = [['ema20', 'ema', 20], ['ema60', 'ema', 60]];
 
@@ -1183,10 +1225,10 @@ async function buildIndicatorsClient(sym){
   out.short = {
     ema20w: nw < 20, ema60w: nw < 60, ema120w: nw < 120, ema200w: nw < 200, ema50w: nw < 50, ma50w: nw < 50,
     ema365w: nw < 365, ma365w: nw < 365, ema20d: nd < 20, ema120d: nd < 120, ema200d: nd < 200,
-    ema20m: nm < 20, ema60m: nm < 60
+    ema20m: nm < 20, ema60m: nm < 60, bmsb: nw < 21
   };
   const cur = {};
-  if (bw) for (const k of ['ema20', 'ema60', 'ema120', 'ema200', 'ema50', 'ma50', 'ema365', 'ma365']) cur[k + 'w'] = lastNonNull(bw[k]);
+  if (bw) for (const k of ['ema20', 'ema60', 'ema120', 'ema200', 'ema50', 'ma50', 'ema365', 'ma365', 'ma20', 'ema21']) cur[k + 'w'] = lastNonNull(bw[k]);
   if (bd) for (const k of ['ema20', 'ema120', 'ema200']) cur[k + 'd'] = lastNonNull(bd[k]);
   if (bm) for (const k of ['ema20', 'ema60']) cur[k + 'm'] = lastNonNull(bm[k]);
   out.current = cur;
@@ -1368,17 +1410,19 @@ async function loadInitial(){
 const TFS = ['15m', '1h', '4h', '1d', '1w', '1M'];
 const TF_LABEL = {'15m': '15분', '1h': '1시간', '4h': '4시간', '1d': '일봉', '1w': '주봉', '1M': '월봉'};
 const DEFAULT_BARS = {'15m': 120, '1h': 120, '4h': 120, '1d': 150, '1w': 140, '1M': 90};
-const STANCE = {aggr: '공격', buy: '분할매수', watch: '관망', hedge: '헷지·축소', off: '완전 오프'};
+const STANCE = {aggr: '분할 매집 구간', buy: '분할 매집 구간', watch: '리스크 관리·관망', boundary: '미니 시즌 경계', hedge: '리스크 관리·관망', off: '완전 오프'};
 const STANCE_GUIDE = {
-  aggr: '기준 다수 충족 — 분할 진입 가능. 무모한 레버리지 금지, 현금 비중 유지(플레이북).',
-  buy: '분할매수 구간 — 5분할 공식(25/25/25/20 + 최하단 5×5배)으로 나눠 접근, 4H/일봉 양봉·지지 확인 후.',
-  watch: '기준 미충족 — "기준이 아닌 자리엔 행동 금지"(#79). 추격 금지, 다음 레벨 대기.',
-  hedge: '리스크 관리 구간 — 추가 축소·헷지·현금 확보. 반등 시 축소 레벨(65~65.7K / 70K / 73~74K) 확인.',
-  off: '플레이북 최신 기준상 "시장 오프" 검토 구간 — 패닉셀 금지, 반등 시 정리. 5만(365W MA)·55K(365W EMA) 주봉 회복 확인 전 매수 근거 없음.'
+  aggr: '분할 매집 구간 — 기준 다수 충족. #78 5분할 공식으로 나눠 접근, 무모한 레버리지 금지, 현금 비중 유지(플레이북).',
+  buy: '분할 매집 구간 — #78 5분할 공식(25/25/25/20 + 최하단 5×5배)으로 나눠 접근, 4H/일봉 양봉·지지 확인 후.',
+  watch: '리스크 관리·관망 — "기준이 아닌 자리엔 행동 금지"(#79). 추격 금지, 다음 레벨 대기.',
+  boundary: '미니 시즌 경계 — 핵심 지지(74,035·76,250)는 사수했지만 교차시장 조건이 아직 다 맞지 않음. 추격보다 눌림 확인.',
+  hedge: '리스크 관리 구간 — 추가 축소·헷지·현금 확보. 반등 시 축소 레벨(65~65.7K / 70K / 74,035·76,250) 확인.',
+  off: '플레이북 최신 기준상 "완전 오프" 검토 구간 — 패닉셀 금지, 반등 시 정리. 57.5~58K → 74,035(스트래티지 평단) → 76,250(BMSB 상단) 주봉 회복 확인 전 매수 근거 없음.'
 };
 
 const IND_DEFS = {
   ema20w:  {label: '20W EMA',  short: 'W20',  color: '#f0b90b', kind: 'w', key: 'ema20',  on: true},
+  bmsb:    {label: 'BMSB (20W SMA / 21W EMA)', short: 'BMSB', color: '#a3e635', kind: 'w', key: 'ma20', on: true, custom: 'bmsb'},
   ema60w:  {label: '60W EMA',  short: 'W60',  color: '#ff8c42', kind: 'w', key: 'ema60',  on: false},
   ema120w: {label: '120W EMA', short: 'W120', color: '#c084fc', kind: 'w', key: 'ema120', on: false},
   ema200w: {label: '200W EMA', short: 'W200', color: '#ff4d8d', kind: 'w', key: 'ema200', on: true},
@@ -1396,12 +1440,19 @@ const AUTO_DEFS = {
   fib:      {label: '피보나치 자동 (0.5 / 0.618 / 0.786 / 1.0 / 1.618)', on: false},
   rsiDiv:   {label: '몸통(종가) RSI 다이버전스', on: true},
   trend:    {label: '수렴 / 추세선', on: false},
+  channel:  {label: '점선 평행채널 (상단 확장·베이스·하단)', on: true},
+  gap:      {label: '미채움 GAP (CME·일봉)', on: true},
   refs:     {label: '기준선 자동작도 표시', on: true}
+};
+/* 미채움 CME GAP (부록 D 판독): 노란 점선 + 반투명 띠, 되돌림 자석 */
+const CME_GAPS = {
+  BTCUSDT: [{lo: 79940, hi: 99660, label: 'CME GAP 79,940~99,660', note: '2026-02 BTC CME 1주 미채움 갭 (A→D)'}],
+  ETHUSDT: [{lo: 3950, hi: 4065, label: 'CME GAP 3,950~4,065', note: 'Ether Futures CME 미채움 갭 (2025-10-29)'}]
 };
 
 /* 차트 표시 모드: 간단히(기본) / 전부 / 겹친 자리만 */
 const VIEW_MODES = {
-  simple:     {label: '간단히', hint: '핵심 이평(20W/200W/365W) + 자동작도(볼륨 프로파일·피보나치·추세선·겹침 구역)'},
+  simple:     {label: '간단히', hint: '핵심 이평(20W/200W/365W)·BMSB 띠 + 자동작도(볼륨 프로파일·피보나치·추세선·점선 평행채널·미채움 GAP·겹침 구역)'},
   all:        {label: '전부', hint: '켜진 작도 전부 + 피보·기준선·스윙·겹침 자리 가격 라벨'},
   confluence: {label: '겹친 자리만', hint: '2개 이상 겹치는 자리 + 볼륨 프로파일'}
 };
@@ -1575,13 +1626,15 @@ function computeWeeklyStats(w){
   const rsiArr = calcRSI(closes, 14);
   const from = Math.max(0, n - 220);
   const div = detectDivergence(w, rsiArr, from, n - 1, 3);
+  const rsiTrend = computeRsiTrendline(rsiArr, Math.max(0, n - 160), n - 1);
   return {
     n: n, last: closes[n - 1],
     ema20w: lastVal(emaSeries(closes, 20)), ema60w: lastVal(emaSeries(closes, 60)),
     ema120w: lastVal(emaSeries(closes, 120)), ema200w: lastVal(emaSeries(closes, 200)),
     ema365w: lastVal(emaSeries(closes, 365)), ma365w: lastVal(smaSeries(closes, 365)),
     ema50w: lastVal(emaSeries(closes, 50)), ma50w: lastVal(smaSeries(closes, 50)),
-    rsi: lastVal(rsiArr), div: div
+    ma20w: lastVal(smaSeries(closes, 20)), ema21w: lastVal(emaSeries(closes, 21)),
+    rsi: lastVal(rsiArr), div: div, rsiTrend: rsiTrend
   };
 }
 function getWeeklyStats(sym){
@@ -1599,8 +1652,235 @@ function getLivePrice(sym){
   if (w && w.length) return w[w.length - 1][4];
   return null;
 }
+function hexRgb(hex){
+  let h = String(hex || '#0ecb81').replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16);
+  if (!isFinite(n)) return '14,203,129';
+  return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
+}
+
+/* ---- crom44 구간 판정 헬퍼 (부록 D) ---- */
+function ethbtcZone(p){
+  if (p == null || !isFinite(p)) return {key: 'na', label: '—', verdict: '—', pts: 0, status: 'info', note: ''};
+  if (p >= 0.07255) return {key: 'extreme', label: '극단 Danger Zone (0.07255~0.08367)', verdict: '극단 시즌 종료 Danger Zone', pts: -3, status: 'bad', note: '0.07255~0.08367 = 극단 Danger Zone · 0.0563 이상 = 시즌 종료 Danger Zone'}
+  if (p >= 0.0563) return {key: 'danger', label: '시즌 종료 Danger Zone (0.0563 이상)', verdict: '시즌 종료 Danger Zone', pts: -2, status: 'bad', note: '0.0563 이상 = 시즌 종료 Danger Zone · 0.07255~0.08367 = 극단 Danger Zone'}
+  if (p <= 0.03267) return {key: 'buy', label: 'ALT 매수 최적기 (0.03267 이하)', verdict: 'ALT 매수 최적기', pts: 2, status: 'good', note: '0.03267 이하 = ALT 매수 최적기 (초록 존)'}
+  return {key: 'mid', label: '중립 (0.03267 초과 ~ 0.0563 미만)', verdict: '중립 구간', pts: 0, status: 'info', note: '0.03267 이하 ALT 매수 최적기 / 0.0563 이상 시즌 종료 Danger Zone / 0.07255~0.08367 극단 Danger Zone'}
+}
+function usdtZone(u){
+  if (u == null || !isFinite(u)) return {zone: 'na', label: '—', verdict: '조회 실패', pts: 0, status: 'info'};
+  if (u >= 8.2 && u <= 9.4) return {zone: 'buy', label: 'BUY ZONE (8.2~9.4%)', verdict: 'BUY ZONE — 알트 매수 구간', pts: 1, status: 'good'};
+  if (u > 9.4) return {zone: 'buy', label: 'BUY ZONE 상단 초과 (9.4%↑)', verdict: '8.2~9.4% 상단 초과 — 공포 극대', pts: 1, status: 'good'};
+  if (u >= 3.6 && u <= 4.1) return {zone: 'sell', label: 'SELL ZONE (3.6~4.1%)', verdict: 'SELL ZONE — 시즌 고점·익절 경계', pts: -1, status: 'warn'};
+  if (u < 3.6) return {zone: 'sell', label: 'SELL ZONE 하단 이탈 (3.6% 미만)', verdict: 'SELL ZONE 하단 이탈 — 1.618(2.958%) 경계', pts: -1, status: 'warn'};
+  return {zone: 'neutral', label: '중립 (4.1~8.2%)', verdict: '중립 — BUY/SELL ZONE 아님', pts: 0, status: 'info'};
+}
+/* ---- 하단 오실레이터(RSI) 저점→저점 상승 추세선 & 하향 이탈 감지 ---- */
+function computeRsiTrendline(rsi, from, to){
+  if (!rsi || !rsi.length) return null;
+  const n = rsi.length;
+  from = Math.max(0, from == null ? 0 : from);
+  to = Math.min(n - 1, to == null ? n - 1 : to);
+  if (to - from < 8) return null;
+  const k = 2, lows = [];
+  for (let i = Math.max(from + k, k); i <= to - k; i++){
+    if (rsi[i] == null) continue;
+    let isL = true;
+    for (let j = i - k; j <= i + k; j++){
+      if (j === i || rsi[j] == null) continue;
+      if (rsi[j] <= rsi[i]){ isL = false; break; }
+    }
+    if (isL) lows.push(i);
+  }
+  if (lows.length < 2) return null;
+  const cand = lows.slice(-6);
+  let best = null;
+  for (let b = cand.length - 1; b >= 1; b--){
+    let foundForB = null;
+    for (let a = b - 1; a >= Math.max(0, b - 3); a--){
+      const p1 = cand[a], p2 = cand[b];
+      if (p2 - p1 < 8) continue;
+      const slope = (rsi[p2] - rsi[p1]) / (p2 - p1);
+      if (!(slope > 0.03)) continue; /* 저점→저점 상승 추세선만 */
+      const nowLine = rsi[p1] + slope * (to - p1);
+      if (!(nowLine > 3 && nowLine <= 96)) continue; /* 연장선이 RSI 0~100 밖으로 튀는 선 제외 */
+      let ok = true;
+      for (let i = p1 + 1; i < p2; i++){
+        if (rsi[i] == null) continue;
+        if (rsi[i] < rsi[p1] + slope * (i - p1) - 0.6){ ok = false; break; }
+      }
+      if (!ok) continue;
+      let touches = 0;
+      for (let i = p1; i <= to; i++){
+        if (rsi[i] == null) continue;
+        const lv = rsi[p1] + slope * (i - p1);
+        if (Math.abs(rsi[i] - lv) <= 1.2) touches++;
+      }
+      const score = (p2 - p1) + touches * 2;
+      if (!foundForB || score > foundForB.score) foundForB = {p1: p1, p2: p2, slope: slope, score: score};
+    }
+    if (foundForB){ best = foundForB; break; } /* 가장 최근 저점(p2) 우선 */
+  }
+  if (!best) return null;
+  const base = rsi[best.p1];
+  const lineAt = function(i){ return base + best.slope * (i - best.p1); };
+  const now = rsi[to];
+  const broken = now != null && now < lineAt(to) - 0.25;
+  let breakI = -1;
+  if (broken){
+    for (let i = best.p2 + 1; i <= to; i++){
+      if (rsi[i] == null) continue;
+      if (rsi[i] < lineAt(i) - 0.2){ breakI = i; break; }
+    }
+  }
+  return {p1: best.p1, p2: best.p2, slope: best.slope, lineAt: lineAt, broken: broken, breakI: breakI, last: now, lineNow: lineAt(to)};
+}
 
 /* ---------------------------------------------------------------- scoring / evaluation */
+/* ---- crom44 교차시장 체크리스트 ①~⑦ (부록 D 판독 기준) ---- */
+function buildCrom44Checklist(sym, price, ws, oc){
+  const items = [];
+  const bws = getWeeklyStats('BTCUSDT');
+  const bp = getLivePrice('BTCUSDT');
+  const bcur = currentIndFor('BTCUSDT');
+  /* ① BTC 주봉 / BMSB 76,250 · 스트래티지 평단 74,035 · 120W EMA */
+  {
+    const ema120 = (bws && bws.ema120w != null) ? bws.ema120w : (bcur && bcur.ema120w);
+    const bHi = (bws && bws.ma20w != null && bws.ema21w != null) ? Math.max(bws.ma20w, bws.ema21w) : 76250;
+    let st = 'info', val = 'BTC 데이터 대기';
+    if (bp != null){
+      const aboveBmsb = bp >= 76250, aboveAvg = bp >= 74035, above120 = ema120 != null ? bp >= ema120 : null;
+      st = !aboveAvg ? 'bad' : (!aboveBmsb ? 'warn' : (above120 === false ? 'warn' : 'good'));
+      val = 'BTC ' + fmtPrice(bp) + ' · BMSB 76,250 ' + (aboveBmsb ? '위' : '아래') + (bws && bws.ma20w != null ? ' (실시간 상단 ' + fmtPrice(bHi) + ')' : '') + ' · 평단 74,035 ' + (aboveAvg ? '위' : '아래') + ' · 120W EMA ' + (ema120 != null ? fmtPrice(ema120) + ' ' + (above120 ? '위' : '아래') : '—');
+    }
+    items.push({key: 'btc', no: '①', title: 'BTC 주봉 · BMSB 76,250 · 평단 74,035 · 120W EMA', state: st, val: val,
+      detail: 'BMSB(20W SMA/21W EMA) 상단 76,250 = 핵심 저항/지지 · 스트래티지 평단·CME 넥라인 74,035 · 120W EMA 이탈 시 사이클 붕괴 경고. 75K 이탈 시 차트상 다음 노란선 57,500~58,000.'});
+  }
+  /* ② BTC/GOLD */
+  {
+    const xs = getWeeklyStats('BTC/PAXG'), xp = getLivePrice('BTC/PAXG');
+    const xema = xs ? (xs.ema365w != null ? xs.ema365w : xs.ema200w) : null;
+    let st = 'info', val = 'BTC/GOLD 데이터 대기';
+    if (xs && xp != null && xema != null){
+      const above = xp >= xema;
+      st = above ? 'good' : 'bad';
+      val = 'BTC/GOLD ' + fmtPrice(xp) + ' · ' + (xs.ema365w != null ? '365W EMA ' : '200W EMA(365W 대체) ') + fmtPrice(xema) + ' ' + (above ? '위' : '아래');
+    } else if (xs && xp != null){
+      val = 'BTC/GOLD ' + fmtPrice(xp) + ' · 이평 봉수 부족';
+    }
+    items.push({key: 'xau', no: '②', title: 'BTC/GOLD (2027-28 QE · 골드 강세 경계 · 365W EMA)', state: st, val: val,
+      detail: '2027-28 QE 박스 · 골드 강세는 글로벌 유동성 측면에서 BTC 시즌 종료의 가장 직접적 원인 · BTCXAU 365W EMA/MA 완전 이탈 = 시장 오프 (PAXG 상장 이전이라 200W EMA 대체 확인) · 최종 목표 23.8.'});
+  }
+  /* ③ ETHBTC */
+  {
+    const ebp = getLivePrice('ETHBTC');
+    const ez = ethbtcZone(ebp);
+    const st = ez.key === 'buy' ? 'good' : ((ez.key === 'danger' || ez.key === 'extreme') ? 'bad' : 'info');
+    items.push({key: 'ethbtc', no: '③', title: 'ETHBTC 0.03267↓ ALT 최적기 / 0.0563↑ 시즌 종료 / 0.07255~0.08367 Danger', state: st,
+      val: 'ETH/BTC ' + fmtPrice(ebp) + ' · ' + ez.label + (ebp != null ? ' (' + ez.verdict + ')' : ''), detail: ez.note});
+  }
+  /* ④ USDT.D & ETH.D */
+  {
+    const dom = (oc && oc.dominance) || null;
+    const uz = usdtZone(dom ? dom.usdtD : null);
+    const ed = dom ? dom.ethD : null;
+    let st = 'info';
+    if (dom && ed != null && ed >= 17.4) st = 'bad';
+    else if (dom && uz.zone === 'sell') st = 'warn';
+    else if (dom && uz.zone === 'buy') st = 'good';
+    items.push({key: 'usdt', no: '④', title: 'USDT.D 8.2~9.4% BUY ZONE / 3.6~4.1% SELL ZONE · ETH.D 17.4~19.6% 시즌 종료', state: st,
+      val: dom ? ('USDT.D ' + (dom.usdtD != null ? dom.usdtD.toFixed(2) + '% ' + uz.label : '—') + ' · ETH.D ' + (ed != null ? ed.toFixed(2) + '% ' + (ed >= 17.4 ? '17.4~19.6% 돌파!' : '17.4~19.6% 미돌파') : '—')) : '도미넌스 데이터 대기',
+      detail: 'USDT.D = 테더 도미넌스(현금 대기 수요) — 높을수록 바닥권(BUY ZONE), 낮을수록 알트 과열(SELL ZONE). ETH.D 17.4~19.6% 돌파 시 비트 가격·시기와 무관하게 시즌 종료 !!!'});
+  }
+  /* ⑤ 하단 오실레이터 추세선 이탈 */
+  {
+    const rt = (ws && ws.rsiTrend) ? ws.rsiTrend : (bws ? bws.rsiTrend : null);
+    const useBtc = !(ws && ws.rsiTrend) && !!bws;
+    let st = 'info', val = 'RSI 저점→저점 상승 추세선 없음';
+    if (rt){
+      st = rt.broken ? 'bad' : 'good';
+      val = (useBtc ? 'BTC 주봉 ' : '') + 'RSI 저점→저점 상승 추세선 ' + (rt.broken ? '하향 이탈 ✓ (선행 매수 강도 꺾임)' : '위 유지 (현재 ' + (rt.last != null ? rt.last.toFixed(1) : '—') + ' / 선 ' + (rt.lineNow != null ? rt.lineNow.toFixed(1) : '—') + ')');
+    }
+    items.push({key: 'osc', no: '⑤', title: '하단 오실레이터 추세선 이탈 (선행 매수 강도 꺾임)', state: st, val: val,
+      detail: '다이버전스 자체보다 추세선 이탈이 중요 — RSI 저점→저점 상승선을 하향 이탈하면 추세 전환 신호. 차트 하단 RSI 패널 노란 점선 + ○ 이탈 마커.'});
+  }
+  /* ⑥ 미채움 GAP */
+  {
+    const gb = (CME_GAPS.BTCUSDT || [])[0], ge = (CME_GAPS.ETHUSDT || [])[0];
+    let st = 'info', val = '미채움 GAP 없음';
+    if (gb && bp != null){
+      if (bp >= gb.hi){ st = 'good'; val = 'BTC CME GAP 79,940~99,660 채움 · 현재가 GAP 위'; }
+      else if (bp >= gb.lo){ st = 'warn'; val = 'BTC CME GAP 79,940~99,660 내부 · 현재가 GAP 되돌림 구간'; }
+      else { st = 'info'; val = 'BTC CME GAP 79,940~99,660 미채움 · 현재가 GAP 아래 (상방 자석)'; }
+      if (ge) val += ' · ETH CME GAP 3,950~4,065 미채움';
+    }
+    items.push({key: 'gap', no: '⑥', title: '미채움 GAP 상태 (BTC/ETH CME GAP)', state: st, val: val,
+      detail: 'BTC CME 79,940~99,660(2026-02 1주) · ETH CME 3,950~4,065 · 미채움 갭은 되돌림 자석. 차트 노란 점선 띠 + 최근 미채움 일봉·주봉 갭 최대 2개 자동 탐지.'});
+  }
+  /* ⑦ MSTR 연계 경고 */
+  {
+    let st = 'info', val = 'BTC 데이터 대기';
+    if (bp != null){
+      st = bp < 74035 ? 'bad' : (bp < 76250 ? 'warn' : 'good');
+      val = 'BTC ' + fmtPrice(bp) + ' · 스트래티지 평단 74,035 ' + (bp >= 74035 ? '위' : '아래') + ' · MSTR 60W EMA 이탈 여부 수동 확인';
+    }
+    items.push({key: 'mstr', no: '⑦', title: 'MSTR 연계 경고 (60W EMA 이탈 · mNAV 1x/2x)', state: st, val: val,
+      detail: 'MSTR 60W EMA 주봉 종가 이탈 + 채널 하단 이탈 = 시즌 종료 !!! · mNAV 1x(160~175) / 2x(350~370) 계단선 · BTC가 스트래티지 평단 74,035 아래면 경고.'});
+  }
+  return {items: items};
+}
+function crom44StanceFromChecklist(chk, flags){
+  const s = {};
+  if (chk) chk.items.forEach(it => { s[it.key] = it.state; });
+  const both365 = flags.ema365wAbove === false && flags.ma365wAbove === false;
+  const coreBad = s.btc === 'bad' || (s.xau === 'bad' && s.btc !== 'good') || s.osc === 'bad' || s.usdt === 'warn' || s.usdt === 'bad' || s.ethbtc === 'bad' || s.mstr === 'bad';
+  const allSupport = s.btc === 'good' && s.xau !== 'bad' && s.usdt === 'good' && s.ethbtc === 'good' && s.osc !== 'bad' && s.mstr !== 'bad';
+  const VIEWS = {
+    off: {label: '완전 오프', line: '완전 오프 — 365W 마지노선·BTC/GOLD·핵심 지지가 모두 무너진 구간. 패닉셀 금지, 반등 시 정리.',
+      why: '지금 행동하면 안 되는 이유: 365W MA/EMA·BTC/GOLD·BMSB/평단이 무너진 자리에서 추격 매수·알트 진입은 금지(#79).',
+      wait: '기다릴 기준: 주봉 종가로 57,500~58,000 지지 확인 → 74,035(스트래티지 평단) → 76,250(BMSB 상단) 회복.'},
+    hedge: {label: '리스크 관리·관망', line: '리스크 관리·관망 — 핵심 지지 또는 교차시장 조건이 훼손된 구간. 추가 축소·헷지·현금 확보, 추격 금지.',
+      why: '지금 행동하면 안 되는 이유: ①~⑦ 중 경고 조건이 충족돼 "기준이 아닌 자리엔 행동 금지"(#79).',
+      wait: '기다릴 기준: 74,035(스트래티지 평단·CME 넥라인) → 76,250(BMSB 상단) 회복 + 오실레이터 추세선 회복 + USDT.D 8.2~9.4% BUY ZONE.'},
+    boundary: {label: '미니 시즌 경계', line: '미니 시즌 경계 — BTC 핵심 지지(74,035·76,250)는 사수했지만 교차시장 조건(USDT.D·ETHBTC·BTC/GOLD·오실레이터)이 아직 다 맞지 않은 경계 구간.',
+      why: '지금 행동하면 안 되는 이유: 미니 시즌 경계에선 추격보다 눌림 확인이 우선 — 알트·레버리지 확대 금지.',
+      wait: '기다릴 기준: USDT.D 8.2~9.4% BUY ZONE 진입 + ETH/BTC 0.03267 이하 ALT 최적기 유지 + 오실레이터 추세선 위 유지 확인.'},
+    buy: {label: '분할 매집 구간', line: '분할 매집 구간 — BTC 핵심 지지 사수 + USDT.D BUY ZONE + ETH/BTC ALT 최적기. #78 5분할 공식(25/25/25/20 + 최하단 5×5배)으로 분할.',
+      why: '지금 해도 되는 것: 기준이 맞은 자리 — 4H/일봉 양봉·지지 확인 후 5분할, 몰빵·무리한 레버리지 금지.',
+      wait: '유지 조건: 76,250(BMSB 상단)·74,035(스트래티지 평단) 위 유지 + 오실레이터 추세선 유지. 이탈 시 즉시 리스크 관리로 전환.'}
+  };
+  let key;
+  if (both365 && (s.btc === 'bad' || s.xau === 'bad')) key = 'off';
+  else if (coreBad) key = 'hedge';
+  else if (allSupport) key = 'buy';
+  else if (s.btc === 'good') key = 'boundary';
+  else key = 'hedge';
+  const v = VIEWS[key];
+  return {stance: key, label: v.label, line: v.line, why: v.why, wait: v.wait};
+}
+function renderChecklistHtml(chk, view){
+  if (!chk || !chk.items) return '';
+  const colorOf = st => st === 'good' ? '#6ee7b7' : (st === 'bad' ? '#ff8a9a' : (st === 'warn' ? '#fdba74' : '#94a3b8'));
+  const markOf = st => st === 'good' ? '✓' : (st === 'bad' ? '✕' : (st === 'warn' ? '!' : '·'));
+  let h = '<div class="ck-list">';
+  for (const it of chk.items){
+    const col = colorOf(it.state);
+    h += '<div class="ck-row"><div class="ck-top"><span class="ck-no" style="color:' + col + '">' + it.no + ' ' + markOf(it.state) + '</span>' +
+      '<span class="ck-t">' + esc(it.title) + '</span></div>' +
+      '<div class="ck-v" style="color:' + col + '">' + esc(it.val) + '</div>' +
+      (it.detail ? '<div class="ck-d">' + esc(it.detail) + '</div>' : '') + '</div>';
+  }
+  h += '</div>';
+  if (view){
+    h += '<div class="ck-verdict">' +
+      '<div class="ck-vh"><span class="stance ' + view.stance + '">' + esc(view.label) + '</span></div>' +
+      '<div class="ck-vl">' + esc(view.line) + '</div>' +
+      '<div class="ck-vw"><b>행동 전제</b> ' + esc(view.why) + '</div>' +
+      '<div class="ck-vw"><b>기다릴 기준</b> ' + esc(view.wait) + '</div></div>';
+  }
+  return h;
+}
 function evaluateSymbol(sym){
   const meta = SYMBOLS_META[sym] || {label: sym, kind: 'crypto'};
   const price = getLivePrice(sym);
@@ -1633,6 +1913,17 @@ function evaluateSymbol(sym){
       add('이평선', nm, fmtPrice(price) + (above ? ' > ' : ' < ') + fmtPrice(v) + ' (' + pct((price / v - 1) * 100) + ')',
           above ? '위 유지' : '아래 이탈', above ? up : dn, above ? 'good' : 'bad', note);
     }
+    /* ---- Bull Market Support Band (20W SMA / 21W EMA) ---- */
+    if (ws.ma20w != null && ws.ema21w != null){
+      const bLo = Math.min(ws.ma20w, ws.ema21w), bHi = Math.max(ws.ma20w, ws.ema21w);
+      const bAbove = price >= bHi, bBelow = price < bLo;
+      flags.bmsbAbove = bAbove; flags.bmsbBelow = bBelow;
+      add('이평선', 'BMSB (20W SMA/21W EMA)', fmtPrice(bLo) + '~' + fmtPrice(bHi) + ' · 현재가 ' + (bAbove ? '상단 위' : (bBelow ? '하단 아래' : '띠 내부')),
+          bAbove ? 'BMSB 위 유지' : (bBelow ? 'BMSB 하단 이탈' : 'BMSB 띠 내부'), bAbove ? 1 : (bBelow ? -2 : 0), bAbove ? 'good' : (bBelow ? 'bad' : 'info'),
+          'Bull Market Support Band — 20주 SMA·21주 EMA. 상단 76,250(2026-10~11 20W SMA/21W EMA) = 핵심 저항/지지');
+    } else {
+      add('이평선', 'BMSB (20W SMA/21W EMA)', '봉수 부족 (' + ws.n + '봉)', '확인 불가', 0, 'info', 'Bull Market Support Band — 20주 SMA·21W EMA (상단 76,250)');
+    }
 
     /* ---- symbol specific fixed levels ---- */
     if (sym === 'BTCUSDT'){
@@ -1642,16 +1933,22 @@ function evaluateSymbol(sym){
             above ? '위' : '아래 이탈', above ? up : dn, above ? 'good' : 'bad', above ? upNote : dnNote);
         return above;
       };
+      const a79275 = lvl(79275, '20개월 EMA 79,275', 1, -1, '20개월 EMA 위', '20개월 EMA — 월봉 저항/지지');
       const a771 = lvl(77100, '77.1K 넥라인', 1, -1, '넥라인 위', '쌍봉 넥라인 — 이탈 시 알트·레버리지 정리');
-      const a75 = lvl(75000, '75K (MSTR 평단·미니시즌선)', 1, -2, '철벽 위 유지', '일봉 종가 이탈은 상당한 의미');
-      flags.above771 = a771; flags.above75 = a75;
+      const aBmsb = lvl(76250, 'BMSB 상단 76,250', 1, -2, 'BMSB 76,250 위 — 핵심 지지 유지', 'BMSB 76,250 이탈 — 핵심 저항/지지 붕괴');
+      const a75 = lvl(75000, '75K 미니시즌선', 1, -1, '75K 수평 지지 위 유지', '75K 수평 지지 이탈');
+      const a7435 = lvl(74035, '스트래티지 평단·CME 넥라인 74,035', 2, -3, '스트래티지 평단 위 유지 — 핵심 지지', '스트래티지 평단·CME 넥라인 이탈 — 다음 지지 57,500~58,000');
+      flags.above79275 = a79275; flags.above771 = a771; flags.aboveBmsb = aBmsb; flags.above75 = a75; flags.above7435 = a7435;
+      if (price >= 58000) add('기준선', '57.5~58K 다음 주요 지지', '현재가 위', '지지 대기', 0, 'info', '75K 이탈 시 차트상 다음 노란선 57,500~58,000');
+      else add('기준선', '57.5~58K 다음 주요 지지', fmtPrice(price) + ' < 58,000', '다음 주요 지지 구간', 0, 'warn', '75K 이탈 시 차트상 다음 노란선 57,500~58,000');
+      add('기준선', 'CME GAP 상단 밴드', '79,940~99,660', price < 79940 ? '미채움 GAP 상방 자석' : (price <= 99660 ? 'GAP 구간 내부' : 'GAP 채움'), 0, 'info', '2026-02 BTC CME 1주 미채움 갭 — 전부 모드·미채움 GAP 토글에서 노란 점선 띠로 표시');
       if (price >= 58000 && price <= 62000){
-        add('기준선', '58~62K 5분할 밴드', '현재가 밴드 내', '5분할 매수 구간', 2, 'good', '지난 여름 5분할 권유 구간');
+        add('기준선', '58~62K 5분할 밴드', '현재가 밴드 내', '5분할 매수 구간', 2, 'good', '지난 여름 5분할 권유 구간 (60K·62.5K 분할 라인 포함)');
         flags.inBand = true;
       } else if (price < 58000){
         add('기준선', '58~62K 5분할 밴드', fmtPrice(price) + ' < 58,000', '밴드 하단 이탈', -1, 'bad', '지난 여름 5분할 권유 구간 아래');
       } else {
-        add('기준선', '58~62K 5분할 밴드', fmtPrice(price) + ' > 62,000', '밴드 상단 위', 0, 'info', '추격보다 눌림 대기');
+        add('기준선', '58~62K 5분할 밴드', fmtPrice(price) + ' > 62,000', '밴드 상단 위', 0, 'info', '추격보다 눌림 대기 (60K·62.5K 분할 라인)');
       }
       const a55 = price >= 55000, a50 = price >= 50000;
       if (a55 && a50) add('기준선', '55K / 50K 마지노선', '둘 다 위', '위 유지', 1, 'good', '365W EMA·365W MA 마지노선');
@@ -1671,8 +1968,11 @@ function evaluateSymbol(sym){
             above ? 'TP 도달 — 분할 익절 검토' : 'TP 대비 여지', above ? ptsIfAbove : 0, above ? 'warn' : 'info', note);
       };
       tp(4000, 'ETH 4,000 (2026 최대 TP)', -1, '2026 최대 TP — 중간선거 전 목표');
+      tp(6683, 'ETH 6,683 (1주 4단채널 선형 T.P)', -2, 'ETH 1주 4단채널 선형 T.P 6,683');
       tp(7500, 'ETH 7,500 (선형 TP)', -2, '이더 T.P 선형 7.5K');
       tp(18000, 'ETH 18,000 (로그 TP)', -2, '이더 T.P 로그 18K');
+      tp(20881.69, 'ETH 20,881.69 (1주 4단채널 로그 T.P)', -2, 'ETH 1주 4단채널 로그 T.P 20,881.69 (1:1 20,169.62~21,844.19)');
+      add('ETH 기준선', 'ETH CME GAP 3,950~4,065', price < 3950 ? '미채움 GAP 상방 자석' : (price <= 4065 ? 'GAP 구간 내부' : 'GAP 채움'), '미채움 GAP', 0, 'info', 'Ether Futures CME 15분 미채움 갭 (2025-10-29) — 노란 점선 띠');
     }
 
     if (sym === 'ETHUSDT'){
@@ -1686,6 +1986,13 @@ function evaluateSymbol(sym){
           add('ETH/BTC', 'ETH/BTC 200W EMA', fmtPrice(ebP) + (above ? ' > ' : ' < ') + fmtPrice(eb.ema200w), above ? '위' : '아래', above ? 1 : -1, above ? 'good' : 'bad', '200W 위 = ETH 추세 회복');
         }
       }
+      const ebz = ethbtcZone(ebP);
+      add('ETH/BTC', 'ETH/BTC 구간 판정', fmtPrice(ebP) + ' · ' + ebz.label, ebz.verdict, ebz.pts, ebz.status, ebz.note);
+    }
+
+    if (sym === 'ETHBTC'){
+      const ebz = ethbtcZone(price);
+      add('ETH/BTC', 'ETH/BTC 구간 판정', fmtPrice(price) + ' · ' + ebz.label, ebz.verdict, ebz.pts, ebz.status, ebz.note);
     }
 
     if (sym === 'BTC/PAXG'){
@@ -1772,9 +2079,37 @@ function evaluateSymbol(sym){
         '몸통(종가) 기준 — 과열 구간의 두 번째 봉우리가 신뢰 높음');
     }
     if (!(dv.bull || dv.bear)) add('모멘텀', '주봉 다이버전스', '없음', '참고', 0, 'info', '몸통(종가) 기준 다이버전스');
+    /* ---- 하단 오실레이터 RSI 저점→저점 상승 추세선 ---- */
+    if (ws.rsiTrend){
+      const rt = ws.rsiTrend;
+      const wcr = weeklyCache[sym];
+      const rtTxt = wcr ? (fmtDateShort(wcr[rt.p1][0], '1w') + ' → ' + fmtDateShort(wcr[rt.p2][0], '1w')) : (rt.p1 + ' → ' + rt.p2);
+      add('모멘텀', '오실레이터 RSI 추세선', rtTxt + ' · 현재 ' + (rt.last != null ? rt.last.toFixed(1) : '—') + ' / 선 ' + (rt.lineNow != null ? rt.lineNow.toFixed(1) : '—'),
+          rt.broken ? '하향 이탈 — 추세 전환·선행 매수 강도 꺾임' : '추세선 위 유지', rt.broken ? -2 : 0, rt.broken ? 'bad' : 'info',
+          'RSI 저점→저점 상승 추세선을 하향 이탈하면 추세 전환 신호 (노란 점선 + ○ 이탈 마커)');
+    } else {
+      add('모멘텀', '오실레이터 RSI 추세선', '없음', '참고', 0, 'info', 'RSI 저점→저점 상승 추세선 없음');
+    }
   }
 
   /* ---- shared on-chain rows ---- */
+  const dom = oc.dominance || null;
+  if (dom){
+    const uz = usdtZone(dom.usdtD);
+    if (dom.usdtD != null) add('도미넌스', 'USDT.D (테더 도미넌스)', dom.usdtD.toFixed(2) + '% · ' + uz.label, uz.verdict, uz.pts, uz.status,
+      'BUY ZONE 8.2~9.4% / SELL ZONE 3.6~4.1% (바나나존 직전 사이클 알트 최대 상승 구간) · 1.618(2.958%)');
+    else add('도미넌스', 'USDT.D (테더 도미넌스)', '조회 실패', '—', 0, 'info', 'USDT.D BUY ZONE 8.2~9.4% / SELL ZONE 3.6~4.1%');
+    if (dom.ethD != null){
+      const e = dom.ethD;
+      const inZone = e >= 17.4 && e <= 19.6, hit = e >= 17.4;
+      add('도미넌스', 'ETH.D (이더 도미넌스)', e.toFixed(2) + '%', inZone ? '17.4~19.6% 시즌 종료 조건 돌파' : (hit ? '17.4% 상회 — 시즌 종료 경계' : '17.4~19.6% 아래 — 시즌 종료 조건 미충족'), hit ? -2 : 0, hit ? 'bad' : 'info',
+        '비트 가격·시기와 무관하게 ETH.D 17.4~19.6% 돌파 시 시즌 종료 !!! (0.786 17.42%, 장기 레인지 8.9~15.6%)');
+    }
+    const isAltSym = sym === 'SOLUSDT' || sym === 'XRPUSDT' || sym === 'AAVEUSDT';
+    if (!isAltSym){
+      add('도미넌스', 'BTC.D (비트 도미넌스)', dom.btcD != null ? dom.btcD.toFixed(2) + '%' : '—', (dom.btcD != null && dom.btcD >= 57) ? '57~58% 알트 멸망선 돌파' : '57~58% 아래', (dom.btcD != null && dom.btcD >= 57) ? -2 : 0, (dom.btcD != null && dom.btcD >= 57) ? 'bad' : 'info', 'BTC.D 57~58% 돌파 = 알트 멸망선');
+    }
+  }
   const fng = oc.fng;
   if (fng){
     let pts = 0, st = 'info', vd = '중립';
@@ -1842,14 +2177,10 @@ function evaluateSymbol(sym){
   else if (m.xsent === 'normal') add('센티멘트 수동', '자체 X 센티멘트 (ETH 관심도)', 'ETH < BTC', '정상', 0, 'info', '관심도 상승 추세가 꺾이면 시즌 끝');
   else add('센티멘트 수동', '자체 X 센티멘트 (ETH 관심도)', '미입력', '수동 슬롯', 0, 'info', 'ETH 관심도 ≥ BTC → 시즌 고점 신호');
 
-  /* ---- stance ---- */
-  let stance;
-  if (score >= 8) stance = 'aggr';
-  else if (score >= 3) stance = 'buy';
-  else if (score >= -2) stance = 'watch';
-  else if (score >= -7) stance = 'hedge';
-  else stance = 'off';
-  if (flags.ema365wAbove === false && flags.ma365wAbove === false && (stance === 'aggr' || stance === 'buy' || stance === 'watch')) stance = 'hedge';
+  /* ---- stance: crom44 교차시장 체크리스트 관점 판정 ---- */
+  const checklist = buildCrom44Checklist(sym, price, ws, oc);
+  const view = crom44StanceFromChecklist(checklist, flags);
+  let stance = view.stance;
 
   /* ---- reasons ---- */
   const reasons = [];
@@ -1866,7 +2197,9 @@ function evaluateSymbol(sym){
     if (flags.ema20wAbove === false) reasons.push('20W EMA(' + fmtLevel(ws.ema20w) + ') 아래 — 주봉 종가 이탈 시 추가 리스크 관리(헷지·축소) 트리거.');
     if (flags.ema60wAbove === false) reasons.push('60W EMA(' + fmtLevel(ws.ema60w) + ') 아래 — "60W EMA 이탈 시 다 던져라" 기준 해당.');
     if (sym === 'BTCUSDT'){
-      if (flags.above75 === false) reasons.push('75K(쌍봉 넥라인·MSTR 평단)과 77.1K 넥라인 아래 — 일봉 종가 이탈은 상당한 의미.');
+      if (flags.above7435 === false) reasons.push('스트래티지 평단·CME 넥라인 74,035 아래 — 75K 이탈 시 차트상 다음 노란선은 57,500~58,000.');
+      else if (flags.aboveBmsb === false) reasons.push('BMSB 상단 76,250 아래 — 20W SMA/21W EMA가 핵심 저항으로 작용.');
+      if (flags.above79275 === false) reasons.push('20개월 EMA 79,275 아래 — 월봉 저항 구간.');
       if (flags.xau200Below) reasons.push('BTCXAU(PAXG 금 근사)가 200W EMA 아래 — 금 대비 BTC 펀더멘털 훼손 신호 (365W는 PAXG 상장 이전 데이터 부족으로 200W 대체 확인).');
     }
     if (sym === 'ETHUSDT'){
@@ -1901,7 +2234,7 @@ function evaluateSymbol(sym){
   if (sym === 'ETHBTC') guide += ' ETH/BTC 기준 — 이더 현물 비중 판단에 사용.';
   reasons.push(guide);
 
-  return {sym: sym, label: meta.label, price: price, score: score, stance: stance, rows: rows, flags: flags, reasons: reasons, ws: ws};
+  return {sym: sym, label: meta.label, price: price, score: score, stance: stance, rows: rows, flags: flags, reasons: reasons, ws: ws, checklist: checklist, view: view};
 }
 
 function flagOrNull(ema, price){ if (ema == null || price == null) return null; return price >= ema; }
@@ -1970,19 +2303,31 @@ function stepLookup(ts, vals, t, minDur){
 function refLevelsFor(sym){
   const out = [];
   if (sym === 'BTCUSDT'){
+    out.push({p: 79275, label: '20개월 EMA 79,275', short: '20M EMA', color: '#a78bfa', dash: [4, 3]});
     out.push({p: 77100, label: '77.1K 넥라인', short: '77.1K 넥라인', color: '#f97316', dash: [6, 4]});
-    out.push({p: 75000, label: '75K MSTR·미니시즌선', short: '75K MSTR', color: '#ef4444', dash: [6, 4]});
+    out.push({p: 76250, label: 'BMSB 상단 76,250 (20W SMA/21W EMA)', short: 'BMSB 76,250', color: '#a3e635', dash: [4, 3]});
+    out.push({p: 75000, label: '75K 미니시즌선 (수평 지지)', short: '75K 미니시즌', color: '#ef4444', dash: [6, 4]});
+    out.push({p: 74035, label: '스트래티지 평단·CME 넥라인 74,035', short: '74,035 평단', color: '#f97316', dash: [5, 3]});
     out.push({band: [58000, 62000], label: '58~62K 5분할 밴드', short: '5분할 밴드', color: '#0ecb81'});
+    out.push({p: 62500, label: '62.5K 5분할 상단', short: '62.5K', color: '#34d399', dash: [4, 3]});
+    out.push({p: 60000, label: '60K 분할 라인', short: '60K', color: '#6ee7b7', dash: [4, 3]});
+    out.push({band: [57500, 58000], label: '57.5~58K 다음 주요 지지', short: '57.5~58K 지지', color: '#22d3ee'});
     out.push({p: 55000, label: '55K 마지노선 (365W EMA)', short: '55K 마지노선', color: '#22d3ee'});
-    out.push({p: 50000, label: '50K 마지노선 (365W MA)', short: '50K 마지노선', color: '#60a5fa'});
     const rpM = numManual('realized');
     out.push({p: rpM != null ? rpM : 53000, label: 'Realized Price ' + (rpM != null ? '(수동)' : '53K 기본'), short: 'Realized Price', color: '#f0b90b', dash: [3, 3]});
+    out.push({p: 50000, label: '50K 마지노선 (365W MA)', short: '50K 마지노선', color: '#60a5fa'});
   } else if (sym === 'ETHUSDT'){
-    out.push({p: 4000, label: 'ETH 4,000 · 2026 최대 TP', short: 'ETH 4K TP', color: '#f97316'});
-    out.push({p: 7500, label: 'ETH 7,500 · 선형 TP', short: 'ETH 7.5K TP', color: '#22d3ee'});
+    out.push({p: 20881.69, label: 'ETH 로그 T.P 20,881.69 (1주 4단채널)', short: 'ETH 로그 20.88K', color: '#a855f7'});
     out.push({p: 18000, label: 'ETH 18,000 · 로그 TP', short: 'ETH 18K TP', color: '#a855f7'});
+    out.push({p: 7500, label: 'ETH 7,500 · 선형 TP', short: 'ETH 7.5K TP', color: '#22d3ee'});
+    out.push({p: 6683, label: 'ETH 선형 T.P 6,683 (1주 4단채널)', short: 'ETH 선형 6.68K', color: '#22d3ee', dash: [5, 3]});
+    out.push({p: 4000, label: 'ETH 4,000 · 2026 최대 TP', short: 'ETH 4K TP', color: '#f97316'});
     const erp = numManual('ethrp');
     if (erp != null) out.push({p: erp, label: 'ETH Realized Price (수동)', short: 'ETH Realized', color: '#f0b90b', dash: [3, 3]});
+  } else if (sym === 'ETHBTC'){
+    out.push({band: [0.07255, 0.08367], label: '극단 Danger Zone 0.07255~0.08367', short: '극단 Danger', color: '#f6465d'});
+    out.push({p: 0.0563, label: '0.0563 이상 시즌 종료 Danger Zone', short: '0.0563 Danger', color: '#f97316', dash: [5, 3]});
+    out.push({p: 0.03267, label: '0.03267 이하 ALT 매수 최적기', short: '0.03267 ALT 최적', color: '#0ecb81', dash: [5, 3]});
   } else if (sym === 'BTC/PAXG'){
     out.push({p: 23.8, label: 'BTCXAU 최종 목표 23.8', short: 'BTCXAU 23.8', color: '#a855f7'});
   }
@@ -2034,7 +2379,7 @@ function computeFib(C, left, right){
   const levels = [];
   for (const r of [0.236, 0.382, 0.5, 0.618, 0.786]) levels.push({r: r, p: up ? hi - range * r : lo + range * r, kind: 'retr'});
   levels.push({r: 1.0, p: up ? lo : hi, kind: 'full'});
-  levels.push({r: 1.618, p: up ? lo - range * 0.618 : hi + range * 0.618, kind: 'ext'});
+  for (const r of [1.272, 1.414, 1.618, 2.0, 2.618]) levels.push({r: r, p: up ? lo - range * (r - 1) : hi + range * (r - 1), kind: 'ext'});
   return {hiI: hiI, loI: loI, hi: hi, lo: lo, up: up, levels: levels, range: range};
 }
 
@@ -2301,12 +2646,68 @@ function analyzePane(pane){
   const clusters = computeClusters(C, left, right, 2);
   const fib = computeFib(C, left, right);
   const trend = computeTrend(C, left, right);
-  let div = null, rsiNow = null;
+  let div = null, rsiNow = null, rsiTrend = null;
   if (pane.rsi){
     div = detectDivergence(C, pane.rsi, Math.max(0, left - 10), right, 3);
     rsiNow = pane.rsi[right];
+    rsiTrend = computeRsiTrendline(pane.rsi, Math.max(0, left - 24), right);
   }
-  return {clusters: clusters, fib: fib, trend: trend, div: div, rsiNow: rsiNow};
+  return {clusters: clusters, fib: fib, trend: trend, div: div, rsiNow: rsiNow, rsiTrend: rsiTrend};
+}
+
+/* ---- Bull Market Support Band (20W SMA / 21W EMA) band series for weekly & daily charts ---- */
+function bmsbSeries(sym, pane, left, right){
+  if (!pane || !pane.candles || !pane.candles.length) return null;
+  let ts = null, s20 = null, e21 = null;
+  if (pane.ind && pane.ind.intervals && pane.ind.intervals.w && pane.ind.intervals.w.ma20 && pane.ind.intervals.w.ema21){
+    ts = pane.ind.intervals.w.t; s20 = pane.ind.intervals.w.ma20; e21 = pane.ind.intervals.w.ema21;
+  } else {
+    const w = weeklyCache[sym];
+    if (!w || w.length < 21) return null;
+    const closes = w.map(c => c[4]);
+    ts = w.map(c => c[0]); s20 = smaSeries(closes, 20); e21 = emaSeries(closes, 21);
+  }
+  const C = pane.candles, pts = [];
+  if (pane.interval === '1w'){
+    const m20 = new Map(), m21 = new Map();
+    for (let k = 0; k < ts.length; k++){ m20.set(ts[k], s20[k]); m21.set(ts[k], e21[k]); }
+    for (let i = left; i <= right; i++){
+      const a = m20.get(C[i][0]), b = m21.get(C[i][0]);
+      if (a != null && b != null) pts.push({i: i, a: a, b: b});
+    }
+  } else {
+    const minDur = 7 * 86400;
+    for (let i = left; i <= right; i++){
+      const a = stepLookup(ts, s20, C[i][0], minDur), b = stepLookup(ts, e21, C[i][0], minDur);
+      if (a != null && b != null) pts.push({i: i, a: a, b: b});
+    }
+  }
+  if (!pts.length) return null;
+  const lp = pts[pts.length - 1];
+  return {pts: pts, sma: lp.a, ema: lp.b, lo: Math.min(lp.a, lp.b), hi: Math.max(lp.a, lp.b)};
+}
+
+/* ---- 미채움 일봉·주봉 GAP 자동 탐지 (최근 최대 2개) ---- */
+function detectUnfilledGaps(C, iv){
+  if (!C || C.length < 4) return [];
+  if (iv !== '1d' && iv !== '1w') return [];
+  const out = [];
+  for (let i = C.length - 1; i >= 1 && out.length < 2; i--){
+    const prev = C[i - 1], cur = C[i];
+    let lo = null, hi = null, dir = null;
+    if (cur[3] > prev[2]){ lo = prev[2]; hi = cur[3]; dir = 'up'; }
+    else if (cur[2] < prev[3]){ lo = cur[2]; hi = prev[3]; dir = 'down'; }
+    if (lo == null) continue;
+    if (!(lo > 0) || !(prev[4] > 0) || (hi - lo) / prev[4] < 0.006) continue;
+    if (!(hi > lo)) continue;
+    let filled = false;
+    for (let j = i + 1; j < C.length; j++){
+      if (C[j][3] <= hi && C[j][2] >= lo){ filled = true; break; }
+    }
+    if (filled) continue;
+    out.push({lo: lo, hi: hi, dir: dir, label: (iv === '1w' ? '주봉 갭 ' : '일봉 갭 ') + fmtPrice(lo) + '~' + fmtPrice(hi), note: (iv === '1w' ? '주봉' : '일봉') + ' 미채움 갭 · ' + fmtDateShort(cur[0], iv) + ' ' + (dir === 'up' ? '상승' : '하락') + ' 갭'});
+  }
+  return out;
 }
 
 function drawPane(pane, animOverride){
@@ -2374,6 +2775,7 @@ function drawPane(pane, animOverride){
   const pFib = state.autoDrawEnabled ? segP(0.15, 0.65) : 0;   // 피보나치 되돌림 + 핑크 ◆
   const pTrend = state.autoDrawEnabled ? segP(0.30, 0.80) : 0; // 추세선/채널
   const pConf = state.autoDrawEnabled ? segP(0.50, 0.95) : 0;  // 지지·저항 / 겹침 구역
+  const pGap = state.autoDrawEnabled ? segP(0.20, 0.70) : 0;   // 미채움 GAP 띠
   const cursorAlpha = state.autoDrawEnabled ? (1 - segP(0.95, 1.0)) : 0;
   const levelHits = [];   // 커서 근접 레벨 툴팁용
   const animCur = {};      // 각 단계 커서 위치
@@ -2387,7 +2789,7 @@ function drawPane(pane, animOverride){
   if (pane.ind && pane.ind.intervals){
     for (const id in IND_DEFS){
       const def = IND_DEFS[id];
-      if (!indOn(id) || !emaVisible(id)) continue;
+      if (def.custom || !indOn(id) || !emaVisible(id)) continue;
       const pts = overlayPoints(pane, pane.ind, def, left, right);
       if (pts.length) overlays.push({id: id, def: def, pts: pts});
     }
@@ -2402,7 +2804,7 @@ function drawPane(pane, animOverride){
       };
       for (const id in IND_DEFS){
         const def = IND_DEFS[id];
-        if (def.kind !== 'w' || !indOn(id) || !emaVisible(id)) continue;
+        if (def.custom || def.kind !== 'w' || !indOn(id) || !emaVisible(id)) continue;
         const arr = vals[id];
         if (!arr) continue;
         const pts = [];
@@ -2414,6 +2816,17 @@ function drawPane(pane, animOverride){
   for (const o of overlays){
     for (const pt of o.pts){
       if (pt.v > pmin * 0.55 && pt.v < pmax * 1.55){ if (pt.v < pmin) pmin = pt.v; if (pt.v > pmax) pmax = pt.v; }
+    }
+  }
+  /* ---- BMSB (20W SMA / 21W EMA) 밴드: 주봉·일봉에서 은은한 녹색/노랑 띠 ---- */
+  const bmsbVis = indOn('bmsb') && (viewMode === 'simple' || viewMode === 'all') && (pane.interval === '1w' || pane.interval === '1d');
+  const bmsb = bmsbVis ? bmsbSeries(pane.symbol, pane, left, right) : null;
+  pane._bmsb = bmsb ? {sma: bmsb.sma, ema: bmsb.ema, lo: bmsb.lo, hi: bmsb.hi} : null;
+  if (bmsb){
+    for (const pt of bmsb.pts){
+      for (const v of [pt.a, pt.b]){
+        if (v > pmin * 0.55 && v < pmax * 1.55){ if (v < pmin) pmin = v; if (v > pmax) pmax = v; }
+      }
     }
   }
   if (!(pmax > pmin)){ pmax = pmin * 1.02 + 1e-9; pmin = pmin * 0.98; }
@@ -2595,19 +3008,33 @@ function drawPane(pane, animOverride){
       if (pLv > 0){
         const revealW = mainR.w * easeOut(pLv);
         let idx = 0;
+        const offTp = [];
         for (const lv of f.levels){
           idx++;
           const y = yOf(lv.p);
-          if (y < mainR.y - 1 || y > mainR.y + mainR.h + 1) continue;
+          const rtxt = lv.r === 1 ? '1.0' : lv.r.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+          if (y < mainR.y - 1 || y > mainR.y + mainR.h + 1){
+            if (lv.kind === 'ext') offTp.push({p: lv.p, rtxt: rtxt, above: lv.p > pmax});
+            continue;
+          }
           let col = '#6b7280', w = 1, dash = [2, 4];
           if (lv.kind === 'retr' && (lv.r === 0.5 || lv.r === 0.618 || lv.r === 0.786)){ col = lv.r === 0.618 ? '#f97316' : (lv.r === 0.5 ? '#f0b90b' : '#e879f9'); w = 1.4; dash = [6, 3]; }
           else if (lv.kind === 'full'){ col = '#60a5fa'; w = 1.4; dash = null; }
           else if (lv.kind === 'ext'){ col = '#a855f7'; w = 1.4; dash = [5, 3]; }
           const lw = clamp(revealW * 1.15 - (idx - 1) * step * 0.6, 0, mainR.w);
           if (lw > 1) line(mainR.x, y, mainR.x + lw, y, col, w, dash);
-          const rtxt = lv.r === 1 ? '1.0' : lv.r.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
-          labelQueue.push({y: y, text: rtxt + ' · ' + fmtPrice(lv.p), color: col, font: '600 9.5px ' + MONO, alpha: clamp((pLv - 0.3) / 0.3, 0, 1)});
-          levelHits.push({y: y, price: lv.p, title: '피보나치 되돌림 ' + rtxt, color: col, src: '스윙 ' + fmtLevel(f.lo) + ' ↔ ' + fmtLevel(f.hi) + (f.up ? ' (상승)' : ' (하락)')});
+          /* crom44 스타일 박스 라벨: 우측 정렬 pill (1.618 T.P · 1 · 0.618 등) */
+          const labTxt = lv.kind === 'ext' ? (rtxt + ' T.P (' + fmtPrice(lv.p) + ')') : (rtxt + ' · ' + fmtPrice(lv.p));
+          labelQueue.push({y: y, text: labTxt, color: col, font: '600 9.5px ' + MONO, alpha: clamp((pLv - 0.3) / 0.3, 0, 1)});
+          levelHits.push({y: y, price: lv.p, title: (lv.kind === 'ext' ? '피보 확장 T.P ' : '피보나치 되돌림 ') + rtxt, color: col, src: '스윙 ' + fmtLevel(f.lo) + ' ↔ ' + fmtLevel(f.hi) + (f.up ? ' (상승)' : ' (하락)')});
+        }
+        /* 화면 밖 확장 T.P는 우측 상단/하단 박스 라벨로 깔끔히 */
+        if (offTp.length){
+          const aTp = clamp((pLv - 0.3) / 0.3, 0, 1);
+          const aboveTp = offTp.filter(o => o.above).sort((a, b) => a.p - b.p).slice(0, 2);
+          const belowTp = offTp.filter(o => !o.above).sort((a, b) => b.p - a.p).slice(0, 2);
+          aboveTp.forEach((o, k) => labelQueue.push({y: mainR.y + 9 + k * 15, text: 'T.P ' + o.rtxt + ' (' + fmtPrice(o.p) + ') ↑', color: '#c084fc', font: '600 9.5px ' + MONO, alpha: aTp}));
+          belowTp.forEach((o, k) => labelQueue.push({y: mainR.y + mainR.h - 9 - k * 15, text: 'T.P ' + o.rtxt + ' (' + fmtPrice(o.p) + ') ↓', color: '#c084fc', font: '600 9.5px ' + MONO, alpha: aTp}));
         }
       }
       /* 핑크 다이아몬드 ◆ 스윙 피벗 마커 (피보 앵커 + 주요 스윙) */
@@ -2675,13 +3102,14 @@ function drawPane(pane, animOverride){
         if (r.band){
           const ya = yOf(r.band[1]), yb = yOf(r.band[0]);
           if (ya > mainR.y + mainR.h || yb < mainR.y) continue;
-          ctx.save(); ctx.fillStyle = 'rgba(14,203,129,.10)';
-          ctx.fillRect(mainR.x, ya, mainR.w, Math.max(1, yb - ya));
-          ctx.strokeStyle = 'rgba(14,203,129,.7)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
-          ctx.beginPath(); ctx.moveTo(mainR.x, ya); ctx.lineTo(mainR.x + mainR.w, ya);
-          ctx.moveTo(mainR.x, yb); ctx.lineTo(mainR.x + mainR.w, yb); ctx.stroke(); ctx.restore();
-          labelQueue.push({y: ya + 7, text: r.label, color: '#0ecb81', font: '600 9.5px ' + SANS});
-          levelHits.push({y: (ya + yb) / 2, price: (r.band[0] + r.band[1]) / 2, title: r.label, color: '#0ecb81', src: '플레이북 분할매수 밴드 ' + fmtPrice(r.band[0]) + '~' + fmtPrice(r.band[1])});
+          const brgb = hexRgb(r.color), ba = clamp(ya, mainR.y, mainR.y + mainR.h), bb = clamp(yb, mainR.y, mainR.y + mainR.h);
+          ctx.save(); ctx.fillStyle = 'rgba(' + brgb + ',.10)';
+          ctx.fillRect(mainR.x, ba, mainR.w, Math.max(1, bb - ba));
+          ctx.strokeStyle = 'rgba(' + brgb + ',.7)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(mainR.x, ba); ctx.lineTo(mainR.x + mainR.w, ba);
+          ctx.moveTo(mainR.x, bb); ctx.lineTo(mainR.x + mainR.w, bb); ctx.stroke(); ctx.restore();
+          labelQueue.push({y: ba + 7, text: r.label, color: r.color, font: '600 9.5px ' + SANS});
+          levelHits.push({y: (ba + bb) / 2, price: (r.band[0] + r.band[1]) / 2, title: r.label, color: r.color, src: 'crom44 기준 밴드 ' + fmtPrice(r.band[0]) + '~' + fmtPrice(r.band[1])});
           continue;
         }
         const y = yOf(r.p);
@@ -2750,6 +3178,136 @@ function drawPane(pane, animOverride){
       const cz = confShow[k];
       const zpx = confProgs[k] != null ? confProgs[k] : 1;
       animCur.conf = {x: xLast + (xEdge - xLast) * easeOut(zpx) - 2, y: clamp(yOf(cz.level), mainR.y + 10, mainR.y + mainR.h - 10), k: k};
+    }
+  }
+
+  /* ---- BMSB (20W SMA / 21W EMA) 은은한 띠 ---- */
+  if (bmsb && bmsb.pts.length >= 2){
+    const strong = viewMode === 'all';
+    clipMain(() => {
+      ctx.save();
+      ctx.beginPath();
+      for (let k = 0; k < bmsb.pts.length; k++){
+        const pt = bmsb.pts[k], x = xAt(pt.i), y = yOf(pt.a);
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      for (let k = bmsb.pts.length - 1; k >= 0; k--){
+        const pt = bmsb.pts[k]; ctx.lineTo(xAt(pt.i), yOf(pt.b));
+      }
+      ctx.closePath();
+      const gyHi = yOf(bmsb.hi), gyLo = yOf(bmsb.lo);
+      const gr = ctx.createLinearGradient(0, gyHi, 0, Math.max(gyHi + 1, gyLo));
+      gr.addColorStop(0, 'rgba(163,230,53,' + (strong ? .15 : .10) + ')');
+      gr.addColorStop(1, 'rgba(250,204,21,' + (strong ? .15 : .10) + ')');
+      ctx.fillStyle = gr; ctx.fill();
+      ctx.lineWidth = 1; ctx.setLineDash(strong ? [4, 3] : [3, 4]);
+      ctx.globalAlpha = strong ? .8 : .5;
+      ctx.strokeStyle = '#86efac'; ctx.beginPath();
+      for (let k = 0; k < bmsb.pts.length; k++){ const pt = bmsb.pts[k]; const x = xAt(pt.i), y = yOf(pt.a); if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.stroke();
+      ctx.strokeStyle = '#fde047'; ctx.beginPath();
+      for (let k = 0; k < bmsb.pts.length; k++){ const pt = bmsb.pts[k]; const x = xAt(pt.i), y = yOf(pt.b); if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.stroke();
+      ctx.restore();
+    });
+    const byHi = yOf(bmsb.hi), byLo = yOf(bmsb.lo);
+    if (byHi >= mainR.y - 2 && byHi <= mainR.y + mainR.h + 2) labelQueue.push({y: byHi, text: (mainR.w < 520 ? 'BMSB ' : 'BMSB 상단 ') + fmtPrice(bmsb.hi), color: '#a3e635', font: '600 9.5px ' + MONO});
+    if (byLo >= mainR.y - 2 && byLo <= mainR.y + mainR.h + 2) labelQueue.push({y: byLo, text: (mainR.w < 520 ? 'BMSB ' : 'BMSB 하단 ') + fmtPrice(bmsb.lo), color: '#fde047', font: '600 9.5px ' + MONO});
+    levelHits.push({y: (byHi + byLo) / 2, price: bmsb.hi, title: 'BMSB ' + fmtPrice(bmsb.lo) + '~' + fmtPrice(bmsb.hi), color: '#a3e635', src: 'Bull Market Support Band · 20W SMA ' + fmtPrice(bmsb.sma) + ' / 21W EMA ' + fmtPrice(bmsb.ema)});
+  }
+
+  /* ---- 점선 평행채널 (4분할: 상단 확장 1-2 / 1-1 / 베이스 / 하단 확장) — 연한 점선, 캔들 뒤 ---- */
+  const channelOn = state.autoDrawEnabled && an && an.trend && runOn('channel') && (viewMode === 'simple' || viewMode === 'all');
+  if (channelOn){
+    const t = an.trend;
+    const xEdgeC = mainR.x + mainR.w;
+    const iEndC = left + (xEdgeC - mainR.x) / step - 0.5;
+    const iStartC = Math.max(left, t.startI);
+    const pC = clamp(easeOut(pTrend) * 1.05, 0, 1);
+    if (pC > 0.02){
+      const iCurC = iStartC + (Math.max(iEndC, iStartC) - iStartC) * pC;
+      const xa = xAt(iStartC), xb = Math.min(xEdgeC, xAt(iCurC));
+      const alphaB = (viewMode === 'all' ? .58 : .42) * clamp(pC, 0, 1);
+      const uAt = i => t.upAt(i), lAt = i => t.loAt(i), hAt = i => uAt(i) - lAt(i);
+      clipMain(() => {
+        ctx.save();
+        const quad = (i0, i1, f0, f1, fill) => {
+          ctx.beginPath();
+          ctx.moveTo(xAt(i0), yOf(f0(i0))); ctx.lineTo(xAt(i1), yOf(f0(i1)));
+          ctx.lineTo(xAt(i1), yOf(f1(i1))); ctx.lineTo(xAt(i0), yOf(f1(i0)));
+          ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+        };
+        ctx.save(); ctx.globalAlpha = clamp(pC, 0, 1);
+        quad(iStartC, iCurC, i => uAt(i), i => uAt(i) + hAt(i), 'rgba(96,165,250,.03)');
+        quad(iStartC, iCurC, i => lAt(i) - hAt(i), i => lAt(i), 'rgba(167,139,250,.03)');
+        ctx.restore();
+        ctx.globalAlpha = alphaB;
+        ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+        const drawC = (fn, col) => { ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(xa, yOf(fn(iStartC))); ctx.lineTo(xb, yOf(fn(iCurC))); ctx.stroke(); };
+        drawC(i => uAt(i) + hAt(i) * 2, 'rgba(148,163,184,.85)');      /* 상단 확장 1-2 상단 */
+        drawC(i => uAt(i) + hAt(i), 'rgba(148,163,184,.85)');         /* 상단 확장 1-1 상단 */
+        drawC(i => (uAt(i) + lAt(i)) / 2, 'rgba(250,204,21,.85)');    /* 중단 (노란 점선) */
+        drawC(i => lAt(i) - hAt(i), 'rgba(148,163,184,.85)');         /* 하단 확장 하단 */
+        if (!trendOn){ drawC(uAt, 'rgba(148,163,184,.7)'); drawC(lAt, 'rgba(148,163,184,.7)'); }
+        ctx.restore();
+        if (mainR.w >= 480 && pC > 0.6){
+          ctx.save();
+          ctx.font = '600 8.5px ' + SANS; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+          const xLab = xAt(right) + step * 0.9;
+          const lvls = [
+            {v: uAt(iEndC) + hAt(iEndC) * 2, tx: '1-2', c: 'rgba(148,163,184,.9)'},
+            {v: uAt(iEndC) + hAt(iEndC), tx: '1-1', c: 'rgba(148,163,184,.9)'},
+            {v: (uAt(iEndC) + lAt(iEndC)) / 2, tx: '중단', c: 'rgba(250,204,21,.9)'},
+            {v: lAt(iEndC) - hAt(iEndC), tx: '하단', c: 'rgba(148,163,184,.9)'}
+          ];
+          ctx.globalAlpha = clamp(pC, 0, 1) * .85;
+          for (const lv of lvls){
+            const y = yOf(lv.v);
+            if (y < mainR.y + 6 || y > mainR.y + mainR.h - 6) continue;
+            ctx.fillStyle = lv.c; ctx.fillText(lv.tx, xLab, y - 5);
+          }
+          ctx.restore();
+        }
+      });
+      if (pC > 0.5){
+        const iLv = iEndC;
+        const up2 = uAt(iLv) + hAt(iLv) * 2, midC = (uAt(iLv) + lAt(iLv)) / 2, dnC = lAt(iLv) - hAt(iLv);
+        if (up2 > 0 && yOf(up2) >= mainR.y && yOf(up2) <= mainR.y + mainR.h) levelHits.push({y: yOf(up2), price: up2, title: '평행채널 상단 확장 1-2', color: '#94a3b8', src: '점선 평행채널 · ' + t.typeLabel + ' · 연장값'});
+        if (yOf(midC) >= mainR.y && yOf(midC) <= mainR.y + mainR.h) levelHits.push({y: yOf(midC), price: midC, title: '평행채널 중단', color: '#facc15', src: '점선 평행채널 · ' + t.typeLabel + ' · 연장값'});
+        if (dnC > 0 && yOf(dnC) >= mainR.y && yOf(dnC) <= mainR.y + mainR.h) levelHits.push({y: yOf(dnC), price: dnC, title: '평행채널 하단 확장', color: '#94a3b8', src: '점선 평행채널 · ' + t.typeLabel + ' · 연장값'});
+      }
+    }
+  }
+
+  /* ---- 미채움 GAP (CME 고정 + 최근 미채움 일봉/주봉 갭 자동 탐지) ---- */
+  const gapOn = state.autoDrawEnabled && runOn('gap') && (viewMode === 'simple' || viewMode === 'all');
+  let gapsShow = [];
+  if (gapOn){
+    gapsShow = (CME_GAPS[pane.symbol] || []).slice();
+    if (pane.interval === '1d' || pane.interval === '1w') gapsShow = gapsShow.concat(detectUnfilledGaps(C, pane.interval));
+  }
+  pane._gaps = gapsShow;
+  if (gapsShow.length && pGap > 0.02){
+    const isNarrowG = mainR.w < 520;
+    for (const gp of gapsShow){
+      const yTop = yOf(gp.hi), yBot = yOf(gp.lo);
+      if (yTop > mainR.y + mainR.h || yBot < mainR.y) continue;
+      const gy1 = clamp(yTop, mainR.y, mainR.y + mainR.h);
+      const gy2 = clamp(yBot, mainR.y, mainR.y + mainR.h);
+      clipMain(() => {
+        ctx.save();
+        ctx.globalAlpha = easeOut(pGap);
+        ctx.fillStyle = 'rgba(250,204,21,.075)';
+        ctx.fillRect(mainR.x, gy1, mainR.w, Math.max(1, gy2 - gy1));
+        ctx.strokeStyle = 'rgba(250,204,21,.62)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(mainR.x, gy1 + 0.5); ctx.lineTo(mainR.x + mainR.w, gy1 + 0.5);
+        ctx.moveTo(mainR.x, gy2 - 0.5); ctx.lineTo(mainR.x + mainR.w, gy2 - 0.5);
+        ctx.stroke();
+        ctx.restore();
+      });
+      labelQueue.push({y: (gy1 + gy2) / 2, text: isNarrowG ? 'GAP' : gp.label, color: '#fde047', font: '600 9.5px ' + MONO, alpha: easeOut(pGap), prio: true});
+      levelHits.push({y: (gy1 + gy2) / 2, price: gp.hi, title: gp.label, color: '#fde047', src: gp.note + ' · 미채움 갭은 되돌림 자석'});
     }
   }
 
@@ -2946,7 +3504,7 @@ function drawPane(pane, animOverride){
   /* ---- right-aligned labels (fib · refs · clusters) with collision avoidance ---- */
   const maxRightLabels = mainR.w < 520 ? 5 : 18;
   let shownRightLabels = 0;
-  labelQueue.sort((a, b) => a.y - b.y);
+  labelQueue.sort((a, b) => ((a.prio ? 0 : 1) - (b.prio ? 0 : 1)) || (a.y - b.y));
   for (const lb of labelQueue){
     if (shownRightLabels >= maxRightLabels) break;
     const la = lb.alpha == null ? 1 : lb.alpha;
@@ -2962,21 +3520,22 @@ function drawPane(pane, animOverride){
   ctx.fillStyle = '#0d1117'; ctx.fillRect(rsiR.x, rsiR.y, rsiR.w, rsiR.h);
   ctx.strokeStyle = '#1c2130'; ctx.lineWidth = 1; ctx.strokeRect(rsiR.x + 0.5, rsiR.y + 0.5, rsiR.w - 1, rsiR.h - 1);
   const rY = v => rsiR.y + rsiR.h * (1 - clamp(v, 0, 100) / 100);
-  ctx.fillStyle = 'rgba(246,70,93,.07)'; ctx.fillRect(rsiR.x, rY(100), rsiR.w, rY(70) - rY(100));
-  ctx.fillStyle = 'rgba(14,203,129,.07)'; ctx.fillRect(rsiR.x, rY(30), rsiR.w, rY(0) - rY(30));
-  line(rsiR.x, rY(70), rsiR.x + rsiR.w, rY(70), 'rgba(246,70,93,.55)', 1, [4, 3]);
-  line(rsiR.x, rY(30), rsiR.x + rsiR.w, rY(30), 'rgba(14,203,129,.55)', 1, [4, 3]);
+  ctx.fillStyle = 'rgba(246,70,93,.07)'; ctx.fillRect(rsiR.x, rY(100), rsiR.w, rY(80) - rY(100));
+  ctx.fillStyle = 'rgba(14,203,129,.07)'; ctx.fillRect(rsiR.x, rY(40), rsiR.w, rY(0) - rY(40));
+  line(rsiR.x, rY(80), rsiR.x + rsiR.w, rY(80), 'rgba(246,70,93,.55)', 1, [4, 3]);
+  line(rsiR.x, rY(40), rsiR.x + rsiR.w, rY(40), 'rgba(14,203,129,.55)', 1, [4, 3]);
   line(rsiR.x, rY(50), rsiR.x + rsiR.w, rY(50), 'rgba(148,163,184,.22)', 1, [2, 4]);
   ctx.font = '9px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#8b93a7'; ctx.fillText('70', rsiR.x + rsiR.w + 5, rY(70));
-  ctx.fillText('30', rsiR.x + rsiR.w + 5, rY(30));
+  ctx.fillStyle = '#8b93a7'; ctx.fillText('80', rsiR.x + rsiR.w + 5, rY(80));
+  ctx.fillText('40', rsiR.x + rsiR.w + 5, rY(40));
   ctx.restore();
 
   const rsiArr = pane.rsi;
   if (rsiArr){
+    /* crom44 스타일 흰 점선 오실레이터 */
     ctx.save();
     ctx.beginPath(); ctx.rect(rsiR.x, rsiR.y, rsiR.w, rsiR.h); ctx.clip();
-    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.3; ctx.beginPath();
+    ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1.25; ctx.setLineDash([2, 3]); ctx.beginPath();
     let st = false;
     for (let i = left; i <= right; i++){
       const v = rsiArr[i]; if (v == null) continue;
@@ -2984,7 +3543,40 @@ function drawPane(pane, animOverride){
       if (!st){ ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
     }
     ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
+    /* crom44 스타일: RSI 저점→저점 상승 추세선 (노란 점선) + 하향 이탈 ○ 마커 */
+    const rsiTrendOn = state.autoDrawEnabled && an && an.rsiTrend && viewMode !== 'confluence';
+    if (rsiTrendOn){
+      const rt = an.rsiTrend;
+      const iExtRt = Math.max(rt.p2, right);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rsiR.x, rsiR.y, rsiR.w, rsiR.h); ctx.clip();
+      ctx.strokeStyle = 'rgba(250,204,21,.62)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xAt(rt.p1), rY(clamp(rt.lineAt(rt.p1), 0, 100)));
+      ctx.lineTo(xAt(iExtRt), rY(clamp(rt.lineAt(iExtRt), 0, 100)));
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(xAt(rt.p1), rY(clamp(rt.lineAt(rt.p1), 0, 100)), 2.4, 0, 6.284); ctx.fill();
+      ctx.beginPath(); ctx.arc(xAt(rt.p2), rY(clamp(rt.lineAt(rt.p2), 0, 100)), 2.4, 0, 6.284); ctx.fill();
+      if (rt.broken){
+        const bi = (rt.breakI != null && rt.breakI >= rt.p2) ? rt.breakI : right;
+        const bx = xAt(clamp(bi, left, right));
+        const bv = rsiArr[bi] != null ? rsiArr[bi] : rt.lineAt(bi);
+        const by = rY(clamp(bv, 0, 100));
+        ctx.fillStyle = 'rgba(250,204,21,.28)'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bx, by, 5.2, 0, 6.284); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(bx, by, 7.4, 0, 6.284); ctx.stroke();
+      }
+      ctx.restore();
+      if (rt.broken){
+        const bi = clamp((rt.breakI != null && rt.breakI >= rt.p2) ? rt.breakI : right, left, right);
+        const bv = rsiArr[bi] != null ? rsiArr[bi] : 40;
+        pill(clamp(xAt(bi), rsiR.x + 27, rsiR.x + rsiR.w - 27), clamp(rY(clamp(bv, 0, 100)) + 13, rsiR.y + 9, rsiR.y + rsiR.h - 8), '추세선 이탈', '#fde047', 'center', 'rgba(11,14,17,.85)');
+      }
+    }
     /* divergence */
     if (runOn('rsiDiv') && an && an.div && viewMode === 'all'){
       const dv = an.div;
@@ -3015,8 +3607,15 @@ function drawPane(pane, animOverride){
   ctx.save();
   ctx.font = '700 10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   if (pane.rsi && pane.rsi[right] != null){
-    ctx.fillStyle = '#c084fc';
-    ctx.fillText('RSI(14) ' + pane.rsi[right].toFixed(1), rsiR.x + 5, rsiR.y + 3);
+    const baseTxt = 'RSI(14) ' + pane.rsi[right].toFixed(1);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillText(baseTxt, rsiR.x + 5, rsiR.y + 3);
+    const rtTop = (state.autoDrawEnabled && an && an.rsiTrend && viewMode !== 'confluence') ? an.rsiTrend : null;
+    if (rtTop){
+      const wBase = ctx.measureText(baseTxt).width;
+      ctx.fillStyle = rtTop.broken ? '#fde047' : 'rgba(250,204,21,.75)';
+      ctx.fillText(' · 추세선 ' + (rtTop.broken ? '이탈' : '유지'), rsiR.x + 5 + wBase, rsiR.y + 3);
+    }
   }
   ctx.restore();
 
@@ -3196,6 +3795,7 @@ function updateLegend(pane, overlays, an){
     if (parts.length >= 4){ parts.push('<span style="color:#64748b">+' + (overlays.length - 4) + '</span>'); break; }
     parts.push('<span style="color:' + o.def.color + '"><b>' + esc(o.def.short || o.def.label) + '</b> ' + fmtCompactVal(last.v) + '</span>');
   }
+  if (pane._bmsb) parts.push('<span style="color:#a3e635"><b>BMSB</b> ' + fmtCompactVal(pane._bmsb.lo) + '~' + fmtCompactVal(pane._bmsb.hi) + '</span>');
   if (an && an.trend && (state.viewMode === 'simple' || (state.viewMode === 'all' && runOn('trend')))){
     const t = an.trend;
     const s = t.breakout ? (t.breakout === 'up' ? '↑' : '↓') : '';
@@ -3714,10 +4314,17 @@ function renderDrawPanel(){
       let v = cur[def.key + def.kind];
       if (v == null && def.kind === 'w' && ws) v = ws[def.key + 'w'];
       const isShort = short[def.key + def.kind] || (v == null && def.kind === 'w' && ws && ws[def.key + 'w'] == null);
+      let vTxt = v != null ? fmtPrice(v) : (isShort ? '봉수 부족' : '—');
+      if (id === 'bmsb'){
+        const a = cur.ma20w != null ? cur.ma20w : (ws ? ws.ma20w : null);
+        const b = cur.ema21w != null ? cur.ema21w : (ws ? ws.ema21w : null);
+        if (a != null && b != null) vTxt = fmtPrice(Math.max(a, b)) + ' / ' + fmtPrice(Math.min(a, b));
+        else vTxt = '봉수 부족';
+      }
       html += '<button class="swrow" data-ind="' + id + '">' +
         '<span class="dot" style="background:' + def.color + '"></span>' +
         '<span class="nm">' + esc(def.label) + '</span>' +
-        '<span class="val ' + (isShort ? 'short' : '') + '">' + (v != null ? fmtPrice(v) : (isShort ? '봉수 부족' : '—')) + '</span>' +
+        '<span class="val ' + (isShort ? 'short' : '') + '" style="max-width:54%;overflow:hidden;text-overflow:ellipsis">' + vTxt + '</span>' +
         '<span class="sw ' + (indOn(id) ? 'on' : '') + '"></span></button>';
     }
     indBox.innerHTML = html;
@@ -3772,7 +4379,7 @@ function renderDrawPanel(){
       html += '<div class="refrow"><span class="dot" style="background:' + r.color + '"></span><span class="rl">' + esc(r.label) + '</span><span class="rv">' + fmtPrice(r.p) + '</span><span class="rd ' + (d >= 0 ? 'up' : 'down') + '">' + (d != null ? pct(d) : '') + '</span></div>';
     }
     if (sym === 'BTC/PAXG') html += '<div class="statusline">PAXGUSDT를 금 프록시로 쓴 BTC/금 근사 비율입니다. PAXG 상장(2020-09) 이전 데이터가 없어 365W 이평은 봉수 부족으로 표시됩니다.</div>';
-    if (sym === 'ETHBTC') html += '<div class="statusline">ETH/BTC 고정 기준선은 플레이북에 없음 — BTC.D·ETH.D 흐름과 이평선으로 판단. ETH.D 장기 하락 추세선 돌파(선형 먼저)는 차트 수동 확인.</div>';
+    if (sym === 'ETHBTC') html += '<div class="statusline">ETH/BTC 구간: <b>0.03267 이하 = ALT 매수 최적기</b> (초록 존) · <b>0.0563 이상 = 시즌 종료 Danger Zone</b> (빨강/주황 경고선) · <b>0.07255~0.08367 = 극단 Danger Zone</b>. ETH.D 17.4~19.6% 돌파 시 시즌 종료 조건.</div>';
     refBox.innerHTML = html;
   }
 
@@ -3781,7 +4388,8 @@ function renderDrawPanel(){
   if (autoBox){
     const an = analyzePane(pane);
     let html = '';
-    for (const id of ['clusters', 'fib', 'rsiDiv', 'trend']){
+    const gapsNow0 = (CME_GAPS[sym] || []).concat((pane.interval === '1d' || pane.interval === '1w') ? detectUnfilledGaps(pane.candles, pane.interval) : []);
+    for (const id of ['clusters', 'fib', 'rsiDiv', 'trend', 'channel', 'gap']){
       const def = AUTO_DEFS[id];
       let val = '꺼짐';
       const coreSimple = (state.viewMode === 'simple' && (id === 'fib' || id === 'trend'));
@@ -3795,6 +4403,8 @@ function renderDrawPanel(){
           val = parts.length ? parts.join(' / ') : '없음';
         }
         else if (id === 'trend') val = an.trend ? (an.trend.typeLabel + (an.trend.breakout ? (an.trend.breakout === 'up' ? ' ↑돌파' : ' ↓이탈') : '')) : '추세선 없음';
+        else if (id === 'channel') val = an.trend ? (an.trend.typeLabel + ' · 4분할 점선') : '추세선 없음';
+        else if (id === 'gap') val = gapsNow0.length ? (gapsNow0.length + '개 (' + gapsNow0.slice(0, 2).map(g => fmtLevel(g.lo) + '~' + fmtLevel(g.hi)).join(', ') + ')') : '없음';
       } else if (!runOn(id)) val = '꺼짐';
       else val = '자동작도 대기';
       html += '<button class="swrow" data-auto="' + id + '"><span class="nm">' + esc(def.label) + '</span>' +
@@ -3815,6 +4425,17 @@ function renderDrawPanel(){
         if (!x || !x.fresh) continue;
         html += '<div class="statusline">주봉/차트 다이버전스: <b>' + (x.type === 'bear' ? '하락' : '상승') + ' 다이버전스' + (x.over ? ' (과열/과매도 구간)' : '') + '</b> · ' + fmtDateShort(pane.candles[x.p1][0], pane.interval) + ' → ' + fmtDateShort(pane.candles[x.p2][0], pane.interval) + ' · 몸통(종가) 기준' + (x.broken ? ' · <b>추세선 이탈 확인 ✓</b>' : (x.fresh && rightAfter(x.p2, pane) ? ' · 추세선 미이탈' : '')) + '</div>';
       }
+    }
+    if (state.autoDrawEnabled && an && an.rsiTrend){
+      const rt = an.rsiTrend;
+      const d1 = pane.candles && pane.candles[rt.p1] ? fmtDateShort(pane.candles[rt.p1][0], pane.interval) : rt.p1;
+      const d2 = pane.candles && pane.candles[rt.p2] ? fmtDateShort(pane.candles[rt.p2][0], pane.interval) : rt.p2;
+      html += '<div class="statusline">하단 오실레이터(RSI) 추세선: 저점→저점 상승선 <b>' + d1 + ' → ' + d2 + '</b> · ' + (rt.broken ? '<b style="color:#fde047">하향 이탈 ✓ (추세 전환 신호)</b>' : '위 유지 (현재 ' + (rt.last != null ? rt.last.toFixed(1) : '—') + ' / 선 ' + (rt.lineNow != null ? rt.lineNow.toFixed(1) : '—') + ')') + '</div>';
+    } else if (state.autoDrawEnabled && an && !an.rsiTrend){
+      html += '<div class="statusline">하단 오실레이터(RSI) 추세선: 저점→저점 상승 추세선 없음</div>';
+    }
+    if (gapsNow0.length){
+      html += '<div class="statusline">미채움 GAP: ' + gapsNow0.map(g => '<b>' + esc(g.label) + '</b>').join(' · ') + ' — 노란 점선 띠로 표시 (되돌림 자석)</div>';
     }
     autoBox.innerHTML = html;
     $$('.swrow[data-auto]', autoBox).forEach(btn => btn.addEventListener('click', () => {
@@ -3957,8 +4578,18 @@ function renderChainAuto(){
   cards.push({
     ok: !!dom, label: '도미넌스 BTC · ETH · USDT', badge: badgeFor(!!dom, dom ? (dom.source === 'coinlore' ? 'CoinLore' : dom.source) + ' · 자동' : ''),
     val: dom ? (dom.btcD != null ? dom.btcD.toFixed(2) + '%' : '—') + ' <span style="font-size:10px;color:var(--dim)">/</span> ' + (dom.ethD != null ? dom.ethD.toFixed(2) + '%' : '—') + ' <span style="font-size:10px;color:var(--dim)">/</span> ' + (dom.usdtD != null ? dom.usdtD.toFixed(2) + '%' : '—') : '—',
-    sub: dom ? ('시총 $' + (dom.totalMcap / 1e12).toFixed(2) + 'T · BTC.D 57~58% = 알트 멸망선') : '조회 실패'
+    sub: dom ? ('시총 $' + (dom.totalMcap / 1e12).toFixed(2) + 'T · BTC.D 57~58% = 알트 멸망선 · ETH.D 17.4~19.6% 돌파 = 시즌 종료') : '조회 실패'
   });
+  {
+    const uz = usdtZone(dom ? dom.usdtD : null);
+    const ed = dom ? dom.ethD : null;
+    const edHit = ed != null && ed >= 17.4;
+    cards.push({
+      ok: !!dom, label: 'USDT.D / ETH.D 구간 판정', badge: badgeFor(!!dom, dom ? (dom.source === 'coinlore' ? 'CoinLore' : dom.source) + ' · 자동' : ''),
+      val: dom ? ('USDT.D ' + (dom.usdtD != null ? dom.usdtD.toFixed(2) + '%' : '—') + ' <span style="font-size:10px;color:var(--dim)">' + esc(uz.label) + '</span> <span style="font-size:10px;color:var(--dim)">/</span> ETH.D ' + (ed != null ? ed.toFixed(2) + '%' : '—') + ' <span style="font-size:10px;color:var(--dim)">' + (edHit ? '17.4~19.6% 돌파!' : '17.4~19.6% 미돌파') + '</span>') : '—',
+      sub: 'USDT.D BUY ZONE 8.2~9.4% · SELL ZONE 3.6~4.1% (÷1.618 2.958%) · ETH.D 17.4~19.6% 돌파 시 비트 가격·시기 무관 시즌 종료 !!! · 현재 판정: ' + uz.verdict
+    });
+  }
   cards.push({
     ok: !!hs, label: '해시레이트', badge: badgeFor(!!hs, 'mempool.space · 자동'),
     val: hs ? hs.ehs.toFixed(0) + ' EH/s' : '—',
@@ -3979,7 +4610,7 @@ function renderChainAuto(){
     val: kim ? ('BTC ' + (kim.btc ? pct(kim.btc.premiumPct, 2) : '—') + ' <span style="font-size:10px;color:var(--dim)">/</span> ETH ' + (kim.eth ? pct(kim.eth.premiumPct, 2) : '—')) : '—',
     sub: kim ? ('USD/KRW ' + fmtInt(kim.usdKrw, 2) + ' · 업비트 KRW 괴리') : '조회 실패'
   });
-  const wideKeys = ['도미넌스', 'BTC/PAXG', '김프'];
+  const wideKeys = ['도미넌스', 'USDT.D', 'BTC/PAXG', '김프'];
   let html = '';
   for (const c of cards){
     const wide = wideKeys.some(k => c.label.indexOf(k) >= 0);
@@ -4025,7 +4656,7 @@ function buildManualForm(){
 }
 
 function catOrder(){
-  return ['이평선', '기준선', 'ETH 기준선', 'ETH/BTC', 'ETH 수동', 'BTCXAU', 'BTCXAU(PAXG 근사)', '알트', '모멘텀', '선물 심리', '센티멘트', '센티멘트 수동', '온체인 수동'];
+  return ['이평선', '기준선', '도미넌스', 'ETH 기준선', 'ETH/BTC', 'ETH 수동', 'BTCXAU', 'BTCXAU(PAXG 근사)', '알트', '모멘텀', '선물 심리', '센티멘트', '센티멘트 수동', '온체인 수동'];
 }
 
 function renderChainComment(){
@@ -4038,6 +4669,8 @@ function renderChainComment(){
   let html = '<div class="cmt-top"><span class="stance ' + ev.stance + '" style="font-size:13px;padding:4px 9px">' + STANCE[ev.stance] + '</span>' +
     '<span class="big">' + SYMBOLS_META[sym].label + '</span>' +
     '<span class="pts">현재가 <b>' + (ev.price != null ? fmtPrice(ev.price) : '—') + '</b> · 점수 <b>' + (ev.score >= 0 ? '+' : '') + ev.score + '</b></span></div>';
+  html += '<div class="sect-title" style="margin-top:12px">crom44 교차시장 체크리스트 <span class="badge auto">①~⑦ 즉시 판정</span></div>';
+  html += renderChecklistHtml(ev.checklist, ev.view);
   html += '<div class="reasons" style="margin-top:8px">' + ev.reasons.map(r => '<p>· ' + esc(r) + '</p>').join('') + '</div>';
   if (ev.flags.above771 === false || ev.flags.above75 === false){
     /* nothing extra */
@@ -4147,7 +4780,7 @@ const WATCH_FIXED = ['BTCUSDT', 'ETHUSDT', 'ETHBTC', 'BTC/PAXG'];
 const WATCH_ALT = ['SOLUSDT', 'XRPUSDT', 'AAVEUSDT'];
 const COIN_GLYPH = {BTCUSDT: '₿', ETHUSDT: 'Ξ', ETHBTC: 'Ξ', 'BTC/PAXG': 'Au', SOLUSDT: '◎', XRPUSDT: 'X', AAVEUSDT: 'A'};
 const COIN_BG = {BTCUSDT: '#f7931a', ETHUSDT: '#627eea', ETHBTC: '#94a3b8', 'BTC/PAXG': '#f0b90b', SOLUSDT: '#9945ff', XRPUSDT: '#22a7e0', AAVEUSDT: '#b6509e'};
-const STANCE_SHORT = {aggr: '공격', buy: '분매', watch: '관망', hedge: '헷지', off: '오프'};
+const STANCE_SHORT = {aggr: '매집', buy: '매집', watch: '관리', boundary: '경계', hedge: '관리', off: '오프'};
 
 function kstClock(){
   const d = kstDate(Math.floor(Date.now() / 1000));
@@ -4611,7 +5244,7 @@ async function boot(){
    page already loaded (price, 24h change, weekly EMAs, RSI, divergence,
    on-chain, manual slots) + the crom44 playbook rules. Not investment advice.
    ========================================================================== */
-const ASK_CHIPS = ['지금 BTC 어때?', 'ETH 지금 자리?', '365W/200W 얼마?', '다이버전스 있어?', '5분할 어떻게?', 'BTCXAU 기준은?', '알트 사도 돼?'];
+const ASK_CHIPS = ['지금 BTC 어때?', '체크리스트 점검', 'ETH 지금 자리?', 'USDT.D 구간?', 'ETHBTC 기준?', '다이버전스 있어?', '5분할 어떻게?', '알트 사도 돼?'];
 const ASK_HIST_KEY = 'ask_hist';
 let askHistory = [];
 let askLoaded = false;
@@ -4645,10 +5278,10 @@ function indCurrent(sym){
 
 /* ---- answer builders (each returns HTML for a bot bubble) ---- */
 function buildHelp(){
-  let h = askTitle('무엇이든 물어보세요 — 지금 불러온 실시간 숫자와 crom44 플레이북 기준으로 답합니다.');
+  let h = askTitle('무엇이든 물어보세요 — 지금 불러온 실시간 숫자와 crom44 교차시장 기준으로 답합니다.');
   h += askLine('종목: BTC/USDT · ETH/USDT · ETH/BTC · BTC/PAXG · SOL · XRP · AAVE');
-  h += askLine('주제: 지금 자리/판단, 이평선(20W·60W·120W·200W·365W·365W MA·일봉·월봉), RSI·다이버전스, 공포·탐욕·펀딩비·미결제약정·롱숏·도미넌스·해시레이트·김프, 5분할 계산, BTCXAU, 알트 원칙, 목표가·익절');
-  h += askLine('예: "지금 BTC 어때?", "ETH 지금 자리?", "365W/200W 얼마?", "다이버전스 있어?", "5분할 어떻게?", "BTCXAU 기준은?", "알트 사도 돼?"');
+  h += askLine('주제: crom44 교차시장 체크리스트(①~⑦), 최종 관점(완전 오프/리스크 관리·관망/분할 매집 구간/미니 시즌 경계), BMSB 76,250·스트래티지 평단 74,035·120W EMA, BTC/GOLD, ETHBTC 0.03267/0.0563, USDT.D 8.2~9.4% BUY ZONE / 3.6~4.1% SELL ZONE, ETH.D 17.4~19.6%, 오실레이터 추세선 이탈, 미채움 GAP, MSTR 60W EMA·mNAV, 이평선·RSI·다이버전스, 공포·탐욕·펀딩비·미결제약정·롱숏·도미넌스·해시레이트·김프, 5분할 계산, BTCXAU, 알트 원칙, 목표가·익절');
+  h += askLine('예: "지금 BTC 어때?", "체크리스트 점검", "USDT.D 구간?", "ETHBTC 기준?", "다이버전스 있어?", "5분할 어떻게?", "알트 사도 돼?"');
   h += askNote('규칙 기반 답변(AI API 없음 · 무료 즉시 응답) · 투자 조언 아님.');
   return h;
 }
@@ -4658,7 +5291,7 @@ function buildFallback(){
   let h = askTitle('질문을 정확히 알아듣지 못해 지금 기준 요약으로 답할게요.');
   h += askLine('BTC/USDT ' + fmtUsd(btc.price) + ' → <span class="stance ' + btc.stance + '">' + STANCE[btc.stance] + ' · ' + (btc.score >= 0 ? '+' : '') + btc.score + '</span>');
   h += askLine('ETH/USDT ' + fmtUsd(eth.price) + ' → <span class="stance ' + eth.stance + '">' + STANCE[eth.stance] + ' · ' + (eth.score >= 0 ? '+' : '') + eth.score + '</span>');
-  h += askNote('예: "지금 BTC 어때?", "365W/200W 얼마?", "다이버전스 있어?", "5분할 어떻게?", "BTCXAU 기준은?", "알트 사도 돼?"');
+  h += askNote('예: "지금 BTC 어때?", "체크리스트 점검", "USDT.D 구간?", "ETHBTC 기준?", "다이버전스 있어?", "5분할 어떻게?", "알트 사도 돼?"');
   return h;
 }
 
@@ -4688,6 +5321,16 @@ function buildOpinion(sym){
     if (dv.bull && dv.bull.fresh) dp.push('상승 다이버전스' + (dv.bull.over ? '(과매도)' : '') + (dv.bull.broken ? '·추세선 이탈 ✓' : ''));
     if (dv.bear && dv.bear.fresh) dp.push('하락 다이버전스' + (dv.bear.over ? '(과열)' : '') + (dv.bear.broken ? '·추세선 이탈 ✓' : ''));
     h += askLine('주봉 다이버전스: ' + (dp.length ? dp.join(' / ') : '없음'));
+    const rtW = ws.rsiTrend;
+    h += askLine('오실레이터 RSI 추세선: ' + (rtW ? (rtW.broken ? '<b style="color:#fde047">저점→저점 상승 추세선 하향 이탈 — 선행 매수 강도 꺾임 신호</b>' : '저점→저점 상승 추세선 위 유지') : '저점→저점 상승 추세선 없음'));
+  }
+  if (sym === 'BTCUSDT'){
+    h += askLine('핵심 기준(BTC): <b>76,250 BMSB 상단</b> · <b>74,035 스트래티지 평단·CME 넥라인</b> · 79,275 20개월 EMA · CME GAP 79,940~99,660 · 75K 이탈 시 다음 지지 57,500~58,000');
+  } else if (sym === 'ETHUSDT'){
+    h += askLine('핵심 기준(ETH): 4,000(2026 최대 TP) · 6,683(1주 4단채널 선형 T.P) · 7,500(선형) · 18,000(로그) · 20,881.69(1주 4단채널 로그 T.P) · CME GAP 3,950~4,065');
+  } else if (sym === 'ETHBTC'){
+    const ezO = ethbtcZone(price);
+    h += askLine('ETH/BTC 구간: <b>' + esc(ezO.label) + '</b> — 0.03267 이하 ALT 매수 최적기 / 0.0563 이상 시즌 종료 Danger Zone / 0.07255~0.08367 극단 Danger Zone');
   }
   const oc = state.onchain || {};
   const bits = [];
@@ -4699,6 +5342,20 @@ function buildOpinion(sym){
   if (oc.dominance && oc.dominance.btcD != null) bits.push('BTC.D ' + oc.dominance.btcD.toFixed(2) + '%');
   if (oc.btcPaxg && oc.btcPaxg.ratio != null) bits.push('BTC/PAXG ' + fmtPrice(oc.btcPaxg.ratio));
   if (bits.length) h += askLine('온체인·심리: ' + bits.join(' · '));
+  if (oc.dominance && oc.dominance.usdtD != null){
+    const uzO = usdtZone(oc.dominance.usdtD);
+    const edO = oc.dominance.ethD;
+    h += askLine('도미넌스: USDT.D <b>' + oc.dominance.usdtD.toFixed(2) + '%</b> ' + esc(uzO.label) + (uzO.zone === 'buy' ? ' — BUY ZONE' : (uzO.zone === 'sell' ? ' — SELL ZONE(익절 경계)' : '')) + ' · ETH.D ' + (edO != null ? edO.toFixed(2) + '%' + (edO >= 17.4 ? ' <b style="color:#ff8a9a">(17.4~19.6% 돌파 — 시즌 종료 조건)</b>' : ' (17.4~19.6% 돌파 시 시즌 종료)') : '—'));
+  }
+  if (ev.checklist){
+    const markOfO = st => st === 'good' ? '✓' : (st === 'bad' ? '✕' : (st === 'warn' ? '!' : '·'));
+    for (const it of ev.checklist.items) h += askLine(it.no + ' ' + markOfO(it.state) + ' ' + esc(it.title) + ' → ' + esc(it.val));
+  }
+  if (ev.view){
+    h += askLine('<b>crom44 최종 관점: ' + esc(ev.view.label) + '</b> — ' + esc(ev.view.line));
+    h += askLine(esc(ev.view.why));
+    h += askLine(esc(ev.view.wait));
+  }
   const plus = ev.rows.filter(r => r.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 3);
   const minus = ev.rows.filter(r => r.pts < 0).sort((a, b) => a.pts - b.pts).slice(0, 3);
   if (plus.length) h += askLine('가점: ' + plus.map(r => esc(r.name) + ' +' + r.pts).join(', '));
@@ -4736,7 +5393,13 @@ function buildMA(sym){
     const both365 = below.indexOf('365W EMA') >= 0 && below.indexOf('365W MA') >= 0;
     h += askLine('현재 ' + below.join('·') + ' 아래 — ' + (both365 ? '플레이북: "365W MA/EMA 다 깨짐 → 매수 근거 없음"' : (below.indexOf('20W') >= 0 ? '20W EMA 이탈 = 추가 리스크 관리(헷지·축소) 트리거' : '이평 아래 구간')));
   } else h += askLine('주요 장기 이평 위 유지');
-  if (sym === 'BTCUSDT') h += askLine('BTC 고정 기준선: 77.1K 넥라인 · 75K(MSTR 평단·미니시즌선) · 70K(200W EMA) · 58~62K 5분할 밴드 · 55K/50K 마지노선');
+  if (sym === 'BTCUSDT'){
+    h += askLine('BTC 고정 기준선: 79,275(20개월 EMA) · 77.1K 넥라인 · 76,250(BMSB 상단) · 75K · 74,035(스트래티지 평단·CME 넥라인) · 58~62K 5분할 밴드(60K·62.5K) · 57.5~58K 다음 지지 · 55K/50K 마지노선');
+  }
+  if (ws.ma20w != null && ws.ema21w != null){
+    const bHiM = Math.max(ws.ma20w, ws.ema21w), bLoM = Math.min(ws.ma20w, ws.ema21w);
+    h += askLine('BMSB (20W SMA ' + fmtPrice(ws.ma20w) + ' / 21W EMA ' + fmtPrice(ws.ema21w) + ') — 띠 ' + fmtPrice(bLoM) + '~' + fmtPrice(bHiM) + ' · 현재가 ' + (price >= bHiM ? '상단 위' : (price < bLoM ? '하단 아래' : '띠 내부')) + ' · 상단 76,250(2026-10~11)이 핵심 저항/지지');
+  }
   return h;
 }
 
@@ -4765,6 +5428,9 @@ function buildDivergence(sym){
     h += askLine('현재 화면(' + TF_LABEL[ap.interval] + '): ' + (pick.length ? pick.join(' / ') : '없음'));
   }
   h += askNote('다이버전스 자체보다 "다이버전스 추세선 이탈"이 더 중요 · 과열/과매도에서 나온 두 번째 봉우리가 신뢰 높음 · 시간프레임이 높을수록 신뢰.');
+  const rtD = ws.rsiTrend;
+  if (rtD) h += askLine('오실레이터 RSI 추세선: ' + (rtD.broken ? '<b style="color:#fde047">저점→저점 상승 추세선 하향 이탈 — 선행 매수 강도 꺾임 (추세 전환 신호)</b>' : '저점→저점 상승 추세선 위 유지'));
+  else h += askLine('오실레이터 RSI 추세선: 저점→저점 상승 추세선 없음');
   return h;
 }
 
@@ -4818,9 +5484,13 @@ function buildAlt(){
   h += askLine('제1원칙: 비트·이더 비중을 줄여가면 알트를 사지 않는다.');
   h += askLine('제2원칙: 99.99% 알트는 사라진다 — 장기 투자 금지, 소액 사팔만.');
   if (dom){
+    const uzA = usdtZone(dom.usdtD);
     const danger = dom.btcD >= 57;
-    h += askLine('BTC.D <b>' + dom.btcD.toFixed(2) + '%</b> · ETH.D ' + (dom.ethD != null ? dom.ethD.toFixed(2) + '%' : '—') + (dom.usdtD != null ? ' · USDT.D ' + dom.usdtD.toFixed(2) + '%' : '') + (danger ? ' — <b style="color:#ff8a9a">57~58% 알트 멸망선 돌파</b>' : ' — 멸망선(57~58%) 아래'));
+    h += askLine('BTC.D <b>' + dom.btcD.toFixed(2) + '%</b> · ETH.D ' + (dom.ethD != null ? dom.ethD.toFixed(2) + '%' + (dom.ethD >= 17.4 ? ' <b style="color:#ff8a9a">(17.4~19.6% 돌파 — 시즌 종료 조건 !!!)</b>' : '') : '—') + (dom.usdtD != null ? ' · USDT.D ' + dom.usdtD.toFixed(2) + '% <b>' + esc(uzA.label) + '</b>' : '') + (danger ? ' — <b style="color:#ff8a9a">57~58% 알트 멸망선 돌파</b>' : ' — 멸망선(57~58%) 아래'));
+    h += askLine('USDT.D 기준: BUY ZONE <b>8.2~9.4%</b> / SELL ZONE <b>3.6~4.1%</b> (' + esc(uzA.verdict) + ')');
   } else h += askLine('도미넌스 데이터 로딩 전');
+  const ebpA = getLivePrice('ETHBTC');
+  if (ebpA != null){ const ezA = ethbtcZone(ebpA); h += askLine('ETH/BTC <b>' + fmtPrice(ebpA) + '</b> → ' + esc(ezA.label) + ' (' + esc(ezA.verdict) + ')'); }
   for (const s of ['SOLUSDT', 'XRPUSDT', 'AAVEUSDT']){
     const p = getLivePrice(s);
     const ws = getWeeklyStats(s);
@@ -4830,7 +5500,7 @@ function buildAlt(){
     if (ws && ws.rsi != null) t += ' · RSI ' + ws.rsi.toFixed(0);
     h += askLine(t);
   }
-  h += askNote('알트장은 통상 2~3주, 최대 1~4개월 · BTC·ETH 현물만 존버, 알트는 사팔 · BTC.D 57~58% 돌파 = 알트 멸망선.');
+  h += askNote('알트장은 통상 2~3주, 최대 1~4개월 · BTC·ETH 현물만 존버, 알트는 사팔 · BTC.D 57~58% 돌파 = 알트 멸망선 · ETH.D 17.4~19.6% 돌파 = 시즌 종료 · ETH/BTC 0.03267 이하 ALT 매수 최적기 / 0.0563 이상 Danger Zone.');
   return h;
 }
 
@@ -4848,6 +5518,11 @@ function buildOnchain(){
     h += askLine('롱숏 비율 BTC ' + g(fb, ls) + ' / ETH ' + g(fe, ls) + ' (선물 계정 기준 · ≥3 롱 과열 · ≤1 숏 우세)');
   }
   if (oc.dominance) h += askLine('도미넌스 BTC ' + (oc.dominance.btcD != null ? oc.dominance.btcD.toFixed(2) + '%' : '—') + ' · ETH ' + (oc.dominance.ethD != null ? oc.dominance.ethD.toFixed(2) + '%' : '—') + ' · USDT ' + (oc.dominance.usdtD != null ? oc.dominance.usdtD.toFixed(2) + '%' : '—'));
+  if (oc.dominance){
+    const uzC = usdtZone(oc.dominance.usdtD);
+    h += askLine('USDT.D 구간 판정: <b>' + esc(uzC.label) + '</b> — ' + esc(uzC.verdict) + ' · 기준 BUY ZONE 8.2~9.4% / SELL ZONE 3.6~4.1% (1.618 2.958%)');
+    if (oc.dominance.ethD != null) h += askLine('ETH.D <b>' + oc.dominance.ethD.toFixed(2) + '%</b> — ' + (oc.dominance.ethD >= 17.4 ? '<b style="color:#ff8a9a">17.4~19.6% 돌파 — 시즌 종료 조건 !!!</b>' : '17.4~19.6% 아래 (돌파 시 비트 가격·시기와 무관하게 시즌 종료 !!!)'));
+  }
   if (oc.hashrate) h += askLine('해시레이트 ' + oc.hashrate.ehs.toFixed(0) + ' EH/s' + (oc.hashrate.change7dPct != null ? ' · 7일 ' + pct(oc.hashrate.change7dPct) : '') + ' · 난이도 ' + (oc.hashrate.difficulty / 1e12).toFixed(1) + 'T');
   if (oc.mempool) h += askLine('멤풀 수수료 ' + oc.mempool.fastest + '/' + oc.mempool.halfHour + '/' + oc.mempool.hour + ' sat/vB' + (oc.mempool.count != null ? ' · ' + fmtInt(oc.mempool.count) + ' tx' : ''));
   if (oc.btcPaxg) h += askLine('BTC/PAXG ' + fmtPrice(oc.btcPaxg.ratio) + ' · 24h ' + pct(oc.btcPaxg.changePct) + ' (PAXG 금 근사)');
@@ -4870,10 +5545,48 @@ function buildTargets(){
   const btc = getLivePrice('BTCUSDT'), eth = getLivePrice('ETHUSDT');
   let h = askTitle('목표가·익절·시즌오프 (플레이북)');
   if (btc != null) h += askLine('BTC 목표 계층: 13.2만 → 15~17만 → 38만 · 현재 ' + fmtUsd(btc) + ' → 132K까지 ' + pct((132000 / btc - 1) * 100));
-  if (eth != null) h += askLine('ETH TP: 4,000(2026 최대) → 7,500(선형) → 18,000(로그) · 현재 ' + fmtUsd(eth) + ' → 4,000까지 ' + pct((4000 / eth - 1) * 100) + ' 여지 · ETH 고점 27년 3분기');
+  if (eth != null) h += askLine('ETH TP: 4,000(2026 최대) → 6,683(1주 4단채널 선형 T.P) → 7,500(선형) → 18,000(로그) → 20,881.69(1주 4단채널 로그 T.P) · 현재 ' + fmtUsd(eth) + ' → 4,000까지 ' + pct((4000 / eth - 1) * 100) + ' 여지 · ETH 고점 27년 3분기');
+  if (btc != null) h += askLine('BTC 핵심 지지: 79,275(20개월 EMA) → 77.1K 넥라인 → 76,250(BMSB 상단) → 75K → 74,035(스트래티지 평단·CME 넥라인) → 이탈 시 다음 노란선 57,500~58,000');
   h += askLine('익절 조건: 온체인 과열(SOPR ≥1.05·열지도) + 가격 목표 + 센티멘트 + <b>월봉 상승 추세선 이탈</b>이 함께일 때.');
-  h += askLine('시즌오프: 18개월~3년 UTXO 밴드가 팔기 시작할 때 같이.');
+  h += askLine('시즌오프: 18개월~3년 UTXO 밴드가 팔기 시작할 때 같이 · ETH.D 17.4~19.6% 돌파 시 비트 가격·시기 무관 시즌 종료 · USDT.D 3.6~4.1% SELL ZONE = 시즌 고점·익절 경계.');
   h += askNote('최신(2026-12): 365W MA/EMA 다 깨짐 → 매수 근거 없음. BTCXAU까지 무너지면 완전 오프. 패닉셀 금지.');
+  return h;
+}
+
+function buildDominance(){
+  const oc = state.onchain || {};
+  const dom = oc.dominance;
+  const ebP = getLivePrice('ETHBTC');
+  const ez = ethbtcZone(ebP);
+  let h = askTitle('도미넌스·USDT.D / ETH.D 구간 판정');
+  if (dom){
+    const uz = usdtZone(dom.usdtD);
+    h += askLine('USDT.D <b>' + (dom.usdtD != null ? dom.usdtD.toFixed(2) + '%' : '—') + '</b> → <b>' + esc(uz.label) + '</b> · ' + esc(uz.verdict));
+    h += askLine('USDT.D 기준: BUY ZONE <b>8.2~9.4%</b> / SELL ZONE <b>3.6~4.1%</b> (바나나존 직전 사이클 알트 최대 상승 구간) · 1.618(2.958%).');
+    h += askLine('ETH.D <b>' + (dom.ethD != null ? dom.ethD.toFixed(2) + '%' : '—') + '</b> → ' + (dom.ethD != null && dom.ethD >= 17.4 ? '<b style="color:#ff8a9a">17.4~19.6% 돌파 — 시즌 종료 조건 !!!</b>' : '17.4~19.6% 아래 — 시즌 종료 조건 미충족 (돌파 시 비트 가격·시기와 무관하게 시즌 종료 !!!)'));
+    h += askLine('BTC.D <b>' + (dom.btcD != null ? dom.btcD.toFixed(2) + '%' : '—') + '</b> → ' + (dom.btcD != null && dom.btcD >= 57 ? '<b style="color:#ff8a9a">57~58% 알트 멸망선 돌파</b>' : '57~58% 알트 멸망선 아래'));
+  } else h += askLine('도미넌스 데이터 로딩 전 — 잠시 후 다시 물어보세요.');
+  if (ebP != null) h += askLine('ETH/BTC <b>' + fmtPrice(ebP) + '</b> → <b>' + esc(ez.label) + '</b> (' + esc(ez.verdict) + ')');
+  h += askNote('ETH.D 17.4~19.6% 돌파 = 시즌 종료 조건 · ETH/BTC 0.03267 이하 ALT 매수 최적기 / 0.0563 이상 시즌 종료 Danger Zone / 0.07255~0.08367 극단 Danger Zone · ALT장 필수 조건 = USDT.D 장기 추세선 이탈 + BTC.D 장기 추세선 이탈 · 투자 조언 아님.');
+  return h;
+}
+function buildChecklist(sym){
+  const ev = evaluateSymbol(sym || activePane().symbol);
+  let h = askTitle(esc(ev.label) + ' — crom44 교차시장 체크리스트 ①~⑦ (현재가 ' + (ev.price != null ? fmtPrice(ev.price) : '—') + ')');
+  if (ev.checklist){
+    const markOfC = st => st === 'good' ? '✓' : (st === 'bad' ? '✕' : (st === 'warn' ? '!' : '·'));
+    for (const it of ev.checklist.items){
+      h += askLine('<b>' + it.no + ' ' + markOfC(it.state) + ' ' + esc(it.title) + '</b>');
+      h += askLine('&nbsp;&nbsp;→ ' + esc(it.val));
+    }
+  }
+  if (ev.view){
+    h += askLine('<b>최종 관점: ' + esc(ev.view.label) + '</b> — ' + esc(ev.view.line));
+    h += askLine(esc(ev.view.why));
+    h += askLine(esc(ev.view.wait));
+  }
+  h += askLine('현재 판단 배지: <span class="stance ' + ev.stance + '">' + STANCE[ev.stance] + ' · ' + (ev.score >= 0 ? '+' : '') + ev.score + '</span>');
+  h += askNote('①~⑦ 교차시장 체크리스트는 부록 D 판독 기준을 규칙화한 것 · 투자 조언 아님.');
   return h;
 }
 
@@ -4881,6 +5594,12 @@ function answerQuestion(q){
   const t = String(q || '').toLowerCase();
   const sym = detectSymbol(t);
   const cur = state.panes && state.panes.length ? activePane().symbol : 'BTCUSDT';
+  if (/(체크리스트|교차시장|교차\s*시장|종합\s*판정|관점|점검|리모델)/.test(t)) return buildChecklist(sym || cur);
+  if (/(스트래티지|mstr|mnav|bmsb|미채움|\bgap\b)/.test(t)) return buildChecklist(sym || cur);
+  if (/(usdt\.?d|eth\.?d|테더|도미넌스|dominance)/.test(t)){
+    if (sym && sym !== 'BTCUSDT' && sym !== 'ETHUSDT' && sym !== 'ETHBTC' && sym !== 'BTC/PAXG') return buildOpinion(sym);
+    return buildDominance();
+  }
   if (/(분할|5분할|계산기|비중|얼마씩|나눠\s*사|물타기|평단)/.test(t)) return buildCalc(q);
   if (/(btcxau|\bxau\b|paxg|금\s*비율|금\s*대비|골드|\bgold\b)/.test(t)) return buildXAU();
   if (/(알트|도미넌스|btc\.?d|솔라나|(^|[^a-z])sol([^a-z]|$)|xrp|리플|aave|에이브)/.test(t)){
