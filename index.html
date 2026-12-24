@@ -3792,7 +3792,7 @@ function drawPane(pane, animOverride){
     drawRightPill(ty, lb.text, lb.color, useFont, useAlpha);
     shownRightLabels++;
   }
-  pane._drawStats = {mode: viewMode, mobileSimple: mobileSimple, simpleMode: simpleMode, rightBoxes: usedRightYs.length, rightLabels: shownRightLabels, ticks: ticksShown, conf: confShow.length, pocBox: !!(simpleMode && vp)};
+  pane._drawStats = {mode: viewMode, mobileSimple: mobileSimple, simpleMode: simpleMode, rightBoxes: usedRightYs.length, rightLabels: shownRightLabels, ticks: ticksShown, conf: confShow.length, pocBox: !!(simpleMode && vp), tickYs: tickLabels.map(tl => Math.round(tl.y)), boxYs: usedRightYs.map(u => Math.round(u.y))};
 
   /* ---- RSI sub panel ---- */
   ctx.save();
