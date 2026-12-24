@@ -499,7 +499,7 @@
 
   <!-- ============ 1. 워크스페이스 탭 바 ============ -->
   <div id="wsbar">
-    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0629</span></div>
+    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0707</span></div>
     <nav id="wstabs" aria-label="워크스페이스">
       <button class="wstab" data-ws="single">단일 차트</button>
       <button class="wstab" data-ws="split">BTC·ETH 분할</button>
@@ -2814,7 +2814,15 @@ function computeTrend(C, left, right){
   if (lastC > best.uNow * 1.002 && prevC <= u.at(right - 1) * 1.006){ breakout = 'up'; target = lastC + height; }
   else if (lastC < best.lNow * 0.998 && prevC >= l.at(right - 1) * 0.994){ breakout = 'down'; target = lastC - height; }
   if (target != null && (target <= 0 || Math.abs(target / lastC - 1) > 1.2)) target = null;
-  return {h1: u.a, h2: u.b, l1: l.a, l2: l.b, uSlope: uSlope, lSlope: lSlope, upAt: u.at, loAt: l.at, type: type, typeLabel: typeLabel, breakout: breakout, target: target, height: height, uNow: best.uNow, lNow: best.lNow, startI: best.startI, inside: best.score};
+  const logLineOf = (p1, p2) => {
+    const la = Math.log(Math.max(1e-9, p1.p)), lb = Math.log(Math.max(1e-9, p2.p));
+    const dx = Math.max(1e-9, p2.i - p1.i);
+    const s = (lb - la) / dx;
+    return i => Math.exp(la + s * (i - p1.i));
+  };
+  const upAtLog = logLineOf(u.a, u.b);
+  const loAtLog = logLineOf(l.a, l.b);
+  return {h1: u.a, h2: u.b, l1: l.a, l2: l.b, uSlope: uSlope, lSlope: lSlope, upAt: u.at, loAt: l.at, upAtLog: upAtLog, loAtLog: loAtLog, type: type, typeLabel: typeLabel, breakout: breakout, target: target, height: height, uNow: best.uNow, lNow: best.lNow, startI: best.startI, inside: best.score};
 }
 
 function analyzePane(pane){
@@ -3467,7 +3475,14 @@ function drawPane(pane, animOverride){
       const iCurC = iStartC + (Math.max(iEndC, iStartC) - iStartC) * pC;
       const xa = xAt(iStartC), xb = Math.min(xEdgeC, xAt(iCurC));
       const alphaB = (viewMode === 'all' ? .58 : .42) * clamp(pC, 0, 1);
-      const uAt = i => t.upAt(i), lAt = i => t.loAt(i), hAt = i => uAt(i) - lAt(i);
+      const uAt = i => (logMode && t.upAtLog) ? t.upAtLog(i) : t.upAt(i);
+      const lAt = i => (logMode && t.loAtLog) ? t.loAtLog(i) : t.loAt(i);
+      const hAt = i => uAt(i) - lAt(i);
+      const chLvl = (i, k) => {
+        const u0 = uAt(i), l0 = lAt(i);
+        if (logMode && u0 > 0 && l0 > 0) return l0 * Math.pow(u0 / l0, k);
+        return l0 + (u0 - l0) * k;
+      };
       clipMain(() => {
         ctx.save();
         const quad = (i0, i1, f0, f1, fill) => {
@@ -3477,16 +3492,16 @@ function drawPane(pane, animOverride){
           ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
         };
         ctx.save(); ctx.globalAlpha = clamp(pC, 0, 1);
-        quad(iStartC, iCurC, i => uAt(i), i => uAt(i) + hAt(i), 'rgba(96,165,250,.03)');
-        quad(iStartC, iCurC, i => lAt(i) - hAt(i), i => lAt(i), 'rgba(167,139,250,.03)');
+        quad(iStartC, iCurC, i => chLvl(i, 1), i => chLvl(i, 2), 'rgba(96,165,250,.03)');
+        quad(iStartC, iCurC, i => chLvl(i, -1), i => chLvl(i, 0), 'rgba(167,139,250,.03)');
         ctx.restore();
         ctx.globalAlpha = alphaB;
         ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
         const drawC = (fn, col) => { ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(xa, yOf(fn(iStartC))); ctx.lineTo(xb, yOf(fn(iCurC))); ctx.stroke(); };
-        drawC(i => uAt(i) + hAt(i) * 2, 'rgba(148,163,184,.85)');      /* 상단 확장 1-2 상단 */
-        drawC(i => uAt(i) + hAt(i), 'rgba(148,163,184,.85)');         /* 상단 확장 1-1 상단 */
-        drawC(i => (uAt(i) + lAt(i)) / 2, 'rgba(250,204,21,.85)');    /* 중단 (노란 점선) */
-        drawC(i => lAt(i) - hAt(i), 'rgba(148,163,184,.85)');         /* 하단 확장 하단 */
+        drawC(i => chLvl(i, 3), 'rgba(148,163,184,.85)');      /* 상단 확장 1-2 상단 */
+        drawC(i => chLvl(i, 2), 'rgba(148,163,184,.85)');      /* 상단 확장 1-1 상단 */
+        drawC(i => chLvl(i, 0.5), 'rgba(250,204,21,.85)');     /* 중단 (노란 점선) */
+        drawC(i => chLvl(i, -1), 'rgba(148,163,184,.85)');     /* 하단 확장 하단 */
         if (!trendOn){ drawC(uAt, 'rgba(148,163,184,.7)'); drawC(lAt, 'rgba(148,163,184,.7)'); }
         ctx.restore();
         if (!simpleMode && mainR.w >= 480 && pC > 0.6){
@@ -3598,30 +3613,30 @@ function drawPane(pane, animOverride){
     const t = an.trend;
     const xEdgeT = mainR.x + mainR.w;
     const iEnd = left + (xEdgeT - mainR.x) / step - 0.5;
-    const iStartU = Math.max(left, Math.min(t.h1.i, t.h2.i));
-    const iStartL = Math.max(left, Math.min(t.l1.i, t.l2.i));
-    const iStart = Math.min(iStartU, iStartL);
-    const iCur = iStart + (iEnd - iStart) * easeOut(pTrend);
+    const iStart = Math.min(t.h1.i, t.h2.i, t.l1.i, t.l2.i);
+    const iCur = iStart + Math.max(0, iEnd - iStart) * easeOut(pTrend);
+    const uFn = i => (logMode && t.upAtLog) ? t.upAtLog(i) : t.upAt(i);
+    const lFn = i => (logMode && t.loAtLog) ? t.loAtLog(i) : t.loAt(i);
     clipMain(() => {
       if (pTrend > 0){
-        const xa = xAt(iStart), xb = Math.min(xEdgeT, xAt(iCur));
+        const xa = xAt(iStart), xb = xAt(iCur);
         /* 채널 음영 */
         ctx.save();
         ctx.fillStyle = 'rgba(99,102,241,.065)';
         ctx.beginPath();
-        ctx.moveTo(xa, yOf(t.upAt(iStart)));
-        ctx.lineTo(xb, yOf(t.upAt(iCur)));
-        ctx.lineTo(xb, yOf(t.loAt(iCur)));
-        ctx.lineTo(xa, yOf(t.loAt(iStart)));
+        ctx.moveTo(xa, yOf(uFn(iStart)));
+        ctx.lineTo(xb, yOf(uFn(iCur)));
+        ctx.lineTo(xb, yOf(lFn(iCur)));
+        ctx.lineTo(xa, yOf(lFn(iStart)));
         ctx.closePath(); ctx.fill();
         ctx.restore();
-        /* 상단(파랑) · 하단(보라) 실선 — 우측 끝까지 연장 */
+        /* 상단(파랑) · 하단(보라) 실선 — LOG 공간 직선으로 고정 */
         ctx.save();
         ctx.lineWidth = 1.4; ctx.lineJoin = 'round';
         ctx.strokeStyle = '#60a5fa';
-        ctx.beginPath(); ctx.moveTo(xa, yOf(t.upAt(iStart))); ctx.lineTo(xb, yOf(t.upAt(iCur))); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xa, yOf(uFn(iStart))); ctx.lineTo(xb, yOf(uFn(iCur))); ctx.stroke();
         ctx.strokeStyle = '#a78bfa';
-        ctx.beginPath(); ctx.moveTo(xa, yOf(t.loAt(iStart))); ctx.lineTo(xb, yOf(t.loAt(iCur))); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xa, yOf(lFn(iStart))); ctx.lineTo(xb, yOf(lFn(iCur))); ctx.stroke();
         ctx.restore();
         /* pivot dots */
         ctx.save(); ctx.globalAlpha = easeOut(pTrend);
@@ -3630,7 +3645,7 @@ function drawPane(pane, animOverride){
         ctx.fillStyle = '#c4b5fd';
         for (const p of [t.l1, t.l2]){ if (xAt(p.i) <= xb + 2){ ctx.beginPath(); ctx.arc(xAt(p.i), yOf(p.p), 2.5, 0, 6.284); ctx.fill(); } }
         ctx.restore();
-        animCur.trend = {x: xb - 2, y: yOf(t.upAt(iCur))};
+        animCur.trend = {x: Math.min(xEdgeT, xb) - 2, y: yOf(uFn(iCur))};
         if (t.breakout && t.target != null && t.target > 0 && pTrend > 0.75){
           const yT = yOf(t.target);
           if (yT > mainR.y + 4 && yT < mainR.y + mainR.h - 4){
