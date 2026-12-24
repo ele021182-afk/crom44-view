@@ -1873,9 +1873,10 @@ function renderChecklistHtml(chk, view){
   }
   h += '</div>';
   if (view){
+    const vline = view.line.indexOf(view.label) === 0 ? view.line.slice(view.label.length).replace(/^\s*[—\-]\s*/, '') : view.line;
     h += '<div class="ck-verdict">' +
       '<div class="ck-vh"><span class="stance ' + view.stance + '">' + esc(view.label) + '</span></div>' +
-      '<div class="ck-vl">' + esc(view.line) + '</div>' +
+      '<div class="ck-vl">' + esc(vline) + '</div>' +
       '<div class="ck-vw"><b>행동 전제</b> ' + esc(view.why) + '</div>' +
       '<div class="ck-vw"><b>기다릴 기준</b> ' + esc(view.wait) + '</div></div>';
   }
@@ -5352,7 +5353,7 @@ function buildOpinion(sym){
     for (const it of ev.checklist.items) h += askLine(it.no + ' ' + markOfO(it.state) + ' ' + esc(it.title) + ' → ' + esc(it.val));
   }
   if (ev.view){
-    h += askLine('<b>crom44 최종 관점: ' + esc(ev.view.label) + '</b> — ' + esc(ev.view.line));
+    h += askLine('<b>crom44 최종 관점: </b>' + esc(ev.view.line));
     h += askLine(esc(ev.view.why));
     h += askLine(esc(ev.view.wait));
   }
@@ -5581,7 +5582,7 @@ function buildChecklist(sym){
     }
   }
   if (ev.view){
-    h += askLine('<b>최종 관점: ' + esc(ev.view.label) + '</b> — ' + esc(ev.view.line));
+    h += askLine('<b>' + esc(ev.view.line) + '</b>');
     h += askLine(esc(ev.view.why));
     h += askLine(esc(ev.view.wait));
   }
