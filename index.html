@@ -2996,9 +2996,12 @@ function drawPane(pane, animOverride){
   const animCur = {};      // 각 단계 커서 위치
   pane._animCur = animCur;
   pane._levels = levelHits;
+  /* 단기(15m/1h/4h)에는 주봉 EMA를 얹지 않는다 — 주봉 값이 현재가와 멀리 떨어져 캔들을 바닥으로 짜부라뜨리는 원인(웨돔뷰식: 단기는 가격 구조만) */
+  const intradayPane = (pane.interval === '15m' || pane.interval === '1h' || pane.interval === '4h');
   function emaVisible(id){
-    if (viewMode === 'simple') return CORE_EMA_IDS.indexOf(id) >= 0;
+    if (viewMode === 'simple') return !intradayPane && CORE_EMA_IDS.indexOf(id) >= 0;
     if (viewMode === 'confluence') return false;
+    if (intradayPane && IND_DEFS[id] && IND_DEFS[id].kind === 'w') return false;
     return true;
   }
   if (pane.ind && pane.ind.intervals){
@@ -3030,7 +3033,8 @@ function drawPane(pane, animOverride){
   }
   for (const o of overlays){
     for (const pt of o.pts){
-      if (pt.v > pmin * 0.55 && pt.v < pmax * 1.55){ if (pt.v < pmin) pmin = pt.v; if (pt.v > pmax) pmax = pt.v; }
+      const fLo = intradayPane ? 0.9 : 0.55, fHi = intradayPane ? 1.1 : 1.55;
+      if (pt.v > pmin * fLo && pt.v < pmax * fHi){ if (pt.v < pmin) pmin = pt.v; if (pt.v > pmax) pmax = pt.v; }
     }
   }
   /* ---- BMSB (20W SMA / 21W EMA) 밴드: 주봉·일봉에서 은은한 녹색/노랑 띠 ---- */
