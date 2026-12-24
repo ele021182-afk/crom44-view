@@ -499,7 +499,7 @@
 
   <!-- ============ 1. 워크스페이스 탭 바 ============ -->
   <div id="wsbar">
-    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0721</span></div>
+    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0723</span></div>
     <nav id="wstabs" aria-label="워크스페이스">
       <button class="wstab" data-ws="single">단일 차트</button>
       <button class="wstab" data-ws="split">BTC·ETH 분할</button>
@@ -3058,6 +3058,17 @@ function drawPane(pane, animOverride){
       pmin = pMid - half; pmax = pMid + half;
     }
   }
+  const yShift = clamp(pane.yShift || 0, -2.5, 2.5);
+  if (Math.abs(yShift) > 0.0001){
+    if (logMode){
+      const lSpan = lmax - lmin;
+      lmin += lSpan * yShift; lmax += lSpan * yShift;
+      pmin = Math.exp(lmin); pmax = Math.exp(lmax);
+    } else {
+      const pSpan = pmax - pmin;
+      pmin += pSpan * yShift; pmax += pSpan * yShift;
+    }
+  }
   const yOf = p => logMode
     ? mainR.y + mainR.h * (1 - (Math.log(Math.max(p, 1e-12)) - lmin) / (lmax - lmin))
     : mainR.y + mainR.h * (1 - (p - pmin) / (pmax - pmin));
@@ -4235,6 +4246,7 @@ function resetView(pane){
   pane.barsVisible = DEFAULT_BARS[pane.interval] || 120;
   pane.rightIdx = pane.candles.length - 1;
   pane.yScale = 1;
+  pane.yShift = 0;
   pane.cross = null;
   drawPane(pane);
 }
@@ -4404,7 +4416,7 @@ function bindCanvas(pane){
     const r = cv.getBoundingClientRect();
     const lx = e.clientX - r.left;
     const onYAxis = !!(pane.geo && lx >= pane.geo.mainR.x + pane.geo.mainR.w + 2);
-    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, onYAxis: onYAxis, moved: false, type: e.pointerType, crossMode: false, lastT: tDown, vBar: 0};
+    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, yShift0: pane.yShift || 0, onYAxis: onYAxis, moved: false, type: e.pointerType, crossMode: false, lastT: tDown, vBar: 0};
   });
   cv.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect();
@@ -4433,6 +4445,8 @@ function bindCanvas(pane){
         const prev = pane.rightIdx;
         const vis = pane.barsVisible;
         pane.rightIdx = clamp(drag.right0 - shift, vis - 1, panMaxRight(pane, vis));
+        /* 상하 자유 이동(2D 팬): 손가락을 아래로 끌면 차트도 아래로, 위로 끌면 위로 1:1 이동 */
+        pane.yShift = clamp((drag.yShift0 || 0) + (dy / Math.max(80, g.mainR.h)), -2.5, 2.5);
         const dt = t - drag.lastT;
         if (dt > 0 && dt < 140){
           const dv = (pane.rightIdx - prev) / dt;
@@ -4455,7 +4469,7 @@ function bindCanvas(pane){
       pinch = null;
       if (pointers.size === 1){
         const [remId, remPt] = pointers.entries().next().value;
-        drag = {id: remId, x0: remPt.x, y0: remPt.y, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, onYAxis: false, moved: false, type: e.pointerType, crossMode: false, lastT: nowMs(), vBar: 0};
+        drag = {id: remId, x0: remPt.x, y0: remPt.y, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, yShift0: pane.yShift || 0, onYAxis: false, moved: false, type: e.pointerType, crossMode: false, lastT: nowMs(), vBar: 0};
       } else {
         drag = null;
       }
