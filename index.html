@@ -2925,7 +2925,8 @@ function drawPane(pane, animOverride){
   if (msg) msg.classList.remove('show');
 
   const viewMode = (state.viewMode && VIEW_MODES[state.viewMode]) ? state.viewMode : 'simple';
-  const mobileSimple = (viewMode === 'simple' && W < 720);
+  const simpleMode = (viewMode === 'simple');
+  const mobileSimple = (simpleMode && W < 720);
   const padL = 6, padR = (W < 380 ? 54 : 62), padT = mobileSimple ? 12 : 22, padB = 18;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const volH = Math.max(24, Math.round(plotH * 0.12));
@@ -3255,11 +3256,11 @@ function drawPane(pane, animOverride){
           /* crom44 스타일 박스 라벨: 우측 정렬 pill (1.618 T.P · 1 · 0.618 등) */
           const labTxt = lv.kind === 'ext' ? (rtxt + ' T.P (' + fmtPrice(lv.p) + ')') : (rtxt + ' · ' + fmtPrice(lv.p));
           const fibPrio = (lv.r === 0.618 || lv.r === 0.5 || lv.r === 1.0 || lv.r === 1.618 || lv.kind === 'ext') ? 1 : 0;
-          if (!mobileSimple) labelQueue.push({y: y, text: labTxt, color: col, font: '600 9.5px ' + MONO, alpha: clamp((pLv - 0.3) / 0.3, 0, 1), prio: fibPrio});
+          if (!simpleMode) labelQueue.push({y: y, text: labTxt, color: col, font: '600 9.5px ' + MONO, alpha: clamp((pLv - 0.3) / 0.3, 0, 1), prio: fibPrio});
           levelHits.push({y: y, price: lv.p, title: (lv.kind === 'ext' ? '피보 확장 T.P ' : '피보나치 되돌림 ') + rtxt, color: col, src: '스윙 ' + fmtLevel(f.lo) + ' ↔ ' + fmtLevel(f.hi) + (f.up ? ' (상승)' : ' (하락)')});
         }
         /* 화면 밖 확장 T.P는 우측 상단/하단 박스 라벨로 깔끔히 (모바일 간단히는 생략) */
-        if (!mobileSimple && offTp.length){
+        if (!simpleMode && offTp.length){
           const aTp = clamp((pLv - 0.3) / 0.3, 0, 1);
           const aboveTp = offTp.filter(o => o.above).sort((a, b) => a.p - b.p).slice(0, 2);
           const belowTp = offTp.filter(o => !o.above).sort((a, b) => b.p - a.p).slice(0, 2);
@@ -3354,7 +3355,7 @@ function drawPane(pane, animOverride){
   /* ---- crom44 겹침 자리 (Confluence) lines + 우측 미래 구역 수평 존 ---- */
   const confAll = computeConfluence(pane, an);
   pane._confCount = confAll.length;
-  const confShow = pickConfluenceForChart(confAll, viewMode, lc, pmin, pmax, mobileSimple);
+  const confShow = pickConfluenceForChart(confAll, viewMode, lc, pmin, pmax, simpleMode);
   const confProgs = {};
   if (confShow.length){
     const xLast = xAt(right) + step * 0.52;
@@ -3441,7 +3442,7 @@ function drawPane(pane, animOverride){
       ctx.restore();
     });
     const byHi = yOf(bmsb.hi), byLo = yOf(bmsb.lo);
-    if (!mobileSimple){
+    if (!simpleMode){
       if (byHi >= mainR.y - 2 && byHi <= mainR.y + mainR.h + 2) labelQueue.push({y: byHi, text: (mainR.w < 520 ? 'BMSB ' : 'BMSB 상단 ') + fmtPrice(bmsb.hi), color: '#a3e635', font: '600 9.5px ' + MONO});
       if (byLo >= mainR.y - 2 && byLo <= mainR.y + mainR.h + 2) labelQueue.push({y: byLo, text: (mainR.w < 520 ? 'BMSB ' : 'BMSB 하단 ') + fmtPrice(bmsb.lo), color: '#fde047', font: '600 9.5px ' + MONO});
     }
@@ -3482,7 +3483,7 @@ function drawPane(pane, animOverride){
         drawC(i => lAt(i) - hAt(i), 'rgba(148,163,184,.85)');         /* 하단 확장 하단 */
         if (!trendOn){ drawC(uAt, 'rgba(148,163,184,.7)'); drawC(lAt, 'rgba(148,163,184,.7)'); }
         ctx.restore();
-        if (!mobileSimple && mainR.w >= 480 && pC > 0.6){
+        if (!simpleMode && mainR.w >= 480 && pC > 0.6){
           ctx.save();
           ctx.font = '600 8.5px ' + SANS; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
           const xLab = xAt(right) + step * 0.9;
@@ -3538,7 +3539,7 @@ function drawPane(pane, animOverride){
         ctx.stroke();
         ctx.restore();
       });
-      labelQueue.push({y: (gy1 + gy2) / 2, text: isNarrowG ? 'GAP' : gp.label, color: '#fde047', font: '600 9.5px ' + MONO, alpha: easeOut(pGap), prio: true});
+      labelQueue.push({y: (gy1 + gy2) / 2, text: (isNarrowG || simpleMode) ? 'GAP' : gp.label, color: '#fde047', font: '600 9.5px ' + MONO, alpha: easeOut(pGap), prio: true});
       levelHits.push({y: (gy1 + gy2) / 2, price: gp.hi, title: gp.label, color: '#fde047', src: gp.note + ' · 미채움 갭은 되돌림 자석'});
     }
   }
@@ -3629,7 +3630,7 @@ function drawPane(pane, animOverride){
           if (yT > mainR.y + 4 && yT < mainR.y + mainR.h - 4){
             ctx.save(); ctx.globalAlpha = clamp((pTrend - 0.75) / 0.2, 0, 1);
             line(mainR.x + mainR.w * 0.55, yT, mainR.x + mainR.w, yT, '#facc15', 1.1, [3, 3]);
-            if (!mobileSimple) pill(mainR.x + mainR.w - 4, yT - 1, '1:1 목표 ' + fmtLevel(t.target), '#facc15', 'right');
+            if (!simpleMode) pill(mainR.x + mainR.w - 4, yT - 1, '1:1 목표 ' + fmtLevel(t.target), '#facc15', 'right');
             ctx.restore();
           }
         }
@@ -3670,7 +3671,7 @@ function drawPane(pane, animOverride){
   }
 
   /* ---- 모바일 간단히: POC 가격 박스 (웨돔뷰식 회색 테두리 숫자 박스) ---- */
-  if (mobileSimple && vp && pVol > 0.5){
+  if (simpleMode && vp && pVol > 0.5){
     const yP = yOf(vp.pocPrice);
     if (yP >= mainR.y + 2 && yP <= mainR.y + mainR.h - 2){
       const bhP = 17;
@@ -3731,7 +3732,7 @@ function drawPane(pane, animOverride){
       ctx.fillText(pTxt, bx + 4, by + 0.5);
       ctx.restore();
       /* 차트 안쪽 라벨: 좁은 화면(폰)은 캔들 안 가리게 '지지 3'/'저항 6' 축약, 넓은 화면은 전체 라벨 (모바일 간단히는 숫자 박스만) */
-      if (!mobileSimple && q.zp > 0.28){
+      if (!simpleMode && q.zp > 0.28){
         const ty = reserveTextY(by, 14);
         if (ty != null){
           const isNarrow = mainR.w < 520;
@@ -3756,7 +3757,7 @@ function drawPane(pane, animOverride){
   }
 
   /* ---- right-aligned labels (fib · refs · clusters) with collision avoidance ---- */
-  const maxRightLabels = mobileSimple ? 3 : (mainR.w < 520 ? 5 : 18);
+  const maxRightLabels = simpleMode ? 3 : (mainR.w < 520 ? 5 : 18);
   let shownRightLabels = 0;
   labelQueue.sort((a, b) => ((a.prio ? 0 : 1) - (b.prio ? 0 : 1)) || (a.y - b.y));
   for (const lb of labelQueue){
@@ -3781,7 +3782,7 @@ function drawPane(pane, animOverride){
     drawRightPill(ty, lb.text, lb.color, useFont, useAlpha);
     shownRightLabels++;
   }
-  pane._drawStats = {mode: viewMode, mobileSimple: mobileSimple, rightBoxes: usedRightYs.length, rightLabels: shownRightLabels, ticks: ticksShown, conf: confShow.length, pocBox: !!(mobileSimple && vp)};
+  pane._drawStats = {mode: viewMode, mobileSimple: mobileSimple, simpleMode: simpleMode, rightBoxes: usedRightYs.length, rightLabels: shownRightLabels, ticks: ticksShown, conf: confShow.length, pocBox: !!(simpleMode && vp)};
 
   /* ---- RSI sub panel ---- */
   ctx.save();
@@ -3881,7 +3882,7 @@ function drawPane(pane, animOverride){
     const baseTxt = 'RSI(14) ' + pane.rsi[dataRight].toFixed(1);
     ctx.fillStyle = '#f1f5f9';
     ctx.fillText(baseTxt, rsiR.x + 5, rsiR.y + 3);
-    const rtTop = (!mobileSimple && state.autoDrawEnabled && an && an.rsiTrend && viewMode !== 'confluence') ? an.rsiTrend : null;
+    const rtTop = (!simpleMode && state.autoDrawEnabled && an && an.rsiTrend && viewMode !== 'confluence') ? an.rsiTrend : null;
     if (rtTop){
       const wBase = ctx.measureText(baseTxt).width;
       ctx.fillStyle = rtTop.broken ? '#fde047' : 'rgba(250,204,21,.75)';
