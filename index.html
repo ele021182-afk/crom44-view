@@ -1,0 +1,3458 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>crom44 View</title>
+<style>
+  :root{
+    --bg:#0b0e11; --bg2:#0f131a; --panel:#131722; --panel2:#181c26; --panel3:#1d2230;
+    --line:#232733; --line2:#2c3344;
+    --txt:#e8eaf0; --muted:#8b93a7; --dim:#5f6678;
+    --up:#0ecb81; --down:#f6465d; --accent:#f0b90b; --blue:#3b82f6;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans:Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:var(--sans);-webkit-text-size-adjust:100%}
+  body{min-height:100vh;overflow-x:hidden}
+  button{font-family:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  input,select{font-family:inherit}
+  .mono{font-family:var(--mono)}
+  .dim{color:var(--dim)} .muted{color:var(--muted)}
+  .up{color:var(--up)} .down{color:var(--down)}
+  #app{display:flex;flex-direction:column;min-height:100vh;min-width:0;padding-bottom:env(safe-area-inset-bottom)}
+
+  /* ---------- topbar ---------- */
+  #topbar{position:sticky;top:0;z-index:40;background:rgba(11,14,17,.97);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+          padding:4px 8px 4px;padding-top:max(4px, env(safe-area-inset-top))}
+  .tb-row{display:flex;align-items:center;gap:6px;min-width:0}
+  .tb-row .scroller{flex:1;min-width:0}
+  .tb-row + .tb-row{margin-top:4px}
+  .brand{font-weight:800;font-size:14px;letter-spacing:.2px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+  .brand small{font-weight:600;font-size:10px;color:var(--muted);letter-spacing:0}
+  .grow{flex:1;min-width:0}
+  .scroller{display:flex;gap:5px;overflow-x:auto;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .scroller::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;min-height:40px;padding:0 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);
+        color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .chip:active{transform:scale(.97)}
+  .chip.on{background:#1d2a44;border-color:var(--blue);color:#dbeafe}
+  .chip.primary{color:#dbeafe;font-weight:800}
+  .chip.alt{opacity:.86}
+  .chip.tiny{min-height:34px;padding:0 8px;font-size:11px}
+  .chip-icon{background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:40px;min-width:40px;padding:0 10px;
+             font-size:12px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .chip-icon:active{transform:scale(.95)}
+  .chip-icon.on{color:#dbeafe;border-color:var(--blue);background:#1d2a44}
+  .sep{flex:0 0 auto;width:1px;align-self:stretch;background:var(--line);margin:6px 3px}
+  #activeInfo{font-size:10.5px;color:var(--muted);white-space:nowrap}
+
+  /* ---------- summary cards ---------- */
+  #summary{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px 0}
+  .scard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 9px 8px;min-width:0;text-align:left;min-height:44px;display:flex;flex-direction:column;gap:2px}
+  .scard:active{transform:scale(.99)}
+  .scard.on{border-color:#3b82f6;box-shadow:0 0 0 1px rgba(59,130,246,.25) inset}
+  .scard .sc-top{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);font-weight:700}
+  .scard .sc-top .tag{font-size:9.5px;color:var(--dim);font-weight:600}
+  .scard .sc-mid{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .scard .sc-price{font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+  .scard .sc-chg{font-family:var(--mono);font-size:11px;font-weight:700;white-space:nowrap}
+  .scard .sc-bot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .scard .sc-sub{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .stance{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap;line-height:1.25}
+  .stance.off{background:rgba(246,70,93,.17);color:#ff8a9a}
+  .stance.hedge{background:rgba(249,115,22,.17);color:#fdba74}
+  .stance.watch{background:rgba(148,163,184,.16);color:#cbd5e1}
+  .stance.buy{background:rgba(14,203,129,.18);color:#6ee7b7}
+  .stance.aggr{background:rgba(14,203,129,.34);color:#a7f3d0}
+
+  /* ---------- main / panes ---------- */
+  #main{display:flex;flex-direction:column;gap:8px;padding:6px 8px 0;min-width:0;flex:1}
+  #charts{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+  .pane{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:0}
+  .pane.on{border-color:#2f4f8f}
+  .pane-head{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 5px;border-bottom:1px solid var(--line);min-width:0}
+  .pane-tag{flex:0 0 auto;width:32px;height:32px;border-radius:7px;background:var(--panel3);border:1px solid var(--line2);font-weight:800;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
+  .pane.on .pane-tag{background:#1d2a44;border-color:var(--blue);color:#dbeafe}
+  .pane-id{display:flex;flex-direction:column;min-width:0;line-height:1.15;flex:0 1 auto;overflow:hidden}
+  .pane-sym{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pane-src{font-size:9px;color:var(--dim);white-space:nowrap}
+  .pane-price{font-family:var(--mono);font-weight:700;font-size:15px;white-space:nowrap;letter-spacing:-.2px}
+  .pane-chg{font-family:var(--mono);font-size:11px;font-weight:700;white-space:nowrap}
+  .pane-head .sp{flex:1;min-width:0}
+  .logbtn{flex:0 0 auto;min-height:30px;padding:0 7px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);font-size:10px;font-weight:800;color:var(--muted);font-family:var(--mono)}
+  .logbtn.on{color:#dbeafe;border-color:var(--blue)}
+  .pane-chart{position:relative;flex:none;width:100%;min-height:300px}
+  body.split1 .pane-chart{height:400px;min-height:360px}
+  body.split2 .pane-chart{height:320px;min-height:300px}
+  body.split1 #pane1{display:none}
+  .pane-chart canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .legend{position:absolute;left:6px;top:4px;right:62px;display:flex;flex-wrap:nowrap;gap:6px;font-size:9px;font-family:var(--mono);pointer-events:none;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.95);opacity:.88}
+  .legend span{white-space:nowrap;color:var(--muted)}
+  .legend b{font-weight:700}
+  .tooltip{position:absolute;z-index:6;display:none;pointer-events:none;background:rgba(15,19,26,.94);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:10.5px;font-family:var(--mono);min-width:150px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  .tooltip .tt-date{font-weight:700;color:var(--txt);margin-bottom:3px;font-size:10px}
+  .tooltip .tt-row{display:flex;justify-content:space-between;gap:10px;color:var(--muted);line-height:1.45}
+  .tooltip .tt-row b{color:var(--txt);font-weight:600}
+  .pane-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);background:rgba(11,14,17,.6);text-align:center;padding:20px}
+  .pane-msg.show{display:flex}
+  .spin{width:16px;height:16px;border:2px solid var(--line2);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ---------- side ---------- */
+  #side{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;display:flex;flex-direction:column;margin-bottom:calc(16px + env(safe-area-inset-bottom));min-height:280px}
+  #tabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:relative;z-index:8;background:var(--panel);border-radius:10px 10px 0 0}
+  #tabs::-webkit-scrollbar{display:none}
+  .tab{flex:1 0 auto;min-height:40px;padding:0 9px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid transparent;white-space:nowrap}
+  .tab.on{background:#1d2a44;color:#dbeafe;border-color:var(--blue)}
+  .panel{padding:8px 10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .panel.hidden{display:none}
+  .sect-title{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;border:1px solid var(--line2);color:var(--muted);vertical-align:middle}
+  .badge.auto{color:#6ee7b7;border-color:rgba(14,203,129,.35);background:rgba(14,203,129,.08)}
+  .badge.manual{color:#fcd34d;border-color:rgba(240,185,11,.35);background:rgba(240,185,11,.08)}
+  .badge.fail{color:#ff8a9a;border-color:rgba(246,70,93,.35);background:rgba(246,70,93,.08)}
+  .badge.short{color:#fdba74;border-color:rgba(249,115,22,.35);background:rgba(249,115,22,.08)}
+  .swrow{display:flex;align-items:center;gap:7px;min-height:44px;width:100%;text-align:left;border-bottom:1px dashed rgba(255,255,255,.045);color:var(--txt)}
+  .swrow:active{background:rgba(255,255,255,.03)}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .swrow .nm{font-size:12px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .swrow .val{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+  .swrow .val.short{color:#fdba74}
+  .sw{width:38px;height:22px;border-radius:11px;background:#2a2f3d;position:relative;flex:0 0 auto;transition:background .15s}
+  .sw::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#8b93a7;top:3px;left:3px;transition:all .15s}
+  .sw.on{background:#1d4ed8}
+  .sw.on::after{left:19px;background:#fff}
+  .refrow{display:flex;align-items:center;gap:8px;min-height:36px;border-bottom:1px dashed rgba(255,255,255,.045);font-size:11.5px}
+  .refrow .rl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .refrow .rv{font-family:var(--mono);color:var(--muted);font-size:11px;white-space:nowrap}
+  .refrow .rd{font-family:var(--mono);font-size:10.5px;white-space:nowrap;width:52px;text-align:right}
+  .statusline{font-size:11px;color:var(--muted);line-height:1.5;padding:2px 0}
+  .statusline b{color:var(--txt);font-weight:600}
+  details.box{border:1px solid var(--line);border-radius:8px;background:var(--panel2);overflow:hidden}
+  details.box > summary{padding:10px 10px;font-size:12px;font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:44px}
+  details.box > summary::-webkit-details-marker{display:none}
+  details.box > summary::before{content:'▸';color:var(--dim);font-size:10px}
+  details.box[open] > summary::before{content:'▾'}
+  details.box .boxbody{padding:0 10px 10px;display:flex;flex-direction:column;gap:7px}
+
+  .field{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .field label{font-size:11px;color:var(--muted);font-weight:600}
+  .hint{font-size:10px;color:var(--dim);line-height:1.35}
+  .inp{background:#0d1117;border:1px solid var(--line2);border-radius:8px;color:var(--txt);padding:8px 9px;font-size:13px;font-family:var(--mono);min-height:42px;width:100%;outline:none}
+  .inp:focus{border-color:var(--blue)}
+  select.inp{font-family:var(--sans);font-size:12.5px}
+  .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  /* orderbook / trades */
+  .ob-head{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);padding:0 2px 2px}
+  .ob-row{display:grid;grid-template-columns:1fr 0.9fr 0.9fr;gap:4px;font-family:var(--mono);font-size:11px;padding:2px 4px;position:relative;overflow:hidden;border-radius:2px}
+  .ob-row .bar{position:absolute;top:0;bottom:0;right:0;opacity:.14;pointer-events:none}
+  .ob-row.ask .p{color:var(--down)} .ob-row.bid .p{color:var(--up)}
+  .ob-row span{position:relative;z-index:1;text-align:right;white-space:nowrap}
+  .ob-row span:first-child{text-align:left}
+  .ob-mid{display:flex;justify-content:space-between;align-items:center;padding:4px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:3px 0;font-size:11px;font-family:var(--mono)}
+  .ob-mid .lp{font-weight:700;font-size:13px}
+  .tr-row{display:grid;grid-template-columns:62px 1fr 1fr;gap:4px;font-family:var(--mono);font-size:10.5px;padding:2px 2px;border-bottom:1px dashed rgba(255,255,255,.04)}
+  .tr-row span:nth-child(2){text-align:right} .tr-row span:nth-child(3){text-align:right}
+  .tr-row .t{color:var(--dim)}
+  .flexbtw{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+  /* onchain cards */
+  .ocards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .ocard{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .ocard .ol{font-size:10px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;gap:4px;align-items:center}
+  .ocard .ov{font-family:var(--mono);font-size:13.5px;font-weight:700;letter-spacing:-.2px;word-break:break-all}
+  .ocard .os{font-size:9.5px;color:var(--dim);line-height:1.35}
+  .ocard.fail .ov{color:var(--dim)}
+  .ocard.wide{grid-column:1 / -1}
+
+  /* comment */
+  .cmt-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .cmt-top .big{font-size:15px;font-weight:800}
+  .cmt-top .pts{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+  .cmt-top .pts b{font-weight:800;color:var(--txt)}
+  .cr{display:flex;flex-direction:column;gap:1px;padding:5px 2px;border-bottom:1px dashed rgba(255,255,255,.05)}
+  .cr-main{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .cr-nm{font-size:11.5px;font-weight:700;color:var(--txt)}
+  .cr-val{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right}
+  .cr-pv{font-size:10.5px;display:flex;justify-content:space-between;gap:8px}
+  .cr-pv.good{color:#6ee7b7} .cr-pv.bad{color:#ff8a9a} .cr-pv.warn{color:#fdba74} .cr-pv.info{color:var(--muted)}
+  .cr-note{font-size:10px;color:var(--dim);line-height:1.35}
+  .cr-pts{font-family:var(--mono);font-weight:700;white-space:nowrap}
+  .cat-h{font-size:10px;font-weight:800;color:var(--dim);letter-spacing:.3px;margin-top:8px;padding:3px 2px;border-bottom:1px solid var(--line)}
+  .reasons{display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.55;color:#cfd5e3}
+  .reasons p{margin:0}
+  .reasons p b{color:var(--txt)}
+  .guide{font-size:11.5px;line-height:1.55;color:#c6ccda}
+  .guide details{border-bottom:1px solid var(--line);padding:2px 0}
+  .guide summary{cursor:pointer;font-weight:800;font-size:12px;color:var(--txt);padding:9px 2px;min-height:40px;display:flex;align-items:center}
+  .guide ul{margin:2px 0 8px;padding-left:16px;display:flex;flex-direction:column;gap:4px}
+  .guide table{width:100%;border-collapse:collapse;margin:2px 0 8px;font-size:10.5px}
+  .guide td,.guide th{border-bottom:1px dashed rgba(255,255,255,.07);padding:4px 3px;vertical-align:top;text-align:left}
+  .guide th{color:var(--muted);font-weight:700;white-space:nowrap}
+  .guide td:first-child{font-family:var(--mono);white-space:nowrap;color:#dbeafe}
+  .g-note{font-size:10.5px;color:var(--dim);line-height:1.5;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:var(--panel2)}
+
+  .calc-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:5px 6px;align-items:center;font-size:11px}
+  .calc-grid .ch{font-size:9.5px;color:var(--dim);font-weight:700}
+  .calc-grid .inp{min-height:36px;padding:5px 6px;font-size:12px}
+  .calc-out{background:#0d1117;border:1px solid var(--line);border-radius:8px;padding:8px 9px;font-size:11.5px;display:flex;flex-direction:column;gap:3px}
+  .calc-out .k{color:var(--muted)} .calc-out b{font-family:var(--mono)}
+
+  /* ---------- 질문 (rule-based Q&A) ---------- */
+  .ask-log{display:flex;flex-direction:column;gap:7px;min-height:120px;max-height:min(46vh,430px);overflow-y:auto;padding:8px 7px;background:#0d1117;border:1px solid var(--line);border-radius:10px;scroll-behavior:smooth}
+  .ask-empty{font-size:11px;color:var(--dim);line-height:1.55;padding:4px 2px}
+  .msg{max-width:94%;border-radius:12px;padding:8px 10px;font-size:11.5px;line-height:1.55;word-break:break-word;overflow-wrap:anywhere}
+  .msg.user{align-self:flex-end;background:#1d2f55;border:1px solid #2f4f8f;color:#e6efff;border-bottom-right-radius:4px;font-weight:600}
+  .msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line2);color:#d5dbe9;border-bottom-left-radius:4px}
+  .msg.bot b{color:var(--txt);font-weight:700}
+  .msg .q-title{display:block;font-weight:800;color:var(--txt);margin-bottom:4px;font-size:11.5px;line-height:1.5}
+  .msg .q-li{display:block;padding-left:9px;text-indent:-9px;margin:1px 0}
+  .msg .q-note{display:block;color:var(--dim);font-size:10px;margin-top:5px;line-height:1.45}
+  .msg.typing{color:var(--muted);font-size:11px}
+  .ask-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .ask-chip{font-size:11px;font-weight:700;color:#cbd5e1;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:6px 9px;min-height:32px;white-space:nowrap}
+  .ask-chip:active{transform:scale(.97);background:#1d2a44;border-color:var(--blue)}
+  .ask-form{display:flex;gap:6px;min-width:0}
+  .ask-form .inp{flex:1;min-width:0;min-height:42px}
+  .ask-send{flex:0 0 auto;min-height:42px;padding:0 12px;border-radius:8px;background:#1d4ed8;border:1px solid var(--blue);color:#fff;font-size:12px;font-weight:800}
+  .ask-send:active{transform:scale(.97)}
+  #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d2a44;border:1px solid var(--blue);color:#dbeafe;font-size:12px;padding:8px 14px;border-radius:10px;opacity:0;transition:all .2s;z-index:99;pointer-events:none;white-space:nowrap}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- wide (tablet / computer) ---------- */
+  @media (min-width: 1024px){
+    html[data-wide] #app{height:100vh;overflow:hidden}
+    html[data-wide] #main{display:grid;grid-template-columns:minmax(0,1fr) 432px;gap:8px;min-height:0;overflow:hidden;padding-bottom:0}
+    html[data-wide] #charts{min-height:0;overflow:hidden}
+    html[data-wide] body.split1 .pane-chart, html[data-wide] body.split2 .pane-chart{height:auto;flex:1;min-height:240px}
+    html[data-wide] body.split2 #charts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    html[data-wide] #side{margin-bottom:0;min-height:0;overflow-y:auto;position:relative}
+    html[data-wide] #tabs{top:0;position:sticky}
+    html[data-wide] #summary{grid-template-columns:minmax(0,320px) minmax(0,320px);padding:6px 8px 0}
+    html[data-wide] .scard .sc-price{font-size:19px}
+  }
+  @media (min-width: 1024px) and (max-width: 1220px){
+    html[data-wide] #main{grid-template-columns:minmax(0,1fr) 380px}
+  }
+  @media (max-width: 420px){
+    .ocards{grid-template-columns:1fr 1fr}
+    .formgrid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body class="split2">
+<div id="app">
+
+  <header id="topbar">
+    <div class="tb-row">
+      <div class="brand">📈 crom44 View <small>기준 체크용 · 투자 조언 아님</small></div>
+      <div class="grow"></div>
+      <span id="activeInfo" class="muted"></span>
+      <button id="btnRefresh" class="chip-icon" title="새로고침" aria-label="새로고침">⟳</button>
+    </div>
+    <div class="tb-row">
+      <div class="scroller" id="symrow">
+        <button class="chip primary" data-sym="BTCUSDT">BTC/USDT</button>
+        <button class="chip primary" data-sym="ETHUSDT">ETH/USDT</button>
+        <button class="chip primary" data-sym="ETHBTC">ETH/BTC</button>
+        <button class="chip primary" data-sym="BTC/PAXG">BTC/PAXG 금</button>
+        <span class="sep"></span>
+        <button class="chip alt" data-sym="SOLUSDT">SOL</button>
+        <button class="chip alt" data-sym="XRPUSDT">XRP</button>
+        <button class="chip alt" data-sym="AAVEUSDT">AAVE</button>
+      </div>
+    </div>
+    <div class="tb-row">
+      <div class="scroller" id="tfrow">
+        <button class="chip" data-tf="15m">15m</button>
+        <button class="chip" data-tf="1h">1h</button>
+        <button class="chip" data-tf="4h">4h</button>
+        <button class="chip" data-tf="1d">1d</button>
+        <button class="chip" data-tf="1w">1w</button>
+        <button class="chip" data-tf="1M">1M</button>
+      </div>
+      <span class="sep"></span>
+      <button id="split1" class="chip-icon" title="1분할">1분할</button>
+      <button id="split2" class="chip-icon" title="2분할">2분할</button>
+    </div>
+  </header>
+
+  <section id="summary">
+    <button class="scard" id="sum-BTCUSDT" data-sym="BTCUSDT"></button>
+    <button class="scard" id="sum-ETHUSDT" data-sym="ETHUSDT"></button>
+  </section>
+
+  <main id="main">
+    <section id="charts">
+      <div class="pane on" id="pane0" data-pane="0">
+        <div class="pane-head">
+          <button class="pane-tag" data-act="tag">A</button>
+          <div class="pane-id"><span class="pane-sym">BTC/USDT</span><span class="pane-src">—</span></div>
+          <span class="pane-price mono">—</span>
+          <span class="pane-chg mono">—</span>
+          <span class="sp"></span>
+          <span class="pane-stance"></span>
+          <button class="logbtn on" data-act="log">LOG</button>
+        </div>
+        <div class="pane-chart">
+          <canvas></canvas>
+          <div class="legend"></div>
+          <div class="tooltip"></div>
+          <div class="pane-msg"><div class="spin"></div><div class="msg-t">불러오는 중…</div></div>
+        </div>
+      </div>
+      <div class="pane" id="pane1" data-pane="1">
+        <div class="pane-head">
+          <button class="pane-tag" data-act="tag">B</button>
+          <div class="pane-id"><span class="pane-sym">ETH/USDT</span><span class="pane-src">—</span></div>
+          <span class="pane-price mono">—</span>
+          <span class="pane-chg mono">—</span>
+          <span class="sp"></span>
+          <span class="pane-stance"></span>
+          <button class="logbtn on" data-act="log">LOG</button>
+        </div>
+        <div class="pane-chart">
+          <canvas></canvas>
+          <div class="legend"></div>
+          <div class="tooltip"></div>
+          <div class="pane-msg"><div class="spin"></div><div class="msg-t">불러오는 중…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <aside id="side">
+      <nav id="tabs">
+        <button class="tab on" data-tab="draw">crom44 작도</button>
+        <button class="tab" data-tab="book">호가·체결</button>
+        <button class="tab" data-tab="chain">온체인·코멘트</button>
+        <button class="tab" data-tab="guide">기준표</button>
+        <button class="tab" data-tab="ask">질문</button>
+      </nav>
+
+      <div class="panel" id="tab-draw">
+        <div class="sect-title">이평선 <span class="badge">주봉·일봉·월봉 현재 봉 기준</span></div>
+        <div id="drawIndList"></div>
+        <div class="sect-title">기준선 <span class="badge">플레이북 고정 레벨 · 수동 실현가격</span></div>
+        <button class="swrow" id="rowRefs"><span class="dot" style="background:#94a3b8"></span><span class="nm">기준선 자동작도 표시</span><span class="val"></span><span class="sw"></span></button>
+        <div id="drawRefList"></div>
+        <div class="sect-title">자동작도 <span class="badge">보이는 차트 구간 기준</span></div>
+        <div id="drawAutoList"></div>
+        <div id="calcBox"></div>
+      </div>
+
+      <div class="panel hidden" id="tab-book">
+        <div class="flexbtw">
+          <div class="sect-title">호가·체결 <span class="badge" id="bookSrc">—</span></div>
+          <button id="bookRefresh" class="chip tiny">새로고침</button>
+        </div>
+        <div id="bookBox"></div>
+      </div>
+
+      <div class="panel hidden" id="tab-chain">
+        <div class="sect-title">자동 조회 지표 <span class="badge auto">무료 공개 API · 브라우저 직접 호출</span></div>
+        <div class="ocards" id="chainAuto"></div>
+        <div class="g-note">서버 없이 브라우저가 무료 공개 API를 직접 호출합니다. CORS로 막힌 소스(OKX rubik 통계·CoinMarketCap)는 쓰지 않고, 열린 소스(OKX 공개·Gate.io·CoinLore·mempool.space·alternative.me·Upbit)로 대체합니다. 조회 실패 배지는 네트워크·호출 제한 시 표시됩니다.</div>
+        <div id="chainManual"></div>
+        <div class="sect-title">crom44 기준 체크 코멘트 <span class="badge" id="cmtSym">—</span></div>
+        <div id="chainComment"></div>
+      </div>
+
+      <div class="panel hidden" id="tab-guide">
+        <div class="guide">
+          <div class="g-note">출처: <b>crom44 공개 유튜브·게시물 분석 요약</b> (2026-12-24 갱신). 투자 조언이 아니라 crom44가 공개적으로 말한 기준의 요약 레퍼런스입니다.</div>
+          <details open>
+            <summary>① 핵심 철학</summary>
+            <ul>
+              <li>"항상 '기준'을 세우고 하는 매매" — 기준이 아닌 자리엔 행동 금지(#79).</li>
+              <li>기본은 BTC·ETH <b>현물 장기 사이클(2~3년)</b>. 알트·비트베타주식·레버리지는 철저히 사팔·전략.</li>
+              <li><b>온체인+가격+센티멘트 3박자</b>가 모두 과열 충족할 때 매도 고민.</li>
+              <li>감정·뇌동 매매 금지, 패닉셀 금지, 손익비 좋은 자리만 진입(예 1:12).</li>
+              <li>MA뿐 아니라 EMA도 같이 확인, 원화 차트·CME 차트 병행.</li>
+            </ul>
+          </details>
+          <details open>
+            <summary>② 이평선 역할</summary>
+            <table>
+              <tr><th>라인</th><th>역할 (플레이북)</th></tr>
+              <tr><td>20W EMA</td><td>단기 사이클 생명선 — 주봉 종가 이탈 시 추가 리스크 관리(헷지·추가 축소)</td></tr>
+              <tr><td>60W EMA</td><td>직전 시즌 추세 상승 마지노선 — 이탈 시 "다 던져라"</td></tr>
+              <tr><td>120W EMA</td><td>중기 추세 — 20/60/120 압축·응축 강도 체크</td></tr>
+              <tr><td>200W EMA</td><td>사이클 핵심 지지, 하반기 바나나존 기준 — 깨면 60W EMA 못 지키고 시즌 종료</td></tr>
+              <tr><td>50W MA</td><td>75K(50W MA + 9월 지지) 등 병행 지지선</td></tr>
+              <tr><td>365W EMA</td><td>코로나 V자 반등 레벨(≈55K) — "사실상 마지노선"</td></tr>
+              <tr><td>365W MA</td><td>FTX 빔 반등 레벨(≈50K) — "사실상 마지노선"</td></tr>
+              <tr><td>일봉 20·120·200 EMA</td><td>일봉 20 이탈 → 쌍바닥 시나리오 / 120·200 EMA 반등 매매</td></tr>
+              <tr><td>월봉 20·60개월 EMA</td><td>20개월 EMA 저항/지지, 60개월(5년선) EMA = 5년선</td></tr>
+              <tr><td>4H 200 EMA</td><td>4시간봉 반등 기준</td></tr>
+            </table>
+          </details>
+          <details>
+            <summary>③ BTC 기준선 (2026-11~12 최신)</summary>
+            <table>
+              <tr><td>77.1K</td><td>쌍봉 넥라인(일봉 종가 이탈 → 알트·레버리지 정리)</td></tr>
+              <tr><td>75K</td><td>MSTR(스트래티지) BTC 매수 평단 + 넥라인 + 미니시즌선 — 일봉 종가 이탈은 상당한 의미</td></tr>
+              <tr><td>73K</td><td>20W MA + 볼밴 중단</td></tr>
+              <tr><td>70K</td><td>200W EMA</td></tr>
+              <tr><td>58~62K</td><td>5분할 매수 밴드</td></tr>
+              <tr><td>55K</td><td>365W EMA 마지노선</td></tr>
+              <tr><td>53K</td><td>전체 네트워크 Realized Price(전체 BTC 매수 평단)</td></tr>
+              <tr><td>50~51K</td><td>365W MA 마지노선</td></tr>
+              <tr><td>65~65.7K / 70K / 73~74K</td><td>반등 시 분할 축소 레벨 (일봉 20일선 / 200W EMA / 20W EMA)</td></tr>
+            </table>
+          </details>
+          <details>
+            <summary>④ 분할매수 비중 공식 (#78)</summary>
+            <ul>
+              <li><b>100 = 25 / 25 / 25 / 20 + 최하단 5</b> — 마지막 5는 <b>5배 레버리지(=25)</b>로 운용, 하단일수록 비중 확대.</li>
+              <li>최하단은 극점에서만. 물리면 반등 시 줄이고 저점 재매수로 평단을 낮춘다.</li>
+              <li>최소 50~75% 투자, 현금 25%는 20W EMA 보험(#127).</li>
+              <li>알트 몰빵 금지·코인 몰빵 금지, 4H/일봉 양봉·지지 확인 후 분할.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>⑤ 리스크 관리 트리거</summary>
+            <ul>
+              <li>① 20W EMA 주봉 종가 이탈 → 헷지숏·추가 축소·현금</li>
+              <li>② 일봉 20일선 이탈 → 쌍바닥 시나리오</li>
+              <li>③ 75K(넥라인+MSTR 평단) 일봉 종가 이탈 / 77.1K 1차 넥라인 이탈</li>
+              <li>④ 실러 RSI 추세 이탈(AI 사이클) / 나스닥</li>
+              <li>⑤ BTCXAU 365W EMA 이탈·200W 이하 → "주봉 5만 완전 이탈 후 회복 못 하면 완전 오프"</li>
+              <li>⑥ 골드 상단 추세 돌파(QT에서 금과 BTC는 경쟁자산)</li>
+              <li>⑦ USDT.D 반등</li>
+            </ul>
+          </details>
+          <details>
+            <summary>⑥ ETH · 알트 기준</summary>
+            <ul>
+              <li><b>알트 매매 제1원칙</b>: 비트/이더 비중을 줄여가면 알트를 사지 않는다.</li>
+              <li><b>제2원칙</b>: 99.99% 알트는 사라진다 — 장기 투자 절대 금지, 살아남을 0.01%를 고를 선구안이 없으면 쳐다도 보지 마라.</li>
+              <li>BTC·ETH <b>현물만 존버</b>, 베타주식·알트는 사팔(존버 금지).</li>
+              <li>ETH TP: 4,000달러(2026 최대) → 7,500(선형) → 18,000(로그). ETH 고점 27년 3분기(비트 27년 2분기).</li>
+              <li>ETH 언스테이킹 대기 물량(잠재 매도 대기)이 지난 5월 수준 차오르기 전엔 현물 매도 이유 없음.</li>
+              <li>ETH Realized Price 돌파 후 리테스트 자리 / ETH.D 장기 하락 추세선 돌파(선형 먼저) → ETH 매수.</li>
+              <li>BTC.D 57~58% 돌파 = 알트 멸망선. 알트장은 통상 2~3주, 최대 1~4개월.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>⑦ BTCXAU · 온체인 · 센티멘트</summary>
+            <ul>
+              <li>BTCXAU: 20W EMA = 조정 마지노선, 20/60개월 EMA 돌파 시 시즌 시작, <b>365W EMA/MA 완전 이탈 = 시장 오프</b>, 최종 목표 23.8. (여기선 PAXGUSDT를 금 프록시로 쓴 근사치)</li>
+              <li><b>장기홀더·1K~10K 고래 매집/분산 = 최우선 선행 지표</b>. 누적 주소 2.9M / 단기홀더 6.6M 레벨.</li>
+              <li>MVRV/NUPL/SOPR은 구간 보정 필수. SOPR ≥1.05 중간 과열, 2021/2017 고점 수준 = 최대 과열.</li>
+              <li>주간 청산 1.7~1.8B$ 초과 → 단기 저점 사례 많음(최소 반등).</li>
+              <li>자체 X 센티멘트: 주간/월간 <b>ETH 관심도가 BTC보다 크거나 같을 때 시즌 고점</b>.</li>
+              <li>공포·탐욕 역대 최저치 / 해시레이트·채굴 원가 아래 = 바닥 논거.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>⑧ 다이버전스 규칙</summary>
+            <ul>
+              <li><b>몸통(종가) 기준</b>, 라인 차트로 확인 — 꼬리 기준 아님.</li>
+              <li>과열(과매수)·과매도 구간에서 나온 <b>두 번째 봉우리</b> 다이버전스가 신뢰 높음.</li>
+              <li>다이버전스 자체보다 <b>다이버전스 추세선 이탈</b>이 더 중요 — 추세 전환 신호.</li>
+              <li>시간프레임이 높을수록 신뢰. 추세가 바뀌면 다이버전스 무효.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>⑨ 익절 · 시즌오프</summary>
+            <ul>
+              <li>온체인 과열(SOPR 1.05·열지도 전부 주황빛) + 가격 목표 + 센티멘트 + <b>월봉 상승 추세선 이탈</b>.</li>
+              <li>반등 시 분할 축소 레벨, "추가 상승 두려우면 리스크 관리 포지션의 50%는 비트 현물로 치환".</li>
+              <li>시즌오프는 사전 약속: 18개월~3년 UTXO 밴드가 팔기 시작할 때 같이.</li>
+              <li>목표가 계층: 13.2만 → 15~17만 → 38만(BTC), ETH 4K → 7.5K → 18K.</li>
+              <li>최신(2026-12): 365W MA/EMA 다 깨짐 → 매수 근거 없음. BTCXAU까지 무너지면 완전 오프. 패닉셀 금지.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="tab-ask">
+        <div class="sect-title">crom44에게 물어보기 <span class="badge auto">실시간 차트·플레이북 기반 규칙 답변 (AI API 키 없이 무료 즉시 응답)</span></div>
+        <div class="hint">투자 조언 아님 · 지금 불러온 실시간 가격·이평선·RSI·다이버전스·온체인 숫자와 crom44 플레이북 기준으로 브라우저 안에서 즉시 답합니다. 대화는 이 탭(세션)에 유지됩니다.</div>
+        <div class="ask-chips" id="askChips"></div>
+        <div class="ask-log" id="askLog"></div>
+        <div class="ask-form">
+          <input id="askInput" class="inp" type="text" placeholder="예: 지금 BTC 어때?" autocomplete="off" aria-label="질문 입력">
+          <button id="askSend" class="ask-send" type="button">보내기</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================================
+   crom44 View — front end (no external resources; pure canvas chart engine)
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- helpers */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONO = "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace";
+const SANS = "Pretendard, -apple-system, 'Malgun Gothic', sans-serif";
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function kstDate(tsSec){ return new Date(tsSec * 1000 + 9 * 3600 * 1000); }
+function fmtTime(tsSec, iv){
+  const d = kstDate(tsSec), Y = d.getUTCFullYear() % 100, M = pad2(d.getUTCMonth() + 1), D = pad2(d.getUTCDate());
+  if (iv === '1M') return Y + '/' + M;
+  if (iv === '1w' || iv === '1d') return Y + '/' + M + '/' + D;
+  return M + '/' + D + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+}
+function fmtFull(tsSec, iv){
+  const d = kstDate(tsSec), M = pad2(d.getUTCMonth() + 1), D = pad2(d.getUTCDate()), h = pad2(d.getUTCHours()), m = pad2(d.getUTCMinutes());
+  if (iv === '1d' || iv === '1w' || iv === '1M') return d.getUTCFullYear() + '-' + M + '-' + D + (iv === '1w' ? ' (주 시작)' : '');
+  return d.getUTCFullYear() + '-' + M + '-' + D + ' ' + h + ':' + m;
+}
+function fmtHMS(ms){ const d = kstDate(Math.floor(ms / 1000)); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()); }
+function commas(s){ return String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function fmtInt(n, d){
+  const v = Number(n || 0);
+  if (!isFinite(v)) return '—';
+  const s = d ? v.toFixed(d) : String(Math.round(v));
+  const neg = s.charAt(0) === '-';
+  return (neg ? '-' : '') + commas(neg ? s.slice(1) : s);
+}
+function fmtPrice(v){
+  if (v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a >= 10000) return commas(String(Math.round(v)));
+  if (a >= 1000) return commas(v.toFixed(1));
+  if (a >= 100) return v.toFixed(2);
+  if (a >= 1) return v.toFixed(3);
+  if (a >= 0.01) return v.toFixed(5);
+  if (a >= 0.0001) return v.toFixed(6);
+  return v.toFixed(8);
+}
+function fmtLevel(v){
+  if (v == null || !isFinite(v)) return '—';
+  return Math.abs(v) >= 10000 ? fmtK(v) : fmtPrice(v);
+}
+function fmtK(v){
+  if (v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+  if (a >= 1000) return (v / 1000).toFixed(1) + 'K';
+  return fmtPrice(v);
+}
+function fmtVol(v){
+  if (v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+  if (a >= 1e3) return (v / 1e3).toFixed(2) + 'K';
+  return a >= 1 ? v.toFixed(2) : v.toFixed(5);
+}
+function pct(v, d){ if (v == null || !isFinite(v)) return '—'; const x = v >= 0 ? '+' : ''; return x + v.toFixed(d == null ? 1 : d) + '%'; }
+function num(v){ const n = parseFloat(v); return isFinite(n) ? n : null; }
+
+/* ---------------------------------------------------------------- storage */
+const LS_PREFIX = 'cv_';
+function lsGet(k, def){ try { const v = localStorage.getItem(LS_PREFIX + k); return v === null ? def : v; } catch (e) { return def; } }
+function lsSet(k, v){ try { localStorage.setItem(LS_PREFIX + k, String(v)); } catch (e) {} }
+function ssGet(k, def){ try { const v = sessionStorage.getItem(LS_PREFIX + k); return v === null ? def : v; } catch (e) { return def; } }
+function ssSet(k, v){ try { sessionStorage.setItem(LS_PREFIX + k, String(v)); } catch (e) {} }
+function saveSession(){
+  ssSet('s_split', state.split); ssSet('s_iv', state.interval); ssSet('s_active', state.active);
+  ssSet('s_p0', state.panes[0].symbol); ssSet('s_p1', state.panes[1].symbol);
+  ssSet('s_p0_log', state.panes[0].log ? '1' : '0'); ssSet('s_p1_log', state.panes[1].log ? '1' : '0');
+}
+
+async function fetchJSON(url, timeoutMs){
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, timeoutMs || 9000) : null;
+  try {
+    const r = await fetch(url, {headers: {'Accept': 'application/json'}, signal: ctrl ? ctrl.signal : undefined});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { if (timer) clearTimeout(timer); }
+}
+
+/* ---------------------------------------------------------------- metadata */
+const SYMBOLS_META = {
+  'BTCUSDT': {label: 'BTC/USDT', kind: 'crypto', bn: 'BTCUSDT', okx: 'BTC-USDT', gate: 'BTC_USDT'},
+  'ETHUSDT': {label: 'ETH/USDT', kind: 'crypto', bn: 'ETHUSDT', okx: 'ETH-USDT', gate: 'ETH_USDT'},
+  'ETHBTC': {label: 'ETH/BTC', kind: 'crypto', bn: 'ETHBTC', okx: 'ETH-BTC', gate: 'ETH_BTC'},
+  'BTC/PAXG': {label: 'BTC/PAXG', kind: 'ratio', bn: 'BTCUSDT', okx: 'BTC-USDT', gate: 'BTC_USDT', bn2: 'PAXGUSDT', okx2: 'PAXG-USDT', gate2: 'PAXG_USDT'},
+  'SOLUSDT': {label: 'SOL/USDT', kind: 'crypto', bn: 'SOLUSDT', okx: 'SOL-USDT', gate: 'SOL_USDT'},
+  'XRPUSDT': {label: 'XRP/USDT', kind: 'crypto', bn: 'XRPUSDT', okx: 'XRP-USDT', gate: 'XRP_USDT'},
+  'AAVEUSDT': {label: 'AAVE/USDT', kind: 'crypto', bn: 'AAVEUSDT', okx: 'AAVE-USDT', gate: 'AAVE_USDT'}
+};
+
+/* ============================================================================
+   DATA LAYER — serverless edition.
+   Every request below goes straight from the browser to a free public API.
+   Sources were checked with an `Origin:` header for `Access-Control-Allow-Origin`:
+     · Binance public market data  data-api.binance.vision  (candles / ticker / depth / trades)  ACAO: *
+     · OKX public API              www.okx.com              (fallback candles / ticker / depth / trades, funding, OI)
+     · Gate.io public API          api.gateio.ws            (fallback candles / ticker / depth / trades, 24h OI change, long/short ratio)  ACAO: *
+     · alternative.me              (Fear & Greed)  ACAO: *
+     · CoinLore / CoinGecko        (dominance)  ACAO: *
+     · mempool.space               (hashrate, fees, mempool)  ACAO: *
+     · Upbit + open.er-api.com     (kimchi premium)  ACAO: origin reflected
+   NOT CORS-open (therefore never called from the page; shown honestly in the UI):
+     · OKX rubik /api/v5/rubik/stat/*   · CoinMarketCap data-api
+     · Binance fapi / Bybit (region-blocked from some networks: HTTP 451 / 403)
+   ========================================================================== */
+const BINANCE = 'https://data-api.binance.vision';
+const OKX = 'https://www.okx.com';
+const GATE = 'https://api.gateio.ws';
+const OKX_BAR = {'15m': '15m', '1h': '1H', '4h': '4H', '1d': '1Dutc', '1w': '1Wutc', '1M': '1Mutc'};
+const GATE_INT = {'15m': '15m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '7d', '1M': '30d'};
+const KL_LIMIT = {'1w': 500, '1M': 300};
+
+const MEMO = {};
+function memoGet(key, ttl){
+  const m = MEMO[key];
+  return (m && Date.now() - m.ts <= ttl) ? m.val : undefined;
+}
+function memoSet(key, val){ MEMO[key] = {ts: Date.now(), val: val}; }
+async function memoCall(key, ttl, fn, force){
+  if (!force){ const hit = memoGet(key, ttl); if (hit !== undefined) return hit; }
+  try {
+    const val = await fn();
+    if (val != null){ memoSet(key, val); return val; }
+  } catch (e) {}
+  return MEMO[key] ? MEMO[key].val : null;   // stale value survives an outage
+}
+function clearShortCaches(){
+  for (const k in MEMO) delete MEMO[k];
+  for (const k in indCache) delete indCache[k];
+  for (const k in indValue) delete indValue[k];
+}
+function rnd6(v){
+  if (v == null || !isFinite(v)) return null;
+  const a = Math.abs(v);
+  if (!a) return 0;
+  const d = Math.max(0, Math.min(8, 6 - Math.floor(Math.log10(a)) - 1));
+  return +v.toFixed(d);
+}
+
+/* ---- candles ---- */
+async function klBinance(symbol, interval, limit){
+  const j = await fetchJSON(BINANCE + '/api/v3/klines?symbol=' + encodeURIComponent(symbol) + '&interval=' + interval + '&limit=' + limit);
+  if (!Array.isArray(j) || j.length < 5) throw new Error('binance.vision empty');
+  return j.map(k => [Math.floor(+k[0] / 1000), +k[1], +k[2], +k[3], +k[4], +k[5]]);
+}
+async function klOkx(inst, interval, limit){
+  const bar = OKX_BAR[interval];
+  const rows = {};
+  let after = null;
+  for (let page = 0; page < 9; page++){
+    const ep = page === 0 ? 'candles' : 'history-candles';
+    let url = OKX + '/api/v5/market/' + ep + '?instId=' + encodeURIComponent(inst) + '&bar=' + bar + '&limit=100';
+    if (after) url += '&after=' + after;
+    const j = await fetchJSON(url);
+    const data = (j && j.data) || [];
+    if (!data.length) break;
+    for (const k of data){
+      const ts = Math.floor(+k[0] / 1000);
+      rows[ts] = [ts, +k[1], +k[2], +k[3], +k[4], +k[5]];
+    }
+    const oldest = Math.min.apply(null, data.map(k => +k[0]));
+    if (after === oldest) break;
+    after = oldest;
+    if (Object.keys(rows).length >= limit) break;
+  }
+  const ts = Object.keys(rows).map(Number).sort((a, b) => a - b);
+  if (!ts.length) throw new Error('okx empty');
+  return ts.slice(-limit).map(t => rows[t]);
+}
+async function klGate(pair, interval, limit){
+  const j = await fetchJSON(GATE + '/api/v4/spot/candlesticks?currency_pair=' + encodeURIComponent(pair) + '&interval=' + GATE_INT[interval] + '&limit=' + limit);
+  if (!Array.isArray(j) || !j.length) throw new Error('gate empty');
+  const out = j.map(a => [+a[0], +a[5], +a[3], +a[4], +a[2], +a[6]]);
+  out.sort((x, y) => x[0] - y[0]);
+  return out.slice(-limit);
+}
+async function candlesCrypto(bn, okxInst, gatePair, interval, limit){
+  const tries = [
+    ['binance.vision', () => klBinance(bn, interval, limit)],
+    ['okx', () => klOkx(okxInst, interval, limit)],
+    ['gate.io', () => klGate(gatePair, interval, limit)]
+  ];
+  for (const t of tries){
+    try {
+      const c = await t[1]();
+      if (c && c.length >= 10) return {candles: c, source: t[0]};
+    } catch (e) {}
+  }
+  throw new Error('캔들 조회 실패 (Binance·OKX·Gate 모두 응답 없음 / CORS·네트워크 확인)');
+}
+async function getCandlesRaw(sym, interval, limit){
+  const key = 'kl|' + sym + '|' + interval + '|' + limit;
+  const hit = memoGet(key, 20000);
+  if (hit) return hit;
+  const meta = SYMBOLS_META[sym];
+  if (!meta) throw new Error('unknown symbol');
+  let val;
+  if (meta.kind === 'ratio'){
+    const ab = await Promise.all([
+      candlesCrypto(meta.bn, meta.okx, meta.gate, interval, limit + 20),
+      candlesCrypto(meta.bn2, meta.okx2, meta.gate2, interval, limit + 20)
+    ]);
+    const a = ab[0], b = ab[1];
+    const bmap = {};
+    for (const y of b.candles) bmap[y[0]] = y;
+    const out = [];
+    for (const x of a.candles){
+      const y = bmap[x[0]];
+      if (!y) continue;
+      out.push([x[0], x[1] / y[1], x[2] / y[3], x[3] / y[2], x[4] / y[4], x[5]]);
+    }
+    if (out.length < 5) throw new Error('ratio empty');
+    val = {candles: out.slice(-limit), source: 'ratio:' + a.source + '/' + b.source};
+  } else {
+    val = await candlesCrypto(meta.bn, meta.okx, meta.gate, interval, limit);
+  }
+  memoSet(key, val);
+  return val;
+}
+
+/* ---- ticker / depth / trades ---- */
+async function tickerCrypto(bn, okxInst, gatePair){
+  try {
+    const j = await fetchJSON(BINANCE + '/api/v3/ticker/24hr?symbol=' + encodeURIComponent(bn));
+    const last = +j.lastPrice;
+    if (!(last > 0)) throw new Error('bad last');
+    return {last: last, changePct: +(+(j.priceChangePercent || 0)).toFixed(2), open: +(+(j.openPrice || 0)), high: +(+(j.highPrice || 0)), low: +(+(j.lowPrice || 0)), vol: +(+(j.volume || 0)), qvol: +(+(j.quoteVolume || 0)), source: 'binance.vision'};
+  } catch (e1) {}
+  try {
+    const j = await fetchJSON(OKX + '/api/v5/market/ticker?instId=' + encodeURIComponent(okxInst));
+    const d = (j.data || [])[0] || {};
+    const last = +d.last, op = +(d.open24h || last);
+    if (!(last > 0)) throw new Error('bad last');
+    return {last: last, changePct: op ? +((last / op - 1) * 100).toFixed(2) : 0, open: op, high: +(+(d.high24h || 0)), low: +(+(d.low24h || 0)), vol: +(+(d.vol24h || 0)), qvol: +(+(d.volCcy24h || 0)), source: 'okx'};
+  } catch (e2) {}
+  try {
+    const j = await fetchJSON(GATE + '/api/v4/spot/tickers?currency_pair=' + encodeURIComponent(gatePair));
+    const d = Array.isArray(j) ? (j[0] || {}) : (j || {});
+    const last = +d.last;
+    if (!(last > 0)) throw new Error('bad last');
+    const chg = +(+(d.change_percentage || 0));
+    return {last: last, changePct: +chg.toFixed(2), open: chg ? last / (1 + chg / 100) : 0, high: +(+(d.high_24h || 0)), low: +(+(d.low_24h || 0)), vol: +(+(d.base_volume || 0)), qvol: +(+(d.quote_volume || 0)), source: 'gate.io'};
+  } catch (e3) {}
+  throw new Error('ticker 조회 실패');
+}
+async function getTickerClient(sym){
+  const key = 'tk|' + sym;
+  const hit = memoGet(key, 8000);
+  if (hit) return hit;
+  const meta = SYMBOLS_META[sym];
+  let out;
+  if (meta.kind === 'ratio'){
+    const bp = await Promise.all([tickerCrypto(meta.bn, meta.okx, meta.gate), tickerCrypto(meta.bn2, meta.okx2, meta.gate2)]);
+    const b = bp[0], p = bp[1];
+    if (!p || !(p.last > 0)) throw new Error('ratio ticker 실패');
+    const last = b.last / p.last;
+    const chg = ((1 + b.changePct / 100) / (1 + p.changePct / 100) - 1) * 100;
+    out = {last: last, changePct: +chg.toFixed(2), open: (p.open ? b.open / p.open : 0), high: (p.low ? b.high / p.low : 0), low: (p.high ? b.low / p.high : 0), vol: b.vol, qvol: null, source: 'ratio(' + b.source + ' BTCUSDT / ' + p.source + ' PAXGUSDT)', btcUsd: b.last, paxgUsd: p.last};
+  } else {
+    out = await tickerCrypto(meta.bn, meta.okx, meta.gate);
+  }
+  memoSet(key, out);
+  return out;
+}
+async function depthCrypto(bn, okxInst, gatePair, limit){
+  limit = limit || 12;
+  try {
+    const j = await fetchJSON(BINANCE + '/api/v3/depth?symbol=' + encodeURIComponent(bn) + '&limit=' + limit);
+    const bids = (j.bids || []).slice(0, limit).map(a => [+a[0], +a[1]]);
+    const asks = (j.asks || []).slice(0, limit).map(a => [+a[0], +a[1]]);
+    if (!bids.length || !asks.length) throw new Error('empty depth');
+    return {bids: bids, asks: asks, source: 'binance.vision'};
+  } catch (e1) {}
+  try {
+    const j = await fetchJSON(OKX + '/api/v5/market/books?instId=' + encodeURIComponent(okxInst) + '&sz=' + limit);
+    const d = (j.data || [])[0] || {};
+    const asks = (d.asks || []).slice(0, limit).map(a => [+a[0], +a[1]]).sort((a, b) => a[0] - b[0]);
+    const bids = (d.bids || []).slice(0, limit).map(a => [+a[0], +a[1]]).sort((a, b) => b[0] - a[0]);
+    if (!bids.length || !asks.length) throw new Error('empty depth');
+    return {bids: bids, asks: asks, source: 'okx'};
+  } catch (e2) {}
+  try {
+    const j = await fetchJSON(GATE + '/api/v4/spot/order_book?currency_pair=' + encodeURIComponent(gatePair) + '&limit=' + limit);
+    const asks = (j.asks || []).slice(0, limit).map(a => [+a[0], +a[1]]).sort((a, b) => a[0] - b[0]);
+    const bids = (j.bids || []).slice(0, limit).map(a => [+a[0], +a[1]]).sort((a, b) => b[0] - a[0]);
+    if (!bids.length || !asks.length) throw new Error('empty depth');
+    return {bids: bids, asks: asks, source: 'gate.io'};
+  } catch (e3) {}
+  throw new Error('depth 조회 실패');
+}
+async function tradesCrypto(bn, okxInst, gatePair, limit){
+  limit = limit || 20;
+  try {
+    const j = await fetchJSON(BINANCE + '/api/v3/trades?symbol=' + encodeURIComponent(bn) + '&limit=' + limit);
+    const out = j.map(t => ({p: +t.price, q: +t.qty, side: t.isBuyerMaker ? 'sell' : 'buy', t: +t.time})).sort((a, b) => b.t - a.t);
+    if (!out.length) throw new Error('empty trades');
+    return {trades: out.slice(0, limit), source: 'binance.vision'};
+  } catch (e1) {}
+  try {
+    const j = await fetchJSON(OKX + '/api/v5/market/trades?instId=' + encodeURIComponent(okxInst) + '&limit=' + limit);
+    const out = (j.data || []).map(t => ({p: +t.px, q: +t.sz, side: t.side || 'buy', t: +t.ts})).sort((a, b) => b.t - a.t);
+    if (!out.length) throw new Error('empty trades');
+    return {trades: out.slice(0, limit), source: 'okx'};
+  } catch (e2) {}
+  try {
+    const j = await fetchJSON(GATE + '/api/v4/spot/trades?currency_pair=' + encodeURIComponent(gatePair) + '&limit=' + limit);
+    const out = (Array.isArray(j) ? j : []).map(t => ({p: +t.price, q: +t.amount, side: t.side || 'buy', t: Math.round(+t.create_time_ms)})).sort((a, b) => b.t - a.t);
+    if (!out.length) throw new Error('empty trades');
+    return {trades: out.slice(0, limit), source: 'gate.io'};
+  } catch (e3) {}
+  throw new Error('trades 조회 실패');
+}
+async function getDepthClient(sym){
+  const meta = SYMBOLS_META[sym];
+  if (!meta || meta.kind === 'ratio') return null;
+  const key = 'dp|' + sym;
+  const hit = memoGet(key, 8000);
+  if (hit) return hit;
+  const d = await depthCrypto(meta.bn, meta.okx, meta.gate, 12);
+  memoSet(key, d);
+  return d;
+}
+async function getTradesClient(sym){
+  const meta = SYMBOLS_META[sym];
+  if (!meta || meta.kind === 'ratio') return null;
+  const key = 'tr|' + sym;
+  const hit = memoGet(key, 8000);
+  if (hit) return hit;
+  const d = await tradesCrypto(meta.bn, meta.okx, meta.gate, 20);
+  memoSet(key, d);
+  return d;
+}
+
+/* ---- full market payload (replaces /api/market) ---- */
+async function marketData(sym, iv){
+  const limit = KL_LIMIT[iv] || 450;
+  const rs = await Promise.allSettled([getCandlesRaw(sym, iv, limit), getTickerClient(sym), getDepthClient(sym), getTradesClient(sym)]);
+  if (rs[0].status !== 'fulfilled') throw new Error((rs[0].reason && rs[0].reason.message) || '캔들 조회 실패');
+  const c = rs[0].value, meta = SYMBOLS_META[sym];
+  return {
+    symbol: sym, interval: iv, label: meta.label, kind: meta.kind,
+    candles: c.candles, candlesSource: c.source,
+    ticker: rs[1].status === 'fulfilled' ? rs[1].value : null,
+    depth: rs[2].status === 'fulfilled' ? rs[2].value : null,
+    trades: rs[3].status === 'fulfilled' ? rs[3].value : null
+  };
+}
+
+/* ---- indicator payload (replaces /api/indicators — computed in the browser) ---- */
+const IND_SPECS_W = [['ema20', 'ema', 20], ['ema60', 'ema', 60], ['ema120', 'ema', 120], ['ema200', 'ema', 200], ['ma50', 'sma', 50], ['ema50', 'ema', 50], ['ma365', 'sma', 365], ['ema365', 'ema', 365]];
+const IND_SPECS_D = [['ema20', 'ema', 20], ['ema120', 'ema', 120], ['ema200', 'ema', 200]];
+const IND_SPECS_M = [['ema20', 'ema', 20], ['ema60', 'ema', 60]];
+
+function indicatorBlock(candles, specs){
+  if (!candles || !candles.length) return [null, 0];
+  const closes = candles.map(c => c[4]);
+  const block = {t: candles.map(c => c[0])};
+  for (const sp of specs){
+    const arr = sp[1] === 'ema' ? emaSeries(closes, sp[2]) : smaSeries(closes, sp[2]);
+    block[sp[0]] = arr.map(rnd6);
+  }
+  return [block, candles.length];
+}
+function lastNonNull(arr){
+  if (!arr) return null;
+  for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return arr[i];
+  return null;
+}
+async function buildIndicatorsClient(sym){
+  const rs = await Promise.allSettled([getCandlesRaw(sym, '1w', 500), getCandlesRaw(sym, '1d', 500), getCandlesRaw(sym, '1M', 300)]);
+  const w = rs[0].status === 'fulfilled' ? rs[0].value : null;
+  const d = rs[1].status === 'fulfilled' ? rs[1].value : null;
+  const m = rs[2].status === 'fulfilled' ? rs[2].value : null;
+  if (!w && !d && !m) throw new Error('indicators unavailable');
+  const out = {symbol: sym, intervals: {w: null, d: null, m: null}, short: {}, current: {}, bars: {}};
+  const bwR = indicatorBlock(w && w.candles, IND_SPECS_W), nw = bwR[1], bw = bwR[0];
+  const bdR = indicatorBlock(d && d.candles, IND_SPECS_D), nd = bdR[1], bd = bdR[0];
+  const bmR = indicatorBlock(m && m.candles, IND_SPECS_M), nm = bmR[1], bm = bmR[0];
+  out.intervals.w = bw; out.intervals.d = bd; out.intervals.m = bm;
+  out.bars = {w: nw, d: nd, m: nm};
+  out.short = {
+    ema20w: nw < 20, ema60w: nw < 60, ema120w: nw < 120, ema200w: nw < 200, ema50w: nw < 50, ma50w: nw < 50,
+    ema365w: nw < 365, ma365w: nw < 365, ema20d: nd < 20, ema120d: nd < 120, ema200d: nd < 200,
+    ema20m: nm < 20, ema60m: nm < 60
+  };
+  const cur = {};
+  if (bw) for (const k of ['ema20', 'ema60', 'ema120', 'ema200', 'ema50', 'ma50', 'ema365', 'ma365']) cur[k + 'w'] = lastNonNull(bw[k]);
+  if (bd) for (const k of ['ema20', 'ema120', 'ema200']) cur[k + 'd'] = lastNonNull(bd[k]);
+  if (bm) for (const k of ['ema20', 'ema60']) cur[k + 'm'] = lastNonNull(bm[k]);
+  out.current = cur;
+  out.source = {w: w && w.source, d: d && d.source, m: m && m.source};
+  return out;
+}
+
+/* ---- on-chain / sentiment (replaces /api/onchain) ---- */
+const FNG_KO = {'Extreme Fear': '극단적 공포', 'Fear': '공포', 'Neutral': '중립', 'Greed': '탐욕', 'Extreme Greed': '극단적 탐욕'};
+
+async function fngClient(){
+  const j = await fetchJSON('https://api.alternative.me/fng/?limit=2');
+  const d = j.data || [];
+  if (!d.length) throw new Error('fng empty');
+  const raw = d[0].value_classification || '';
+  return {value: +d[0].value, label: FNG_KO[raw] || raw, raw: raw, prev: d.length > 1 ? +d[1].value : null, ts: +(d[0].timestamp || 0) * 1000};
+}
+
+async function fetchFuturesPart(ccy){
+  const swap = ccy + '-USDT-SWAP', contract = ccy + '_USDT';
+  const out = {ccy: ccy, fundingPct: null, nextFunding: null, oiUsd: null, oiCcy: null, oiChangePct: null, longShort: null, longPct: null, shortPct: null, src: {}};
+  const rs = await Promise.allSettled([
+    fetchJSON(OKX + '/api/v5/public/funding-rate?instId=' + swap),
+    fetchJSON(OKX + '/api/v5/public/open-interest?instId=' + swap),
+    fetchJSON(GATE + '/api/v4/futures/usdt/contract_stats?contract=' + contract + '&interval=1d&limit=3')
+  ]);
+  try {
+    if (rs[0].status === 'fulfilled'){
+      const d = (rs[0].value.data || [])[0] || {};
+      const f = +d.fundingRate;
+      if (isFinite(f)){ out.fundingPct = +(f * 100).toFixed(5); out.nextFunding = +(d.fundingTime || 0); out.src.funding = 'OKX'; }
+    }
+  } catch (e) {}
+  try {
+    if (rs[1].status === 'fulfilled'){
+      const d = (rs[1].value.data || [])[0] || {};
+      if (+d.oiUsd > 0){ out.oiUsd = Math.round(+d.oiUsd); out.oiCcy = +(+d.oiCcy).toFixed(2); out.src.oi = 'OKX'; }
+    }
+  } catch (e) {}
+  try {
+    if (rs[2].status === 'fulfilled' && Array.isArray(rs[2].value) && rs[2].value.length){
+      const arr = rs[2].value.slice().sort((a, b) => a.time - b.time);
+      const last = arr[arr.length - 1], prev = arr.length > 1 ? arr[arr.length - 2] : null;
+      if (prev && +prev.open_interest_usd > 0 && +last.open_interest_usd > 0){
+        out.oiChangePct = +(((+last.open_interest_usd) / (+prev.open_interest_usd) - 1) * 100).toFixed(2);
+        out.src.oiChange = 'Gate.io';
+      }
+      if (out.oiUsd == null && +last.open_interest_usd > 0){ out.oiUsd = Math.round(+last.open_interest_usd); out.src.oi = 'Gate.io'; }
+      const r = +last.lsr_account;
+      if (isFinite(r) && r > 0){
+        out.longShort = +r.toFixed(2);
+        out.longPct = +(r / (1 + r) * 100).toFixed(1);
+        out.shortPct = +(100 - r / (1 + r) * 100).toFixed(1);
+        out.src.longShort = 'Gate.io';
+      }
+      if (out.fundingPct == null && isFinite(+last.last_funding_rate)){
+        out.fundingPct = +(+last.last_funding_rate * 100).toFixed(5);
+        out.src.funding = 'Gate.io';
+      }
+    }
+  } catch (e) {}
+  const miss = [];
+  if (out.fundingPct == null) miss.push('funding');
+  if (out.oiUsd == null) miss.push('oi');
+  if (out.oiChangePct == null) miss.push('oi24h');
+  if (out.longShort == null) miss.push('longShort');
+  out.partial = miss.length ? 'missing:' + miss.join(',') : null;
+  return out;
+}
+
+async function dominanceClient(){
+  try {
+    const gu = await Promise.all([
+      fetchJSON('https://api.coinlore.net/api/global/'),
+      fetchJSON('https://api.coinlore.net/api/ticker/?id=518')
+    ]);
+    const g = gu[0], u = gu[1];
+    const gg = Array.isArray(g) ? g[0] : g;
+    const usdtMc = Array.isArray(u) && u[0] ? +u[0].market_cap_usd : null;
+    const total = +gg.total_mcap;
+    return {btcD: +(+gg.btc_d).toFixed(2), ethD: +(+gg.eth_d).toFixed(2), usdtD: (usdtMc && total) ? +(usdtMc / total * 100).toFixed(2) : null, totalMcap: Math.round(total), totalVol: Math.round(+(gg.total_volume || 0)), source: 'coinlore'};
+  } catch (e1) {}
+  const j = await fetchJSON('https://api.coingecko.com/api/v3/global');
+  const d = j.data || {}, pm = d.market_cap_percentage || {};
+  return {btcD: +(+(pm.btc || 0)).toFixed(2), ethD: +(+(pm.eth || 0)).toFixed(2), usdtD: null, totalMcap: Math.round(+((d.total_market_cap || {}).usd || 0)), totalVol: Math.round(+((d.total_volume || {}).usd || 0)), source: 'coingecko'};
+}
+
+async function hashrateClient(){
+  const j = await fetchJSON('https://mempool.space/api/v1/mining/hashrate/1m');
+  const hs = j.hashrates || [];
+  const cur = +(j.currentHashrate || 0) / 1e18;
+  let change7 = null;
+  if (hs.length >= 2){
+    const last = +hs[hs.length - 1].avgHashrate;
+    const ref = +hs[Math.max(0, hs.length - 8)].avgHashrate;
+    if (ref > 0) change7 = +((last / ref - 1) * 100).toFixed(2);
+  }
+  return {ehs: +cur.toFixed(1), change7dPct: change7, difficulty: Math.round(+(j.currentDifficulty || 0)), source: 'mempool.space'};
+}
+
+async function mempoolClient(){
+  const f = await fetchJSON('https://mempool.space/api/v1/fees/recommended');
+  let count = null, vsize = null;
+  try { const m = await fetchJSON('https://mempool.space/api/mempool'); count = +(m.count || 0); vsize = +(m.vsize || 0); } catch (e) {}
+  return {fastest: f.fastestFee, halfHour: f.halfHourFee, hour: f.hourFee, count: count, vsize: vsize, source: 'mempool.space'};
+}
+
+async function fxClient(){
+  const j = await fetchJSON('https://open.er-api.com/v6/latest/USD');
+  const krw = +j.rates.KRW;
+  if (!(krw > 0)) throw new Error('fx empty');
+  return {usdKrw: +krw.toFixed(2), source: 'open.er-api.com'};
+}
+
+async function upbitClient(){
+  const j = await fetchJSON('https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH');
+  const out = {};
+  for (const a of j) out[a.market] = {krw: +a.trade_price, changePct: +(+(a.signed_change_rate || 0) * 100).toFixed(2)};
+  return out;
+}
+
+async function btcPaxgClient(){
+  const bp = await Promise.all([tickerCrypto('BTCUSDT', 'BTC-USDT', 'BTC_USDT'), tickerCrypto('PAXGUSDT', 'PAXG-USDT', 'PAXG_USDT')]);
+  const b = bp[0], p = bp[1];
+  if (!b || !p || !(p.last > 0)) return null;
+  return {ratio: b.last / p.last, btcUsd: b.last, paxgUsd: p.last, changePct: +(((1 + b.changePct / 100) / (1 + p.changePct / 100) - 1) * 100).toFixed(2), source: 'binance.vision PAXGUSDT 근사'};
+}
+
+async function kimchiClient(force){
+  const rs = await Promise.all([
+    memoCall('oc|fx', 21600000, fxClient, force),
+    memoCall('oc|upbit', 120000, upbitClient, force),
+    getTickerClient('BTCUSDT').catch(() => null),
+    getTickerClient('ETHUSDT').catch(() => null)
+  ]);
+  const fx = rs[0], up = rs[1], bt = rs[2], et = rs[3];
+  if (!fx || !up || !bt || !et) return null;
+  const out = {usdKrw: fx.usdKrw, source: 'Upbit + open.er-api.com'};
+  let ok = true;
+  for (const row of [['btc', 'KRW-BTC', bt], ['eth', 'KRW-ETH', et]]){
+    const u = up[row[1]], tk = row[2];
+    if (!u || !tk){ ok = false; out[row[0]] = null; continue; }
+    const fair = tk.last * fx.usdKrw;
+    out[row[0]] = {krw: u.krw, premiumPct: +((u.krw / fair - 1) * 100).toFixed(2)};
+  }
+  return (ok || out.btc || out.eth) ? out : null;
+}
+
+async function getOnchain(force){
+  const rs = await Promise.all([
+    memoCall('oc|fng', 600000, fngClient, force),
+    memoCall('oc|fut|BTC', 40000, () => fetchFuturesPart('BTC'), force),
+    memoCall('oc|fut|ETH', 40000, () => fetchFuturesPart('ETH'), force),
+    memoCall('oc|dom', 180000, dominanceClient, force),
+    memoCall('oc|hash', 300000, hashrateClient, force),
+    memoCall('oc|mempool', 40000, mempoolClient, force),
+    memoCall('oc|paxg', 12000, btcPaxgClient, force),
+    memoCall('oc|kimchi', 40000, () => kimchiClient(force), force)
+  ]);
+  const res = {fng: rs[0], futures: {BTC: rs[1], ETH: rs[2]}, dominance: rs[3], hashrate: rs[4], mempool: rs[5], btcPaxg: rs[6], kimchi: rs[7]};
+  res.status = {
+    fng: res.fng ? 'ok' : 'failed', futures: (res.futures.BTC || res.futures.ETH) ? 'ok' : 'failed',
+    dominance: res.dominance ? 'ok' : 'failed', hashrate: res.hashrate ? 'ok' : 'failed',
+    mempool: res.mempool ? 'ok' : 'failed', btcPaxg: res.btcPaxg ? 'ok' : 'failed', kimchi: res.kimchi ? 'ok' : 'failed'
+  };
+  return res;
+}
+
+/* ---- initial payload (replaces /api/load) ---- */
+async function loadInitial(){
+  const markets = {};
+  const rs = await Promise.allSettled([getCandlesRaw('BTCUSDT', '1w', 500), getCandlesRaw('ETHUSDT', '1w', 500), getOnchain(false)]);
+  if (rs[0].status === 'fulfilled') markets.BTCUSDT = {interval: '1w', candles: rs[0].value.candles, source: rs[0].value.source};
+  if (rs[1].status === 'fulfilled') markets.ETHUSDT = {interval: '1w', candles: rs[1].value.candles, source: rs[1].value.source};
+  return {markets: markets, onchain: rs[2].status === 'fulfilled' ? rs[2].value : null, symbols: Object.keys(SYMBOLS_META)};
+}
+
+
+const TFS = ['15m', '1h', '4h', '1d', '1w', '1M'];
+const TF_LABEL = {'15m': '15분', '1h': '1시간', '4h': '4시간', '1d': '일봉', '1w': '주봉', '1M': '월봉'};
+const DEFAULT_BARS = {'15m': 120, '1h': 120, '4h': 120, '1d': 150, '1w': 140, '1M': 90};
+const STANCE = {aggr: '공격', buy: '분할매수', watch: '관망', hedge: '헷지·축소', off: '완전 오프'};
+const STANCE_GUIDE = {
+  aggr: '기준 다수 충족 — 분할 진입 가능. 무모한 레버리지 금지, 현금 비중 유지(플레이북).',
+  buy: '분할매수 구간 — 5분할 공식(25/25/25/20 + 최하단 5×5배)으로 나눠 접근, 4H/일봉 양봉·지지 확인 후.',
+  watch: '기준 미충족 — "기준이 아닌 자리엔 행동 금지"(#79). 추격 금지, 다음 레벨 대기.',
+  hedge: '리스크 관리 구간 — 추가 축소·헷지·현금 확보. 반등 시 축소 레벨(65~65.7K / 70K / 73~74K) 확인.',
+  off: '플레이북 최신 기준상 "시장 오프" 검토 구간 — 패닉셀 금지, 반등 시 정리. 5만(365W MA)·55K(365W EMA) 주봉 회복 확인 전 매수 근거 없음.'
+};
+
+const IND_DEFS = {
+  ema20w:  {label: '20W EMA',  short: 'W20',  color: '#f0b90b', kind: 'w', key: 'ema20',  on: true},
+  ema60w:  {label: '60W EMA',  short: 'W60',  color: '#ff8c42', kind: 'w', key: 'ema60',  on: false},
+  ema120w: {label: '120W EMA', short: 'W120', color: '#c084fc', kind: 'w', key: 'ema120', on: false},
+  ema200w: {label: '200W EMA', short: 'W200', color: '#ff4d8d', kind: 'w', key: 'ema200', on: true},
+  ema365w: {label: '365W EMA', short: 'W365', color: '#22d3ee', kind: 'w', key: 'ema365', on: true},
+  ma365w:  {label: '365W MA',  short: 'M365', color: '#60a5fa', kind: 'w', key: 'ma365',  on: false},
+  ma50w:   {label: '50W MA',   short: 'M50',  color: '#94a3b8', kind: 'w', key: 'ma50',   on: false},
+  ema20d:  {label: '일봉 20 EMA',  short: 'D20',  color: '#34d399', kind: 'd', key: 'ema20',  on: false, dash: [5, 3]},
+  ema120d: {label: '일봉 120 EMA', short: 'D120', color: '#fb7185', kind: 'd', key: 'ema120', on: false, dash: [5, 3]},
+  ema200d: {label: '일봉 200 EMA', short: 'D200', color: '#f472b6', kind: 'd', key: 'ema200', on: false, dash: [5, 3]},
+  ema20m:  {label: '월봉 20 EMA',  short: 'Mo20', color: '#a78bfa', kind: 'm', key: 'ema20',  on: false, dash: [2, 3]},
+  ema60m:  {label: '월봉 60 EMA',  short: 'Mo60', color: '#facc15', kind: 'm', key: 'ema60',  on: false, dash: [2, 3]}
+};
+const AUTO_DEFS = {
+  clusters: {label: '지지·저항 클러스터', on: false},
+  fib:      {label: '피보나치 자동 (0.5 / 0.618 / 0.786 / 1.0 / 1.618)', on: false},
+  rsiDiv:   {label: '몸통(종가) RSI 다이버전스', on: true},
+  trend:    {label: '수렴 / 추세선', on: false},
+  refs:     {label: '기준선 자동작도 표시', on: true}
+};
+
+const MANUAL_SHORT = {realized: 'Realized Price', whale: '고래 추세', utxo: 'UTXO 손실권', sopr: 'SOPR', mvrv: 'MVRV 보정', liq: '주간 청산', xsent: 'X 센티멘트', ethrp: 'ETH RP', ethunstake: 'ETH 언스테이크'};
+const MANUAL_DEFS = [
+  {key: 'realized', label: 'Realized Price ($) — BTC', type: 'num', ph: '53000', hint: '플레이북 기본 53K. 수동 입력 시 기준선·점수에 즉시 반영'},
+  {key: 'whale', label: '1K~10K 고래 추세', type: 'sel', opts: [['', '모름'], ['accum', '매집 (사고 있다)'], ['neutral', '중립'], ['dist', '분산 (팔고 있다)']], hint: '가장 큰 선행 지표 — 매집 +3 / 분산 -3'},
+  {key: 'utxo', label: 'UTXO 손실권 비율 (%)', type: 'num', ph: '55', hint: '참고용 표시 (자동 점수 없음 — 비율 척도가 플레이북에 없음)'},
+  {key: 'sopr', label: 'SOPR', type: 'num', ph: '1.02', hint: '≥1.05 중간 과열 / <1 손실 실현 구간'},
+  {key: 'mvrv', label: 'MVRV 보정', type: 'sel', opts: [['', '모름'], ['low', '저점권'], ['mid', '중립'], ['hot', '과열']], hint: '구간 보정 필수 — 저점권 +2 / 과열 -2'},
+  {key: 'liq', label: '주간 청산 규모 ($B)', type: 'num', ph: '1.7', hint: '1.7~1.8B$ 초과 → 단기 저점 신호(최소 반등)'},
+  {key: 'xsent', label: '자체 X 센티멘트 (ETH 관심도)', type: 'sel', opts: [['', '모름'], ['normal', 'ETH < BTC (정상)'], ['inv', 'ETH ≥ BTC (시즌고점 경고)']], hint: '주간/월간 ETH 관심도 ≥ BTC → 시즌 고점 신호'},
+  {key: 'ethrp', label: 'ETH Realized Price ($)', type: 'num', ph: '—', hint: 'ETH 전용 — 돌파 후 리테스트 자리'},
+  {key: 'ethunstake', label: 'ETH 언스테이킹 대기물량', type: 'sel', opts: [['', '모름'], ['low', '바닥 구간'], ['mid', '보통'], ['high', '지난 5월 수준 이상 (경고)']], hint: '지난 5월 수준 차오르기 전엔 현물 매도 이유 없음'}
+];
+
+const CALC_WEIGHTS = [25, 25, 25, 20, 5];
+const CALC_DEFAULT_PRICES = [75000, 73000, 70000, 55000, 50000];
+const CALC_DEFAULT_BUDGET = 10000;
+
+/* ---------------------------------------------------------------- state */
+const state = {
+  interval: '1w',
+  split: 2,
+  active: 0,
+  tab: 'draw',
+  panes: [
+    {id: 0, symbol: 'BTCUSDT', candles: [], rsi: null, ind: null, ticker: null, depth: null, trades: null, src: '', rightIdx: 0, barsVisible: 140, log: true, cross: null, loading: false, error: null, geo: null},
+    {id: 1, symbol: 'ETHUSDT', candles: [], rsi: null, ind: null, ticker: null, depth: null, trades: null, src: '', rightIdx: 0, barsVisible: 140, log: true, cross: null, loading: false, error: null, geo: null}
+  ],
+  onchain: null,
+  manual: {},
+  toggles: {},
+  liveTicker: {},
+  pending: false
+};
+const weeklyCache = {};   // symbol -> weekly candles [t,o,h,l,c,v]
+const wsMemo = {};        // symbol -> {ref, val}
+const indCache = {};      // symbol -> indicator payload (promise)
+const indValue = {};      // symbol -> resolved indicator payload
+
+function activePane(){ return state.panes[state.active]; }
+function toggleOn(group, id, def){
+  const k = group + '_' + id;
+  return state.toggles[k] !== undefined ? state.toggles[k] : !!def;
+}
+function indOn(id){ return toggleOn('ind', id, IND_DEFS[id].on); }
+function autoOn(id){ return toggleOn('auto', id, AUTO_DEFS[id].on); }
+function runOn(id){ return toggleOn('run', id, AUTO_DEFS[id].on); }  // memory-only analysis switches
+function loadManual(){
+  const m = {};
+  for (const d of MANUAL_DEFS) m[d.key] = lsGet('m_' + d.key, '');
+  return m;
+}
+function numManual(k){ const n = parseFloat(state.manual[k]); return isFinite(n) ? n : null; }
+
+/* ---------------------------------------------------------------- indicator math */
+function emaSeries(vals, period){
+  const n = vals.length, out = new Array(n).fill(null);
+  if (n < period || period <= 0) return out;
+  const k = 2 / (period + 1);
+  let s = 0; for (let i = 0; i < period; i++) s += vals[i];
+  s /= period; out[period - 1] = s;
+  for (let i = period; i < n; i++){ s = vals[i] * k + s * (1 - k); out[i] = s; }
+  return out;
+}
+function smaSeries(vals, period){
+  const n = vals.length, out = new Array(n).fill(null);
+  if (n < period || period <= 0) return out;
+  let s = 0; for (let i = 0; i < period; i++) s += vals[i];
+  out[period - 1] = s / period;
+  for (let i = period; i < n; i++){ s += vals[i] - vals[i - period]; out[i] = s / period; }
+  return out;
+}
+function calcRSI(closes, period){
+  period = period || 14;
+  const n = closes.length, out = new Array(n).fill(null);
+  if (n <= period) return out;
+  const gains = new Array(n), losses = new Array(n);
+  for (let i = 1; i < n; i++){
+    const d = closes[i] - closes[i - 1];
+    gains[i] = d > 0 ? d : 0; losses[i] = d < 0 ? -d : 0;
+  }
+  let ag = 0, al = 0;
+  for (let i = 1; i <= period; i++){ ag += gains[i]; al += losses[i]; }
+  ag /= period; al /= period;
+  out[period] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+  for (let i = period + 1; i < n; i++){
+    ag = (ag * (period - 1) + gains[i]) / period;
+    al = (al * (period - 1) + losses[i]) / period;
+    out[i] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+  }
+  return out;
+}
+function lastVal(arr){ if (!arr) return null; for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return arr[i]; return null; }
+
+function detectDivergence(C, rsi, from, to, k){
+  k = k || 3;
+  const n = C.length;
+  from = Math.max(0, from); to = Math.min(n - 1, to);
+  const highs = [], lows = [];
+  for (let i = Math.max(from, k); i <= Math.min(to, n - 1 - k); i++){
+    if (rsi[i] == null) continue;
+    let isH = true, isL = true;
+    for (let j = i - k; j <= i + k; j++){
+      if (j === i || rsi[j] == null) continue;
+      if (rsi[j] >= rsi[i]) isH = false;
+      if (rsi[j] <= rsi[i]) isL = false;
+    }
+    if (isH && rsi[i] >= 52) highs.push(i);
+    if (isL && rsi[i] <= 48) lows.push(i);
+  }
+  function pick(pivs, type){
+    let best = null;
+    for (let b = 1; b < pivs.length; b++){
+      const p2 = pivs[b];
+      for (let a = Math.max(0, b - 3); a < b; a++){
+        const p1 = pivs[a];
+        if (p2 - p1 < 3) continue;
+        if (type === 'bear'){
+          if (!(C[p2][4] > C[p1][4] && rsi[p2] < rsi[p1] - 0.3)) continue;
+        } else {
+          if (!(C[p2][4] < C[p1][4] && rsi[p2] > rsi[p1] + 0.3)) continue;
+        }
+        const over = type === 'bear' ? (rsi[p1] >= 70 || rsi[p2] >= 70) : (rsi[p1] <= 30 || rsi[p2] <= 30);
+        if (!best || p2 > best.p2 || (p2 === best.p2 && over && !best.over)) best = {p1: p1, p2: p2, type: type, over: over};
+      }
+    }
+    if (best){
+      const slope = (rsi[best.p2] - rsi[best.p1]) / (best.p2 - best.p1);
+      best.slope = slope;
+      best.lineAt = function(i){ return rsi[best.p1] + slope * (i - best.p1); };
+      best.fresh = (to - best.p2) <= 30;
+      best.broken = false;
+      if (best.fresh && rsi[to] != null){
+        const lv = best.lineAt(to);
+        best.broken = type === 'bear' ? (rsi[to] < lv - 0.1) : (rsi[to] > lv + 0.1);
+      }
+    }
+    return best;
+  }
+  return {bear: pick(highs, 'bear'), bull: pick(lows, 'bull'), highs: highs, lows: lows};
+}
+
+/* ---------------------------------------------------------------- weekly stats */
+function computeWeeklyStats(w){
+  if (!w || w.length < 20) return null;
+  const closes = w.map(c => c[4]);
+  const n = w.length;
+  const rsiArr = calcRSI(closes, 14);
+  const from = Math.max(0, n - 220);
+  const div = detectDivergence(w, rsiArr, from, n - 1, 3);
+  return {
+    n: n, last: closes[n - 1],
+    ema20w: lastVal(emaSeries(closes, 20)), ema60w: lastVal(emaSeries(closes, 60)),
+    ema120w: lastVal(emaSeries(closes, 120)), ema200w: lastVal(emaSeries(closes, 200)),
+    ema365w: lastVal(emaSeries(closes, 365)), ma365w: lastVal(smaSeries(closes, 365)),
+    ema50w: lastVal(emaSeries(closes, 50)), ma50w: lastVal(smaSeries(closes, 50)),
+    rsi: lastVal(rsiArr), div: div
+  };
+}
+function getWeeklyStats(sym){
+  const w = weeklyCache[sym];
+  if (!w) return null;
+  if (wsMemo[sym] && wsMemo[sym].ref === w) return wsMemo[sym].val;
+  const val = computeWeeklyStats(w);
+  wsMemo[sym] = {ref: w, val: val};
+  return val;
+}
+function getLivePrice(sym){
+  const t = state.liveTicker[sym];
+  if (t && t.last) return t.last;
+  const w = weeklyCache[sym];
+  if (w && w.length) return w[w.length - 1][4];
+  return null;
+}
+
+/* ---------------------------------------------------------------- scoring / evaluation */
+function evaluateSymbol(sym){
+  const meta = SYMBOLS_META[sym] || {label: sym, kind: 'crypto'};
+  const price = getLivePrice(sym);
+  const ws = getWeeklyStats(sym);
+  const oc = state.onchain || {};
+  const rows = [];
+  const flags = {};
+  let score = 0;
+  function add(cat, name, val, verdict, pts, status, note){
+    pts = pts || 0;
+    rows.push({cat: cat, name: name, val: val, verdict: verdict, pts: pts, status: status || 'info', note: note || ''});
+    score += pts;
+  }
+
+  if (ws && price){
+    /* ---- weekly moving averages ---- */
+    const emaDefs = [
+      ['20W EMA', 'ema20w', 2, -3, '주봉 종가 이탈 → 추가 리스크 관리(헷지·축소) 트리거'],
+      ['60W EMA', 'ema60w', 1, -3, '직전 시즌 추세 마지노선 — 이탈 시 "다 던져라"'],
+      ['120W EMA', 'ema120w', 1, -1, '중기 추세 — 20/60/120 응축 강도와 함께'],
+      ['200W EMA', 'ema200w', 1, -2, '사이클 핵심 지지 · 바나나존 기준'],
+      ['365W EMA', 'ema365w', 1, -2, '사실상 마지노선 (코로나 V자 반등 레벨)'],
+      ['365W MA', 'ma365w', 1, -2, '사실상 마지노선 (FTX 빔 반등 레벨)']
+    ];
+    for (const [nm, key, up, dn, note] of emaDefs){
+      const v = ws[key];
+      if (v == null){ add('이평선', nm, '봉수 부족 (' + ws.n + '봉)', '확인 불가', 0, 'info', note); flags[key + 'Short'] = true; continue; }
+      const above = price >= v;
+      flags[key + 'Above'] = above;
+      add('이평선', nm, fmtPrice(price) + (above ? ' > ' : ' < ') + fmtPrice(v) + ' (' + pct((price / v - 1) * 100) + ')',
+          above ? '위 유지' : '아래 이탈', above ? up : dn, above ? 'good' : 'bad', note);
+    }
+
+    /* ---- symbol specific fixed levels ---- */
+    if (sym === 'BTCUSDT'){
+      const lvl = (p, name, up, dn, upNote, dnNote) => {
+        const above = price >= p;
+        add('기준선', name, fmtPrice(price) + (above ? ' > ' : ' < ') + fmtPrice(p) + ' (' + pct((price / p - 1) * 100) + ')',
+            above ? '위' : '아래 이탈', above ? up : dn, above ? 'good' : 'bad', above ? upNote : dnNote);
+        return above;
+      };
+      const a771 = lvl(77100, '77.1K 넥라인', 1, -1, '넥라인 위', '쌍봉 넥라인 — 이탈 시 알트·레버리지 정리');
+      const a75 = lvl(75000, '75K (MSTR 평단·미니시즌선)', 1, -2, '철벽 위 유지', '일봉 종가 이탈은 상당한 의미');
+      flags.above771 = a771; flags.above75 = a75;
+      if (price >= 58000 && price <= 62000){
+        add('기준선', '58~62K 5분할 밴드', '현재가 밴드 내', '5분할 매수 구간', 2, 'good', '지난 여름 5분할 권유 구간');
+        flags.inBand = true;
+      } else if (price < 58000){
+        add('기준선', '58~62K 5분할 밴드', fmtPrice(price) + ' < 58,000', '밴드 하단 이탈', -1, 'bad', '지난 여름 5분할 권유 구간 아래');
+      } else {
+        add('기준선', '58~62K 5분할 밴드', fmtPrice(price) + ' > 62,000', '밴드 상단 위', 0, 'info', '추격보다 눌림 대기');
+      }
+      const a55 = price >= 55000, a50 = price >= 50000;
+      if (a55 && a50) add('기준선', '55K / 50K 마지노선', '둘 다 위', '위 유지', 1, 'good', '365W EMA·365W MA 마지노선');
+      else if (!a55 && !a50) add('기준선', '55K / 50K 마지노선', '둘 다 아래', '둘 다 이탈', -2, 'bad', '365W EMA(55K)·365W MA(50K) 마지노선');
+      else add('기준선', '55K / 50K 마지노선', '사이', '중간', 0, 'info', '365W EMA·365W MA 마지노선');
+      const rpM = numManual('realized');
+      const rp = rpM != null ? rpM : 53000;
+      const aRP = price >= rp;
+      add('기준선', 'Realized Price', fmtPrice(price) + (aRP ? ' > ' : ' < ') + fmtPrice(rp) + (rpM != null ? ' (수동 입력)' : ' (플레이북 기본 53K)'),
+          aRP ? '위' : '아래 이탈', aRP ? 1 : -1, aRP ? 'good' : 'bad', '전체 BTC 매수 평단');
+    }
+
+    if (sym === 'ETHUSDT'){
+      const tp = (p, name, ptsIfAbove, note) => {
+        const above = price >= p;
+        add('ETH 기준선', name, fmtPrice(price) + (above ? ' > ' : ' < ') + fmtPrice(p) + ' (' + pct((price / p - 1) * 100) + ')',
+            above ? 'TP 도달 — 분할 익절 검토' : 'TP 대비 여지', above ? ptsIfAbove : 0, above ? 'warn' : 'info', note);
+      };
+      tp(4000, 'ETH 4,000 (2026 최대 TP)', -1, '2026 최대 TP — 중간선거 전 목표');
+      tp(7500, 'ETH 7,500 (선형 TP)', -2, '이더 T.P 선형 7.5K');
+      tp(18000, 'ETH 18,000 (로그 TP)', -2, '이더 T.P 로그 18K');
+    }
+
+    if (sym === 'ETHUSDT'){
+      const eb = getWeeklyStats('ETHBTC');
+      const ebP = getLivePrice('ETHBTC');
+      if (eb && ebP && eb.ema20w != null){
+        let above = ebP >= eb.ema20w;
+        add('ETH/BTC', 'ETH/BTC 20W EMA', fmtPrice(ebP) + (above ? ' > ' : ' < ') + fmtPrice(eb.ema20w), above ? '위' : '아래', above ? 1 : -1, above ? 'good' : 'bad', 'ETH/BTC 단기 추세');
+        if (eb.ema200w != null){
+          above = ebP >= eb.ema200w;
+          add('ETH/BTC', 'ETH/BTC 200W EMA', fmtPrice(ebP) + (above ? ' > ' : ' < ') + fmtPrice(eb.ema200w), above ? '위' : '아래', above ? 1 : -1, above ? 'good' : 'bad', '200W 위 = ETH 추세 회복');
+        }
+      }
+    }
+
+    if (sym === 'BTC/PAXG'){
+      const a200 = flagOrNull(ws.ema200w, price);
+      if (a200 === false){
+        add('BTCXAU', '200W EMA (365W 대체)', '아래', '장기 이평 이탈 — 시장 오프 신호', -4, 'bad', 'PAXG 상장(2020-09) 이전 데이터 부족 → 365W 대신 200W로 대체 확인 (플레이북: BTCXAU 365W EMA/MA 완전 이탈 = 시장 오프)');
+        flags.xau200Below = true;
+      } else if (a200 === true){
+        add('BTCXAU', '200W EMA (365W 대체)', '위', '위 유지', 1, 'good', 'PAXG 상장 이전 데이터 부족 → 200W로 대체 확인');
+      }
+      add('BTCXAU', '365W EMA / 365W MA', '봉수 부족 (' + ws.n + '봉)', '확인 불가', 0, 'info', '플레이북: BTCXAU 365W EMA/MA 완전 이탈 = 시장 오프');
+      add('BTCXAU', '최종 목표 23.8', fmtPrice(price) + ' (' + pct((price / 23.8 - 1) * 100) + ')', '참고', 0, 'info', 'BTCXAU 최종 목표 23.8');
+    }
+
+    /* ---- BTCXAU regime for non-ratio symbols ---- */
+    if (sym === 'BTCUSDT' || sym === 'ETHUSDT'){
+      const xs = getWeeklyStats('BTC/PAXG');
+      const xsP = getLivePrice('BTC/PAXG');
+      if (xs && xsP && xs.ema200w != null){
+        const above = xsP >= xs.ema200w;
+        flags.xau200Below = !above;
+        if (sym === 'BTCUSDT'){
+          add('BTCXAU(PAXG 근사)', 'BTCXAU 200W EMA', fmtPrice(xsP) + (above ? ' > ' : ' < ') + fmtPrice(xs.ema200w),
+              above ? '위 유지' : '아래 — 금 대비 BTC 약세', above ? 1 : -3, above ? 'good' : 'bad', '365W는 PAXG 상장(2020-09) 이전 데이터 부족 — 200W로 대체 확인');
+        } else {
+          add('BTCXAU(PAXG 근사)', '시장 체제 — BTCXAU 200W EMA', fmtPrice(xsP) + (above ? ' > ' : ' < ') + fmtPrice(xs.ema200w),
+              above ? '위' : '아래 — 위험 회피 국면', above ? 1 : -2, above ? 'good' : 'bad', 'BTCXAU 붕괴는 시장 전체 위험 회피 신호');
+        }
+      }
+    }
+
+    /* ---- ETH manual slots ---- */
+    if (sym === 'ETHUSDT' || sym === 'ETHBTC'){
+      const erp = numManual('ethrp');
+      if (erp != null){
+        if (sym === 'ETHUSDT'){
+          const above = price >= erp;
+          add('ETH 수동', 'ETH Realized Price', fmtPrice(price) + (above ? ' > ' : ' < ') + fmtPrice(erp) + ' (수동)', above ? '위' : '아래', above ? 1 : -1, above ? 'good' : 'bad', '돌파 후 리테스트 자리');
+        } else {
+          add('ETH 수동', 'ETH Realized Price', '$' + fmtPrice(erp) + ' (수동)', '참고', 0, 'info', 'ETH/BTC 차트에선 달러 기준값 비교 생략');
+        }
+      } else add('ETH 수동', 'ETH Realized Price', '미입력', '수동 슬롯', 0, 'info', '돌파 후 리테스트 자리 — 온체인 유료 지표');
+      const uns = state.manual.ethunstake;
+      if (uns === 'high') add('ETH 수동', 'ETH 언스테이킹 대기물량', '지난 5월 수준 이상', '경고 — 잠재 매도 대기', -2, 'bad', '지난 5월 수준 차오르기 전엔 현물 매도 이유 없음');
+      else if (uns === 'low') add('ETH 수동', 'ETH 언스테이킹 대기물량', '바닥 구간', '양호', 1, 'good', '잠재 매도 대기물량 바닥');
+      else if (uns === 'mid') add('ETH 수동', 'ETH 언스테이킹 대기물량', '보통', '중립', 0, 'info', '언스 대기 물량');
+      else add('ETH 수동', 'ETH 언스테이킹 대기물량', '미입력', '수동 슬롯', 0, 'info', '잠재적 시장 매도 대기물량 — 수동 확인');
+    }
+
+    /* ---- alts ---- */
+    if (sym === 'SOLUSDT' || sym === 'XRPUSDT' || sym === 'AAVEUSDT'){
+      const btcD = oc.dominance && oc.dominance.btcD;
+      if (btcD != null){
+        const danger = btcD >= 57;
+        add('알트', 'BTC.D 57~58% 알트 멸망선', btcD.toFixed(2) + '%', danger ? '돌파 — 알트 멸망선' : '하회', danger ? -2 : 0, danger ? 'bad' : 'info', 'BTC.D 57~58% 돌파 = 알트 멸망선');
+      }
+      add('알트', '알트 제1·2원칙', '비트·이더 현물만 존버', '알트는 사팔·소액', -1, 'warn', '99.99% 알트는 사라진다 — 장기 투자 금지, 소액 분산');
+    }
+
+    /* ---- weekly RSI & divergence ---- */
+    if (ws.rsi != null){
+      let pts = 0, st = 'info', vd = '중립';
+      if (ws.rsi <= 25){ pts = 1; st = 'good'; vd = '과매도 (25 이하)'; }
+      else if (ws.rsi >= 75){ pts = -1; st = 'bad'; vd = '과열 (75 이상)'; }
+      else if (ws.rsi <= 35) vd = '과매도 접근';
+      add('모멘텀', '주봉 RSI(14)', ws.rsi.toFixed(1), vd, pts, st, '몸통(종가) 기준');
+    }
+    const dv = ws.div || {};
+    const wc = weeklyCache[sym];
+    if (dv.bull && dv.bull.fresh){
+      const pts = dv.bull.over ? 3 : 1;
+      add('모멘텀', '주봉 상승 다이버전스',
+        wc ? (fmtDateShort(wc[dv.bull.p1][0], '1w') + ' → ' + fmtDateShort(wc[dv.bull.p2][0], '1w')) : '최근',
+        (dv.bull.over ? '과매도 ' : '') + '상승 다이버전스' + (dv.bull.broken ? ' · 추세선 이탈 ✓' : ''),
+        dv.bull.broken ? pts + 2 : pts, (dv.bull.over || dv.bull.broken) ? 'good' : 'info',
+        '몸통(종가) 기준 — 과매도 구간의 두 번째 봉우리가 신뢰 높음');
+    }
+    if (dv.bear && dv.bear.fresh){
+      const pts = dv.bear.over ? -3 : -1;
+      add('모멘텀', '주봉 하락 다이버전스',
+        wc ? (fmtDateShort(wc[dv.bear.p1][0], '1w') + ' → ' + fmtDateShort(wc[dv.bear.p2][0], '1w')) : '최근',
+        (dv.bear.over ? '과열 ' : '') + '하락 다이버전스' + (dv.bear.broken ? ' · 추세선 이탈 ✓' : ''),
+        dv.bear.broken ? pts - 2 : pts, (dv.bear.over || dv.bear.broken) ? 'bad' : 'info',
+        '몸통(종가) 기준 — 과열 구간의 두 번째 봉우리가 신뢰 높음');
+    }
+    if (!(dv.bull || dv.bear)) add('모멘텀', '주봉 다이버전스', '없음', '참고', 0, 'info', '몸통(종가) 기준 다이버전스');
+  }
+
+  /* ---- shared on-chain rows ---- */
+  const fng = oc.fng;
+  if (fng){
+    let pts = 0, st = 'info', vd = '중립';
+    if (fng.value <= 15){ pts = 2; st = 'good'; vd = '극단적 공포 — 역발상 참고'; }
+    else if (fng.value <= 25){ pts = 1; st = 'good'; vd = '공포'; }
+    else if (fng.value >= 80){ pts = -2; st = 'bad'; vd = '극단적 탐욕 — 과열'; }
+    else if (fng.value >= 66){ pts = -1; st = 'bad'; vd = '탐욕'; }
+    add('센티멘트', '공포·탐욕 지수', fng.value + ' (' + fng.label + ') · 전일 ' + (fng.prev != null ? fng.prev : '—'), vd, pts, st, '≤20 역대 최저권 / ≥80 과열');
+  } else add('센티멘트', '공포·탐욕 지수', '조회 실패', '—', 0, 'info', 'alternative.me');
+
+  const ccy = sym === 'BTCUSDT' ? 'BTC' : ((sym === 'ETHUSDT' || sym === 'ETHBTC') ? 'ETH' : null);
+  const fut = ccy && oc.futures ? oc.futures[ccy] : null;
+  if (fut){
+    if (fut.fundingPct != null){
+      const f = fut.fundingPct; let pts = 0, st = 'info', vd = '중립 (기본 0.01%)';
+      if (f >= 0.05){ pts = -2; st = 'bad'; vd = '과열'; }
+      else if (f >= 0.02){ pts = -1; st = 'warn'; vd = '약간 과열'; }
+      else if (f < 0){ pts = 1; st = 'good'; vd = '숏 쏠림 (음수 펀딩)'; }
+      add('선물 심리', '펀딩비 (' + ccy + ')', f.toFixed(4) + '%', vd, pts, st, '≥0.05% 과열 / <0 숏 쏠림');
+    } else add('선물 심리', '펀딩비 (' + ccy + ')', '조회 실패', '—', 0, 'info', 'OKX/Gate 선물 공개 API');
+    if (fut.longShort != null){
+      const r = fut.longShort; let pts = 0, st = 'info', vd = '중립';
+      if (r >= 3){ pts = -1; st = 'bad'; vd = '롱 쏠림 과열'; }
+      else if (r <= 1){ pts = 1; st = 'good'; vd = '숏 우세 — 역발상'; }
+      add('선물 심리', '롱숏 비율 (' + ccy + ')', r.toFixed(2) + ' (롱 ' + (fut.longPct != null ? fut.longPct : '—') + '%)', vd, pts, st, ((fut.src && fut.src.longShort) || '선물') + ' 계정 기준');
+    }
+    if (fut.oiUsd != null){
+      add('선물 심리', '미결제약정 (' + ccy + ')', '$' + (fut.oiUsd / 1e9).toFixed(2) + 'B' + (fut.oiChangePct != null ? ' · 24h ' + pct(fut.oiChangePct) : ''), '참고', 0, 'info', 'OKX OI + Gate 24h 변동');
+    }
+  } else if (oc.futures && oc.futures.BTC && oc.futures.BTC.fundingPct != null){
+    const b = oc.futures.BTC;
+    add('선물 심리', 'BTC 펀딩비 (시장 참고)', b.fundingPct.toFixed(4) + '%' + (b.longShort != null ? ' · 롱숏 ' + b.longShort.toFixed(2) : ''), '참고', 0, 'info', '알트 전용 선물 지표 없음 — BTC 선물 참고');
+  }
+
+  /* ---- manual shared rows ---- */
+  const m = state.manual;
+  if (m.whale === 'accum') add('온체인 수동', '1K~10K 고래 추세', '매집', '최우선 선행 지표 — 양호', 3, 'good', '고래는 저점 매수·고점 매도를 반복');
+  else if (m.whale === 'dist') add('온체인 수동', '1K~10K 고래 추세', '분산', '최우선 선행 지표 — 경고', -3, 'bad', '고래 분산 = 위험');
+  else if (m.whale === 'neutral') add('온체인 수동', '1K~10K 고래 추세', '중립', '중립', 0, 'info', '수동 입력');
+  else add('온체인 수동', '1K~10K 고래 추세', '미입력', '수동 입력 필요', 0, 'info', '가장 큰 선행 지표 — 수동 슬롯');
+
+  const utxo = numManual('utxo');
+  add('온체인 수동', 'UTXO 손실권 비율', utxo != null ? utxo + '%' : '미입력', utxo != null ? '참고 (자동 점수 없음)' : '수동 슬롯', 0, 'info', '비율 척도가 플레이북에 없어 자동 점수 미적용');
+
+  const sopr = numManual('sopr');
+  if (sopr != null){
+    let pts = 0, st = 'info', vd = '중립';
+    if (sopr >= 1.05){ pts = -2; st = 'bad'; vd = '중간 과열'; }
+    else if (sopr < 1){ pts = 1; st = 'good'; vd = '손실 실현 구간 — 바닥권 참고'; }
+    add('온체인 수동', 'SOPR', sopr.toFixed(3), vd, pts, st, '≥1.05 중간 과열 / 2021·2017 고점 수준 = 최대 과열');
+  } else add('온체인 수동', 'SOPR', '미입력', '수동 슬롯', 0, 'info', '≥1.05 중간 과열');
+
+  if (m.mvrv === 'low') add('온체인 수동', 'MVRV 보정', '저점권', '저점권', 2, 'good', '구간 보정 필수');
+  else if (m.mvrv === 'hot') add('온체인 수동', 'MVRV 보정', '과열', '과열', -2, 'bad', '구간 보정 필수');
+  else if (m.mvrv === 'mid') add('온체인 수동', 'MVRV 보정', '중립', '중립', 0, 'info', '구간 보정 필수');
+  else add('온체인 수동', 'MVRV 보정', '미입력', '수동 슬롯', 0, 'info', '구간 보정 필수 — 수동 입력');
+
+  const liq = numManual('liq');
+  if (liq != null){
+    const big = liq >= 1.7;
+    add('온체인 수동', '주간 청산 규모', '$' + liq + 'B', big ? '단기 저점 신호 (최소 반등)' : '참고', big ? 1 : 0, big ? 'good' : 'info', '1.7~1.8B$ 초과 → 단기 저점 사례 많음');
+  } else add('온체인 수동', '주간 청산 규모', '미입력', '수동 슬롯', 0, 'info', '주봉 기준 주간 청산 1.7~1.8B$↑');
+
+  if (m.xsent === 'inv') add('센티멘트 수동', '자체 X 센티멘트 (ETH 관심도)', 'ETH ≥ BTC', '시즌 고점 경고', -2, 'bad', '주간/월간 ETH 관심도가 BTC보다 크거나 같을 때 시즌 고점');
+  else if (m.xsent === 'normal') add('센티멘트 수동', '자체 X 센티멘트 (ETH 관심도)', 'ETH < BTC', '정상', 0, 'info', '관심도 상승 추세가 꺾이면 시즌 끝');
+  else add('센티멘트 수동', '자체 X 센티멘트 (ETH 관심도)', '미입력', '수동 슬롯', 0, 'info', 'ETH 관심도 ≥ BTC → 시즌 고점 신호');
+
+  /* ---- stance ---- */
+  let stance;
+  if (score >= 8) stance = 'aggr';
+  else if (score >= 3) stance = 'buy';
+  else if (score >= -2) stance = 'watch';
+  else if (score >= -7) stance = 'hedge';
+  else stance = 'off';
+  if (flags.ema365wAbove === false && flags.ma365wAbove === false && (stance === 'aggr' || stance === 'buy' || stance === 'watch')) stance = 'hedge';
+
+  /* ---- reasons ---- */
+  const reasons = [];
+  if (ws && price){
+    if (ws.ema365w != null && ws.ma365w != null){
+      if (flags.ema365wAbove === false && flags.ma365wAbove === false)
+        reasons.push('가격이 365W EMA(' + fmtLevel(ws.ema365w) + ')·365W MA(' + fmtLevel(ws.ma365w) + ')를 모두 아래 — 플레이북: "365W MA/EMA는 사실상 마지노선", 최신 기준 "365W 다 깨짐 → 매수 근거 없음".');
+      else if (flags.ema365wAbove === false || flags.ma365wAbove === false)
+        reasons.push('365W 마지노선(EMA ' + fmtLevel(ws.ema365w) + ' / MA ' + fmtLevel(ws.ma365w) + ') 중 하나를 이탈.');
+      else reasons.push('365W 마지노선(EMA ' + fmtLevel(ws.ema365w) + ' / MA ' + fmtLevel(ws.ma365w) + ') 위 유지.');
+    } else if (flags.ema365wShort) {
+      reasons.push('365W EMA/MA는 봉수 부족(' + ws.n + '봉)으로 계산 불가 — 200W EMA로 대체 확인.');
+    }
+    if (flags.ema20wAbove === false) reasons.push('20W EMA(' + fmtLevel(ws.ema20w) + ') 아래 — 주봉 종가 이탈 시 추가 리스크 관리(헷지·축소) 트리거.');
+    if (flags.ema60wAbove === false) reasons.push('60W EMA(' + fmtLevel(ws.ema60w) + ') 아래 — "60W EMA 이탈 시 다 던져라" 기준 해당.');
+    if (sym === 'BTCUSDT'){
+      if (flags.above75 === false) reasons.push('75K(쌍봉 넥라인·MSTR 평단)과 77.1K 넥라인 아래 — 일봉 종가 이탈은 상당한 의미.');
+      if (flags.xau200Below) reasons.push('BTCXAU(PAXG 금 근사)가 200W EMA 아래 — 금 대비 BTC 펀더멘털 훼손 신호 (365W는 PAXG 상장 이전 데이터 부족으로 200W 대체 확인).');
+    }
+    if (sym === 'ETHUSDT'){
+      if (m.xsent === 'inv') reasons.push('자체 X 센티멘트: ETH 관심도 ≥ BTC — 시즌 고점 신호.');
+      if (m.ethunstake === 'high') reasons.push('ETH 언스테이킹 대기물량이 지난 5월 수준 이상 — 잠재 매도 대기물량 경고.');
+      if (price < 4000) reasons.push('ETH 2026 최대 TP 4,000달러 대비 ' + pct((4000 / price - 1) * 100) + ' 여지 (선형 7,500 / 로그 18,000). ETH 고점 27년 3분기.');
+    }
+    if (sym === 'ETHBTC'){
+      if (m.xsent === 'inv') reasons.push('자체 X 센티멘트: ETH 관심도 ≥ BTC — 시즌 고점 신호.');
+      if (m.ethunstake === 'high') reasons.push('ETH 언스테이킹 대기물량이 지난 5월 수준 이상 — 잠재 매도 대기물량 경고.');
+      reasons.push('알트 제1원칙: 비트·이더 현물만 존버. ETH.D 장기 하락 추세선 돌파(선형 먼저) 여부는 차트 수동 확인.');
+    }
+    if (sym === 'BTC/PAXG'){
+      reasons.push('BTCXAU: 20W EMA = 조정 마지노선, 365W EMA/MA 완전 이탈 = 시장 오프. PAXGUSDT를 금 프록시로 쓴 근사치이며 365W는 봉수 부족(대신 200W EMA로 대체 확인).');
+    }
+    if (sym === 'SOLUSDT' || sym === 'XRPUSDT' || sym === 'AAVEUSDT'){
+      reasons.push('알트 제1·2원칙: 비트·이더 비중을 줄여가면 알트를 사지 않는다 / 99.99% 알트는 사라진다 — 장기 투자 금지, 소액 분산.');
+    }
+    const good = [];
+    if (fng){ if (fng.value <= 25) good.push('공포·탐욕 ' + fng.value + '(' + fng.label + ')'); }
+    if (ws.rsi != null) good.push('주봉 RSI ' + ws.rsi.toFixed(1));
+    if (ws.div.bull && ws.div.bull.fresh) good.push('주봉 상승 다이버전스' + (ws.div.bull.over ? '(과매도)' : '') + (ws.div.bull.broken ? ' · 추세선 이탈 ✓' : ''));
+    if (good.length) reasons.push('완화 요인: ' + good.join(', ') + ' — 역발상 참고(단, 칼날 경계·분할 원칙).');
+    if (ws.div.bear && ws.div.bear.fresh) reasons.push('경계: 주봉 ' + (ws.div.bear.over ? '과열 ' : '') + '하락 다이버전스' + (ws.div.bear.broken ? ' · 추세선 이탈 ✓' : '') + '.');
+  } else {
+    reasons.push('주봉 데이터가 아직 없어 판단을 계산하지 못했습니다. 잠시 후 새로고침하세요.');
+  }
+  const missing = MANUAL_DEFS.filter(d => !state.manual[d.key]).map(d => MANUAL_SHORT[d.key] || d.key);
+  if (missing.length) reasons.push('수동 슬롯 미입력: ' + missing.slice(0, 5).join(', ') + (missing.length > 5 ? ' 외 ' + (missing.length - 5) + '개' : '') + ' — 입력하면 즉시 점수·코멘트에 반영.');
+  let guide = STANCE_GUIDE[stance];
+  if (sym === 'ETHUSDT') guide += ' ETH는 365W EMA·MA 회복 확인 전 반등 매매만, 현물 존버 원칙.';
+  if (sym === 'ETHBTC') guide += ' ETH/BTC 기준 — 이더 현물 비중 판단에 사용.';
+  reasons.push(guide);
+
+  return {sym: sym, label: meta.label, price: price, score: score, stance: stance, rows: rows, flags: flags, reasons: reasons, ws: ws};
+}
+
+function flagOrNull(ema, price){ if (ema == null || price == null) return null; return price >= ema; }
+
+
+/* ---------------------------------------------------------------- chart drawing */
+function niceTicks(min, max, count){
+  const span = max - min;
+  if (!(span > 0)) return [min];
+  const rough = span / count;
+  const pow = Math.pow(10, Math.floor(Math.log10(rough)));
+  const frac = rough / pow;
+  let step;
+  if (frac <= 1) step = 1 * pow; else if (frac <= 2) step = 2 * pow; else if (frac <= 2.5) step = 2.5 * pow;
+  else if (frac <= 5) step = 5 * pow; else step = 10 * pow;
+  const out = [];
+  const start = Math.ceil(min / step) * step;
+  for (let v = start; v <= max + step * 1e-6; v += step) out.push(v);
+  return out;
+}
+
+function fitCanvas(pane){
+  const cv = pane.canvas, host = pane.host;
+  const w = Math.max(220, Math.floor(host.clientWidth));
+  const h = Math.max(180, Math.floor(host.clientHeight));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const pw = Math.floor(w * dpr), ph = Math.floor(h * dpr);
+  if (cv.width !== pw || cv.height !== ph){ cv.width = pw; cv.height = ph; }
+  pane.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  pane.W = w; pane.H = h;
+}
+
+function overlayPoints(pane, ind, def, left, right){
+  const block = ind.intervals[def.kind];
+  if (!block || !block.t) return [];
+  const ts = block.t, vals = block[def.key];
+  if (!vals) return [];
+  const C = pane.candles, out = [];
+  const curIv = pane.interval;
+  const direct = (def.kind === 'w' && curIv === '1w') || (def.kind === 'd' && curIv === '1d') || (def.kind === 'm' && curIv === '1M');
+  if (direct){
+    const map = new Map();
+    for (let k = 0; k < ts.length; k++) map.set(ts[k], vals[k]);
+    for (let i = left; i <= right; i++){
+      const v = map.get(C[i][0]);
+      if (v != null) out.push({i: i, v: v});
+    }
+  } else {
+    const minDur = def.kind === 'w' ? 7 * 86400 : (def.kind === 'd' ? 86400 : 28 * 86400);
+    let prev = null;
+    for (let i = Math.max(0, left - 1); i <= right; i++){
+      const v = stepLookup(ts, vals, C[i][0], minDur);
+      if (v != null) out.push({i: i, v: v});
+      prev = v;
+    }
+  }
+  return out;
+}
+function stepLookup(ts, vals, t, minDur){
+  let lo = 0, hi = ts.length - 1, ans = -1;
+  while (lo <= hi){ const mid = (lo + hi) >> 1; if (ts[mid] + minDur <= t){ ans = mid; lo = mid + 1; } else hi = mid - 1; }
+  if (ans < 0) return null;
+  return vals[ans];
+}
+
+function refLevelsFor(sym){
+  const out = [];
+  if (sym === 'BTCUSDT'){
+    out.push({p: 77100, label: '77.1K 넥라인', color: '#f97316', dash: [6, 4]});
+    out.push({p: 75000, label: '75K MSTR·미니시즌선', color: '#ef4444', dash: [6, 4]});
+    out.push({band: [58000, 62000], label: '58~62K 5분할 밴드', color: '#0ecb81'});
+    out.push({p: 55000, label: '55K 마지노선 (365W EMA)', color: '#22d3ee'});
+    out.push({p: 50000, label: '50K 마지노선 (365W MA)', color: '#60a5fa'});
+    const rpM = numManual('realized');
+    out.push({p: rpM != null ? rpM : 53000, label: 'Realized Price ' + (rpM != null ? '(수동)' : '53K 기본'), color: '#f0b90b', dash: [3, 3]});
+  } else if (sym === 'ETHUSDT'){
+    out.push({p: 4000, label: 'ETH 4,000 · 2026 최대 TP', color: '#f97316'});
+    out.push({p: 7500, label: 'ETH 7,500 · 선형 TP', color: '#22d3ee'});
+    out.push({p: 18000, label: 'ETH 18,000 · 로그 TP', color: '#a855f7'});
+    const erp = numManual('ethrp');
+    if (erp != null) out.push({p: erp, label: 'ETH Realized Price (수동)', color: '#f0b90b', dash: [3, 3]});
+  } else if (sym === 'BTC/PAXG'){
+    out.push({p: 23.8, label: 'BTCXAU 최종 목표 23.8', color: '#a855f7'});
+  }
+  return out;
+}
+
+function computeClusters(C, left, right, k){
+  k = k || 2;
+  const piv = [];
+  for (let i = left + k; i <= right - k; i++){
+    let isH = true, isL = true;
+    for (let j = i - k; j <= i + k; j++){
+      if (j === i) continue;
+      if (C[j][2] > C[i][2]) isH = false;
+      if (C[j][3] < C[i][3]) isL = false;
+    }
+    if (isH) piv.push({i: i, p: C[i][2]});
+    if (isL) piv.push({i: i, p: C[i][3]});
+  }
+  piv.sort((a, b) => a.p - b.p);
+  const tol = 0.012;
+  const cl = [];
+  for (const pv of piv){
+    const last = cl[cl.length - 1];
+    const avg = last ? last.sum / last.cnt : null;
+    if (last && Math.abs(pv.p - avg) / avg <= tol){
+      last.sum += pv.p; last.cnt++; last.minI = Math.min(last.minI, pv.i); last.maxI = Math.max(last.maxI, pv.i);
+    } else cl.push({sum: pv.p, cnt: 1, minI: pv.i, maxI: pv.i});
+  }
+  const lastC = C[right][4];
+  const all = cl.filter(c => c.cnt >= 2).map(c => ({level: c.sum / c.cnt, cnt: c.cnt, minI: c.minI, maxI: c.maxI}));
+  return {
+    supports: all.filter(c => c.level <= lastC).sort((a, b) => b.level - a.level).slice(0, 3),
+    resistances: all.filter(c => c.level > lastC).sort((a, b) => a.level - b.level).slice(0, 3),
+    all: all
+  };
+}
+
+function computeFib(C, left, right){
+  let hiI = left, loI = left;
+  for (let i = left; i <= right; i++){
+    if (C[i][2] >= C[hiI][2]) hiI = i;
+    if (C[i][3] <= C[loI][3]) loI = i;
+  }
+  if (hiI === loI) return null;
+  const hi = C[hiI][2], lo = C[loI][3], range = hi - lo;
+  if (!(range > 0)) return null;
+  const up = loI < hiI;
+  const levels = [];
+  for (const r of [0.236, 0.382, 0.5, 0.618, 0.786]) levels.push({r: r, p: up ? hi - range * r : lo + range * r, kind: 'retr'});
+  levels.push({r: 1.0, p: up ? lo : hi, kind: 'full'});
+  levels.push({r: 1.618, p: up ? lo - range * 0.618 : hi + range * 0.618, kind: 'ext'});
+  return {hiI: hiI, loI: loI, hi: hi, lo: lo, up: up, levels: levels, range: range};
+}
+
+function computeTrend(C, left, right){
+  const k = 3;
+  const highs = [], lows = [];
+  for (let i = left + k; i <= right - k; i++){
+    let isH = true, isL = true;
+    for (let j = i - k; j <= i + k; j++){
+      if (j === i) continue;
+      if (C[j][2] >= C[i][2]) isH = false;
+      if (C[j][3] <= C[i][3]) isL = false;
+    }
+    if (isH) highs.push({i: i, p: C[i][2]});
+    if (isL) lows.push({i: i, p: C[i][3]});
+  }
+  if (highs.length < 2 || lows.length < 2) return null;
+  const HS = highs.slice(-5), LS = lows.slice(-5);
+  const lastC = C[right][4];
+  const lineOf = (a, b) => { const s = (b.p - a.p) / (b.i - a.i); return {a: a, b: b, s: s, at: function(i){ return a.p + s * (i - a.i); }}; };
+  let best = null;
+  for (let ha = 0; ha < HS.length - 1; ha++) for (let hb = ha + 1; hb < HS.length; hb++){
+    const u = lineOf(HS[ha], HS[hb]);
+    const uNow = u.at(right);
+    if (!(uNow > 0) || Math.abs(uNow / lastC - 1) > 0.45) continue;
+    if (Math.abs(u.s) * (right - left) > 3.5 * lastC) continue;
+    for (let la = 0; la < LS.length - 1; la++) for (let lb = la + 1; lb < LS.length; lb++){
+      const l = lineOf(LS[la], LS[lb]);
+      const lNow = l.at(right);
+      if (!(lNow > 0) || Math.abs(lNow / lastC - 1) > 0.45) continue;
+      if (Math.abs(l.s) * (right - left) > 3.5 * lastC) continue;
+      if (uNow <= lNow * 1.002) continue;
+      const startI = Math.max(Math.min(u.a.i, l.a.i), left);
+      let inside = 0, total = 0, bad = false;
+      for (let i = startI; i <= right - 1; i++){
+        total++;
+        const up = u.at(i), lo = l.at(i);
+        if (up <= lo){ bad = true; break; }
+        const c = C[i][4];
+        if (c <= up * 1.004 && c >= lo * 0.996) inside++;
+      }
+      if (bad || total < 6) continue;
+      const score = inside / total + 0.06 * ((u.b.i - left) + (l.b.i - left)) / Math.max(1, 2 * (right - left));
+      if (!best || score > best.score) best = {u: u, l: l, score: score, startI: startI, uNow: uNow, lNow: lNow};
+    }
+  }
+  if (!best) return null;
+  const u = best.u, l = best.l;
+  const uSlope = u.s, lSlope = l.s;
+  let type = 'range', typeLabel = '박스/횡보';
+  if (uSlope < 0 && lSlope > 0){ type = 'converge'; typeLabel = '수렴(삼각)'; }
+  else if (uSlope > 0 && lSlope > 0){ type = 'ascending'; typeLabel = '상승 추세(채널)'; }
+  else if (uSlope < 0 && lSlope < 0){ type = 'descending'; typeLabel = '하락 추세(채널)'; }
+  else if (uSlope > 0 && lSlope < 0){ type = 'expand'; typeLabel = '확장(브로드닝)'; }
+  const prevC = C[right - 1] ? C[right - 1][4] : lastC;
+  let breakout = null, target = null;
+  const height = Math.abs(u.at(best.startI) - l.at(best.startI));
+  if (lastC > best.uNow * 1.002 && prevC <= u.at(right - 1) * 1.006){ breakout = 'up'; target = lastC + height; }
+  else if (lastC < best.lNow * 0.998 && prevC >= l.at(right - 1) * 0.994){ breakout = 'down'; target = lastC - height; }
+  if (target != null && (target <= 0 || Math.abs(target / lastC - 1) > 1.2)) target = null;
+  return {h1: u.a, h2: u.b, l1: l.a, l2: l.b, uSlope: uSlope, lSlope: lSlope, upAt: u.at, loAt: l.at, type: type, typeLabel: typeLabel, breakout: breakout, target: target, height: height, uNow: best.uNow, lNow: best.lNow, startI: best.startI, inside: best.score};
+}
+
+function analyzePane(pane){
+  if (pane.geo === null) return null;
+  const g = pane.geo, C = pane.candles;
+  if (!C.length || !g) return null;
+  const left = g.left, right = g.right;
+  const clusters = computeClusters(C, left, right, 2);
+  const fib = computeFib(C, left, right);
+  const trend = computeTrend(C, left, right);
+  let div = null, rsiNow = null;
+  if (pane.rsi){
+    div = detectDivergence(C, pane.rsi, Math.max(0, left - 10), right, 3);
+    rsiNow = pane.rsi[right];
+  }
+  return {clusters: clusters, fib: fib, trend: trend, div: div, rsiNow: rsiNow};
+}
+
+function drawPane(pane){
+  if (!pane.canvas || !pane.host) return;
+  const host = pane.host;
+  if (host.clientWidth < 10 || host.clientHeight < 10) return;
+  fitCanvas(pane);
+  const ctx = pane.ctx, W = pane.W, H = pane.H;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0b0e11'; ctx.fillRect(0, 0, W, H);
+  const C = pane.candles;
+  const msg = $('.pane-msg', pane.el);
+  if (!C || !C.length){
+    pane.geo = null;
+    if (msg){ msg.classList.add('show'); $('.msg-t', msg).textContent = pane.loading ? '불러오는 중…' : (pane.error ? '데이터 오류: ' + pane.error : '데이터 없음'); $('.spin', msg).style.display = pane.loading ? '' : 'none'; }
+    $('.legend', pane.el).innerHTML = '';
+    return;
+  }
+  if (msg) msg.classList.remove('show');
+
+  const padL = 6, padR = (W < 380 ? 54 : 62), padT = 22, padB = 18;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const volH = Math.max(24, Math.round(plotH * 0.12));
+  const gap = 7;
+  const rsiH = Math.max(48, Math.round(plotH * 0.21));
+  const mainH = Math.max(60, plotH - volH - rsiH - gap * 2);
+  const mainR = {x: padL, y: padT, w: plotW, h: mainH};
+  const volR = {x: padL, y: padT + mainH + gap, w: plotW, h: volH};
+  const rsiR = {x: padL, y: padT + mainH + gap + volH + gap, w: plotW, h: rsiH};
+  const axisY = rsiR.y + rsiR.h + 3;
+
+  const n = C.length;
+  let vis = Math.min(n, Math.max(15, Math.round(pane.barsVisible || DEFAULT_BARS[pane.interval] || 120)));
+  let right = clamp(Math.round(pane.rightIdx == null ? n - 1 : pane.rightIdx), vis - 1, n - 1);
+  if (pane.rightIdx == null) right = n - 1;
+  pane.barsVisible = vis; pane.rightIdx = right;
+  const left = right - vis + 1;
+  const step = plotW / vis;
+  const xAt = i => padL + (i - left + 0.5) * step;
+  const bodyW = Math.max(1, Math.min(step * 0.68, 16));
+  pane.geo = {padL: padL, padR: padR, padT: padT, plotW: plotW, plotH: plotH, left: left, right: right, step: step, xAt: xAt, vis: vis, mainR: mainR, volR: volR, rsiR: rsiR, axisY: axisY};
+
+  /* price range */
+  let pmin = Infinity, pmax = -Infinity;
+  for (let i = left; i <= right; i++){
+    if (C[i][3] < pmin) pmin = C[i][3];
+    if (C[i][2] > pmax) pmax = C[i][2];
+  }
+  const overlays = [];
+  if (pane.ind && pane.ind.intervals){
+    for (const id in IND_DEFS){
+      const def = IND_DEFS[id];
+      if (!indOn(id)) continue;
+      const pts = overlayPoints(pane, pane.ind, def, left, right);
+      if (pts.length) overlays.push({id: id, def: def, pts: pts});
+    }
+  } else if (pane.interval === '1w' && weeklyCache[pane.symbol]){
+    /* fallback: client weekly EMA while /api/indicators is loading */
+    const w = weeklyCache[pane.symbol];
+    if (w === C){
+      const closes = w.map(c => c[4]);
+      const vals = {
+        ema20w: emaSeries(closes, 20), ema60w: emaSeries(closes, 60), ema120w: emaSeries(closes, 120), ema200w: emaSeries(closes, 200),
+        ema365w: emaSeries(closes, 365), ma365w: smaSeries(closes, 365), ma50w: smaSeries(closes, 50)
+      };
+      for (const id in IND_DEFS){
+        const def = IND_DEFS[id];
+        if (def.kind !== 'w' || !indOn(id)) continue;
+        const arr = vals[id];
+        if (!arr) continue;
+        const pts = [];
+        for (let i = left; i <= right; i++) if (arr[i] != null) pts.push({i: i, v: arr[i]});
+        if (pts.length) overlays.push({id: id, def: def, pts: pts});
+      }
+    }
+  }
+  for (const o of overlays){
+    for (const pt of o.pts){
+      if (pt.v > pmin * 0.55 && pt.v < pmax * 1.55){ if (pt.v < pmin) pmin = pt.v; if (pt.v > pmax) pmax = pt.v; }
+    }
+  }
+  if (!(pmax > pmin)){ pmax = pmin * 1.02 + 1e-9; pmin = pmin * 0.98; }
+  const span0 = pmax - pmin;
+  pmin -= span0 * 0.045; pmax += span0 * 0.045;
+  const logMode = pane.log && pmin > 0;
+  const lmin = Math.log(pmin), lmax = Math.log(pmax);
+  const yOf = p => logMode
+    ? mainR.y + mainR.h * (1 - (Math.log(Math.max(p, 1e-12)) - lmin) / (lmax - lmin))
+    : mainR.y + mainR.h * (1 - (p - pmin) / (pmax - pmin));
+  const pAtY = y => { const r = 1 - (y - mainR.y) / mainR.h; return logMode ? Math.exp(lmin + r * (lmax - lmin)) : pmin + r * (pmax - pmin); };
+
+  /* helper: clip draw to main rect */
+  function clipMain(fn){ ctx.save(); ctx.beginPath(); ctx.rect(mainR.x, mainR.y, mainR.w, mainR.h); ctx.clip(); fn(); ctx.restore(); }
+  function line(x1, y1, x2, y2, color, width, dash){
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  }
+  function pill(x, y, text, color, align, bg){
+    ctx.save(); ctx.font = '600 9.5px ' + MONO; const tw = ctx.measureText(text).width;
+    let tx = x; if (align === 'right') tx = x - tw - 6; else if (align === 'center') tx = x - tw / 2 - 3;
+    ctx.fillStyle = bg || 'rgba(11,14,17,.72)'; ctx.fillRect(tx, y - 8, tw + 6, 13);
+    ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(text, tx + 3, y - 1);
+    ctx.restore();
+  }
+
+  /* ---- grid & axes ---- */
+  const ticks = niceTicks(pmin, pmax, Math.max(3, Math.round(mainH / 56)));
+  ctx.save();
+  ctx.font = '10px ' + MONO; ctx.textBaseline = 'middle';
+  for (const tv of ticks){
+    if (tv < pmin || tv > pmax) continue;
+    const y = Math.round(yOf(tv)) + 0.5;
+    if (y < mainR.y || y > mainR.y + mainR.h) continue;
+    ctx.strokeStyle = '#181c26'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(mainR.x, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke();
+    ctx.fillStyle = '#7c8497'; ctx.textAlign = 'left';
+    ctx.fillText(fmtPrice(tv), mainR.x + mainR.w + 5, y);
+  }
+  /* vertical time grid */
+  const tickEvery = Math.max(1, Math.ceil(92 / step));
+  ctx.textAlign = 'center'; ctx.fillStyle = '#6b7385';
+  for (let i = right; i >= left; i -= tickEvery){
+    const x = Math.round(xAt(i)) + 0.5;
+    ctx.strokeStyle = '#151923'; ctx.beginPath(); ctx.moveTo(x, mainR.y); ctx.lineTo(x, rsiR.y + rsiR.h); ctx.stroke();
+    ctx.fillText(fmtTime(C[i][0], pane.interval), x, axisY + 8);
+  }
+  ctx.restore();
+
+  const lc = C[right][4];
+  const prevClose = right > 0 ? C[right - 1][4] : C[right][1];
+  const upCol = '#0ecb81', dnCol = '#f6465d';
+
+  /* ---- fibonacci (behind) ---- */
+  let an = null;
+  if (runOn('fib') || runOn('clusters') || runOn('trend') || runOn('rsiDiv')){
+    an = analyzePane(pane);
+  }
+  if (an && an.fib && runOn('fib')){
+    const f = an.fib;
+    clipMain(() => {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148,163,184,.55)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xAt(f.loI), yOf(f.lo)); ctx.lineTo(xAt(f.hiI), yOf(f.hi)); ctx.stroke();
+      ctx.restore();
+      for (const lv of f.levels){
+        const y = yOf(lv.p);
+        if (y < mainR.y - 1 || y > mainR.y + mainR.h + 1) continue;
+        let col = '#6b7280', w = 1, dash = [2, 4];
+        if (lv.kind === 'retr' && (lv.r === 0.5 || lv.r === 0.618 || lv.r === 0.786)){ col = lv.r === 0.618 ? '#f97316' : (lv.r === 0.5 ? '#f0b90b' : '#e879f9'); w = 1.4; dash = [6, 3]; }
+        else if (lv.kind === 'full'){ col = '#60a5fa'; w = 1.4; dash = null; }
+        else if (lv.kind === 'ext'){ col = '#a855f7'; w = 1.4; dash = [5, 3]; }
+        line(mainR.x, y, mainR.x + mainR.w, y, col, w, dash);
+        ctx.save(); ctx.font = '600 9.5px ' + MONO; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText(lv.r.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') + ' · ' + fmtPrice(lv.p), mainR.x + 4, y - 1);
+        ctx.restore();
+      }
+    });
+  }
+
+  /* ---- clusters ---- */
+  if (an && runOn('clusters')){
+    clipMain(() => {
+      for (const z of an.clusters.supports.concat(an.clusters.resistances)){
+        const y = yOf(z.level);
+        const isRes = z.level > lc;
+        const col = isRes ? '#fb7185' : '#2dd4bf';
+        const y2 = yOf(z.level * 1.006), y1 = yOf(z.level * 0.994);
+        const top = Math.min(y1, y2), bh = Math.max(3, Math.abs(y2 - y1));
+        ctx.save();
+        ctx.fillStyle = isRes ? 'rgba(251,113,133,.10)' : 'rgba(45,212,191,.10)';
+        const x0 = Math.max(mainR.x, xAt(Math.min(left, z.minI)));
+        ctx.fillRect(x0, top, mainR.x + mainR.w - x0, bh);
+        ctx.strokeStyle = col; ctx.globalAlpha = .85; ctx.lineWidth = 1; ctx.setLineDash([7, 4]);
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke();
+        ctx.restore();
+        ctx.save(); ctx.font = '600 9.5px ' + SANS; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = col;
+        ctx.fillText((isRes ? '저항 ' : '지지 ') + fmtLevel(z.level) + ' · ' + z.cnt + '터치', mainR.x + mainR.w - 4, y - 6);
+        ctx.restore();
+      }
+    });
+  }
+
+  /* ---- static reference lines ---- */
+  if (autoOn('refs')){
+    const refs = refLevelsFor(pane.symbol);
+    clipMain(() => {
+      for (const r of refs){
+        if (r.band){
+          const ya = yOf(r.band[1]), yb = yOf(r.band[0]);
+          if (ya > mainR.y + mainR.h || yb < mainR.y) continue;
+          ctx.save(); ctx.fillStyle = 'rgba(14,203,129,.10)';
+          ctx.fillRect(mainR.x, ya, mainR.w, Math.max(1, yb - ya));
+          ctx.strokeStyle = 'rgba(14,203,129,.7)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(mainR.x, ya); ctx.lineTo(mainR.x + mainR.w, ya);
+          ctx.moveTo(mainR.x, yb); ctx.lineTo(mainR.x + mainR.w, yb); ctx.stroke(); ctx.restore();
+          ctx.save(); ctx.font = '600 9.5px ' + SANS; ctx.fillStyle = '#0ecb81'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          ctx.fillText(r.label, mainR.x + 4, ya + 2); ctx.restore();
+          continue;
+        }
+        const y = yOf(r.p);
+        if (y < mainR.y + 4 || y > mainR.y + mainR.h - 4) continue;
+        line(mainR.x, y, mainR.x + mainR.w, y, r.color, 1.2, r.dash || null);
+        pill(mainR.x + 4, y - 1, r.label, r.color, 'left', 'rgba(11,14,17,.78)');
+      }
+    });
+  }
+
+  /* ---- volume ---- */
+  let vmax = 0;
+  for (let i = left; i <= right; i++) if (C[i][5] > vmax) vmax = C[i][5];
+  if (vmax > 0){
+    ctx.save();
+    for (let i = left; i <= right; i++){
+      const v = C[i][5], h = Math.max(1, (v / vmax) * (volR.h - 2));
+      const up = C[i][4] >= C[i][1];
+      ctx.fillStyle = up ? 'rgba(14,203,129,.42)' : 'rgba(246,70,93,.42)';
+      ctx.fillRect(xAt(i) - bodyW / 2, volR.y + volR.h - h, bodyW, h);
+    }
+    ctx.fillStyle = '#5f6678'; ctx.font = '9px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('VOL', volR.x + 2, volR.y + 1);
+    ctx.restore();
+  }
+
+  /* ---- candles ---- */
+  ctx.save();
+  for (let i = left; i <= right; i++){
+    const c = C[i], up = c[4] >= c[1];
+    const col = up ? upCol : dnCol;
+    const x = xAt(i);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, yOf(c[2])); ctx.lineTo(Math.round(x) + 0.5, yOf(c[3])); ctx.stroke();
+    const yo = yOf(c[1]), yc = yOf(c[4]);
+    const top = Math.min(yo, yc), bh = Math.max(1, Math.abs(yc - yo));
+    if (bodyW <= 1.2) ctx.fillRect(Math.round(x), top, 1, bh);
+    else ctx.fillRect(Math.round(x - bodyW / 2), Math.round(top), Math.max(1, Math.round(bodyW)), Math.round(bh));
+  }
+  ctx.restore();
+
+  /* ---- dynamic overlays ---- */
+  for (const o of overlays){
+    ctx.save();
+    ctx.strokeStyle = o.def.color; ctx.lineWidth = 1.25; if (o.def.dash) ctx.setLineDash(o.def.dash);
+    ctx.beginPath(); let started = false;
+    for (const pt of o.pts){
+      const x = xAt(pt.i), y = yOf(pt.v);
+      if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+
+  /* ---- trendlines ---- */
+  if (an && an.trend && runOn('trend')){
+    const t = an.trend;
+    clipMain(() => {
+      const x1 = xAt(t.h1.i), x2 = xAt(Math.min(n - 1, right + Math.round(vis * 0.06)));
+      line(x1, yOf(t.upAt(t.h1.i)), x2, yOf(t.upAt(Math.min(n - 1, right + Math.round(vis * 0.06)))), '#fb7185', 1.3, [8, 4]);
+      const x3 = xAt(t.l1.i);
+      line(x3, yOf(t.loAt(t.l1.i)), x2, yOf(t.loAt(Math.min(n - 1, right + Math.round(vis * 0.06)))), '#2dd4bf', 1.3, [8, 4]);
+      /* pivot dots */
+      ctx.fillStyle = '#fb7185';
+      for (const p of [t.h1, t.h2]){ ctx.beginPath(); ctx.arc(xAt(p.i), yOf(p.p), 2.5, 0, 6.284); ctx.fill(); }
+      ctx.fillStyle = '#2dd4bf';
+      for (const p of [t.l1, t.l2]){ ctx.beginPath(); ctx.arc(xAt(p.i), yOf(p.p), 2.5, 0, 6.284); ctx.fill(); }
+      if (t.breakout && t.target != null && t.target > 0){
+        const yT = yOf(t.target);
+        if (yT > mainR.y + 4 && yT < mainR.y + mainR.h - 4){
+          line(mainR.x + mainR.w * 0.55, yT, mainR.x + mainR.w, yT, '#facc15', 1.1, [3, 3]);
+          pill(mainR.x + mainR.w - 4, yT - 1, '1:1 목표 ' + fmtLevel(t.target), '#facc15', 'right');
+        }
+      }
+    });
+  }
+
+  /* ---- last price line ---- */
+  if (lc > 0 && lc >= pmin && lc <= pmax){
+    const y = Math.round(yOf(lc)) + 0.5;
+    const col = lc >= prevClose ? upCol : dnCol;
+    ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = .8; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(mainR.x, y); ctx.lineTo(mainR.x + mainR.w, y); ctx.stroke(); ctx.restore();
+    ctx.save();
+    const txt = fmtPrice(lc); ctx.font = '700 10px ' + MONO; const tw = ctx.measureText(txt).width + 8;
+    ctx.fillStyle = col; ctx.fillRect(mainR.x + mainR.w + 1, y - 8, Math.min(padR - 2, tw), 16);
+    ctx.fillStyle = '#0b0e11'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, mainR.x + mainR.w + 5, y + 0.5);
+    ctx.restore();
+  }
+
+  /* ---- RSI sub panel ---- */
+  ctx.save();
+  ctx.fillStyle = '#0d1117'; ctx.fillRect(rsiR.x, rsiR.y, rsiR.w, rsiR.h);
+  ctx.strokeStyle = '#1c2130'; ctx.lineWidth = 1; ctx.strokeRect(rsiR.x + 0.5, rsiR.y + 0.5, rsiR.w - 1, rsiR.h - 1);
+  const rY = v => rsiR.y + rsiR.h * (1 - clamp(v, 0, 100) / 100);
+  ctx.fillStyle = 'rgba(246,70,93,.07)'; ctx.fillRect(rsiR.x, rY(100), rsiR.w, rY(70) - rY(100));
+  ctx.fillStyle = 'rgba(14,203,129,.07)'; ctx.fillRect(rsiR.x, rY(30), rsiR.w, rY(0) - rY(30));
+  line(rsiR.x, rY(70), rsiR.x + rsiR.w, rY(70), 'rgba(246,70,93,.55)', 1, [4, 3]);
+  line(rsiR.x, rY(30), rsiR.x + rsiR.w, rY(30), 'rgba(14,203,129,.55)', 1, [4, 3]);
+  line(rsiR.x, rY(50), rsiR.x + rsiR.w, rY(50), 'rgba(148,163,184,.22)', 1, [2, 4]);
+  ctx.font = '9px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#8b93a7'; ctx.fillText('70', rsiR.x + rsiR.w + 5, rY(70));
+  ctx.fillText('30', rsiR.x + rsiR.w + 5, rY(30));
+  ctx.restore();
+
+  const rsiArr = pane.rsi;
+  if (rsiArr){
+    ctx.save();
+    ctx.beginPath(); ctx.rect(rsiR.x, rsiR.y, rsiR.w, rsiR.h); ctx.clip();
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.3; ctx.beginPath();
+    let st = false;
+    for (let i = left; i <= right; i++){
+      const v = rsiArr[i]; if (v == null) continue;
+      const x = xAt(i), y = rY(v);
+      if (!st){ ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+    /* divergence */
+    if (runOn('rsiDiv') && an && an.div){
+      const dv = an.div;
+      for (const d of [dv.bear, dv.bull]){
+        if (!d) continue;
+        if (d.p2 < left - 2) continue;
+        const col = d.type === 'bear' ? '#f6465d' : '#0ecb81';
+        const y1 = rY(rsiArr[d.p1]), y2 = rY(rsiArr[d.p2]);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(rsiR.x, rsiR.y, rsiR.w, rsiR.h); ctx.clip();
+        ctx.strokeStyle = col; ctx.lineWidth = d.over ? 2.4 : 1.4; ctx.globalAlpha = d.over ? 1 : .85;
+        ctx.beginPath(); ctx.moveTo(xAt(d.p1), y1); ctx.lineTo(xAt(d.p2), y2); ctx.stroke();
+        ctx.globalAlpha = .75; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+        if (d.fresh && right > d.p2){
+          ctx.beginPath(); ctx.moveTo(xAt(d.p2), y2); ctx.lineTo(xAt(right), rY(clamp(d.lineAt(right), 0, 100))); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(xAt(d.p1), y1, 2.6, 0, 6.284); ctx.fill();
+        ctx.beginPath(); ctx.arc(xAt(d.p2), y2, d.over ? 4 : 3.2, 0, 6.284); ctx.fill();
+        ctx.restore();
+        const txt = (d.over ? (d.type === 'bear' ? '과열 ' : '과매도 ') : '') + (d.type === 'bear' ? '하락 다이버전스' : '상승 다이버전스') + (d.broken ? ' · 추세선 이탈 ✓' : '');
+        const ly = d.type === 'bear' ? Math.max(rsiR.y + 10, y2 - 12) : Math.min(rsiR.y + rsiR.h - 8, y2 + 12);
+        pill(clamp(xAt(d.p2), rsiR.x + 4, rsiR.x + rsiR.w - 4), ly, txt, col, 'center', 'rgba(11,14,17,.82)');
+      }
+    }
+  }
+  ctx.save();
+  ctx.font = '700 10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  if (pane.rsi && pane.rsi[right] != null){
+    ctx.fillStyle = '#c084fc';
+    ctx.fillText('RSI(14) ' + pane.rsi[right].toFixed(1), rsiR.x + 5, rsiR.y + 3);
+  }
+  ctx.restore();
+
+  /* ---- crosshair ---- */
+  if (pane.cross && pane.cross.i >= left && pane.cross.i <= right){
+    const i = pane.cross.i, x = Math.round(xAt(i)) + 0.5;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(200,210,230,.45)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x, mainR.y); ctx.lineTo(x, rsiR.y + rsiR.h); ctx.stroke();
+    const y = pane.cross.y;
+    if (y >= mainR.y && y <= mainR.y + mainR.h){
+      ctx.beginPath(); ctx.moveTo(mainR.x, Math.round(y) + 0.5); ctx.lineTo(mainR.x + mainR.w, Math.round(y) + 0.5); ctx.stroke();
+      ctx.setLineDash([]);
+      const pv = pAtY(y), txt = fmtPrice(pv);
+      ctx.font = '700 10px ' + MONO; const tw = ctx.measureText(txt).width + 8;
+      ctx.fillStyle = '#2a3142'; ctx.fillRect(mainR.x + mainR.w + 1, y - 8, Math.min(padR - 2, tw), 16);
+      ctx.fillStyle = '#e8eaf0'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, mainR.x + mainR.w + 5, y + 0.5);
+    } else if (y >= rsiR.y && y <= rsiR.y + rsiR.h && pane.rsi && pane.rsi[i] != null){
+      ctx.beginPath(); ctx.moveTo(rsiR.x, Math.round(y) + 0.5); ctx.lineTo(rsiR.x + rsiR.w, Math.round(y) + 0.5); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#c084fc'; ctx.font = '700 10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(pane.rsi[i].toFixed(1), rsiR.x + rsiR.w + 5, y);
+    }
+    /* time tag */
+    ctx.setLineDash([]);
+    const tt = fmtTime(C[i][0], pane.interval); ctx.font = '600 9.5px ' + MONO;
+    const tw2 = ctx.measureText(tt).width + 8;
+    const tx = clamp(x - tw2 / 2, mainR.x, mainR.x + mainR.w - tw2);
+    ctx.fillStyle = '#2a3142'; ctx.fillRect(tx, axisY, tw2, 14);
+    ctx.fillStyle = '#e8eaf0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tt, tx + tw2 / 2, axisY + 7.5);
+    ctx.restore();
+  }
+
+  /* ---- legend overlay (DOM) ---- */
+  updateLegend(pane, overlays, an);
+  updateTooltip(pane);
+}
+
+function fmtCompactVal(v){
+  if (v == null || !isFinite(v)) return '';
+  const a = Math.abs(v);
+  if (a >= 1000) return (v / 1000).toFixed(a >= 10000 ? 1 : 2) + 'k';
+  return fmtPrice(v);
+}
+
+function updateLegend(pane, overlays, an){
+  const el = $('.legend', pane.el);
+  if (!el) return;
+  const parts = [];
+  for (const o of overlays){
+    const last = o.pts[o.pts.length - 1];
+    if (!last) continue;
+    if (parts.length >= 4){ parts.push('<span style="color:#64748b">+' + (overlays.length - 4) + '</span>'); break; }
+    parts.push('<span style="color:' + o.def.color + '"><b>' + esc(o.def.short || o.def.label) + '</b> ' + fmtCompactVal(last.v) + '</span>');
+  }
+  if (an && runOn('trend') && an.trend){
+    const t = an.trend;
+    const s = t.breakout ? (t.breakout === 'up' ? '↑' : '↓') : '';
+    parts.push('<span style="color:#facc15"><b>추세</b>' + s + '</span>');
+  }
+  el.innerHTML = parts.join('');
+}
+
+function updateTooltip(pane){
+  const tip = $('.tooltip', pane.el);
+  if (!tip) return;
+  const cr = pane.cross;
+  if (!cr || !pane.candles[cr.i]){ tip.style.display = 'none'; return; }
+  const C = pane.candles, i = cr.i, c = C[i], prev = i > 0 ? C[i - 1][4] : c[1];
+  const chg = prev ? (c[4] / prev - 1) * 100 : 0;
+  const rsi = pane.rsi ? pane.rsi[i] : null;
+  tip.innerHTML =
+    '<div class="tt-date">' + esc(fmtFull(c[0], pane.interval)) + '</div>' +
+    '<div class="tt-row"><span>시가</span><b>' + fmtPrice(c[1]) + '</b></div>' +
+    '<div class="tt-row"><span>고가</span><b>' + fmtPrice(c[2]) + '</b></div>' +
+    '<div class="tt-row"><span>저가</span><b>' + fmtPrice(c[3]) + '</b></div>' +
+    '<div class="tt-row"><span>종가</span><b>' + fmtPrice(c[4]) + '</b></div>' +
+    '<div class="tt-row"><span>등락</span><b class="' + (chg >= 0 ? 'up' : 'down') + '">' + pct(chg, 2) + '</b></div>' +
+    '<div class="tt-row"><span>거래량</span><b>' + fmtVol(c[5]) + '</b></div>' +
+    (rsi != null ? '<div class="tt-row"><span>RSI(14)</span><b>' + rsi.toFixed(1) + '</b></div>' : '');
+  tip.style.display = 'block';
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = cr.x + 14; if (left + tw > pane.W - 4) left = Math.max(4, cr.x - tw - 14);
+  let top = cr.y - th - 12; if (top < 2) top = Math.min(pane.H - th - 2, cr.y + 16);
+  tip.style.left = left + 'px'; tip.style.top = Math.max(2, top) + 'px';
+}
+
+function setCross(pane, x, y, tap){
+  const g = pane.geo;
+  if (!g || !pane.candles.length) return;
+  const xc = clamp(x, g.padL, g.padL + g.plotW);
+  const i = clamp(g.left + Math.floor((xc - g.padL) / g.step), g.left, g.right);
+  const cy = clamp(y, 0, pane.H);
+  pane.cross = {i: i, x: g.xAt(i), y: cy};
+  drawPane(pane);
+}
+
+function zoomAt(pane, factor, xPx){
+  const g = pane.geo; if (!g) return;
+  const n = pane.candles.length;
+  const anchorFrac = clamp((xPx - g.padL) / g.plotW, 0, 1);
+  const anchorIdx = g.left + anchorFrac * g.vis;
+  let nv = clamp(Math.round(pane.barsVisible * factor), 20, Math.min(n, 520));
+  let newLeft = Math.round(anchorIdx - anchorFrac * nv);
+  newLeft = clamp(newLeft, 0, Math.max(0, n - nv));
+  pane.barsVisible = nv;
+  pane.rightIdx = Math.min(n - 1, newLeft + nv - 1);
+  pane.cross = null;
+  drawPane(pane);
+}
+function resetView(pane){
+  pane.barsVisible = DEFAULT_BARS[pane.interval] || 120;
+  pane.rightIdx = pane.candles.length - 1;
+  pane.cross = null;
+  drawPane(pane);
+}
+
+function drawAllPanes(){
+  for (const p of state.panes) if (p.el && (state.split === 2 || p.id === 0)) drawPane(p);
+}
+
+/* ---------------------------------------------------------------- panes & data loading */
+function setupPane(pane){
+  pane.el = $('#pane' + pane.id);
+  pane.host = $('.pane-chart', pane.el);
+  pane.canvas = $('canvas', pane.el);
+  pane.ctx = pane.canvas.getContext('2d');
+  bindCanvas(pane);
+  if (window.ResizeObserver){
+    let raf = 0;
+    new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => drawPane(pane)); }).observe(pane.host);
+  }
+}
+
+function bindCanvas(pane){
+  const cv = pane.canvas;
+  const pointers = new Map();
+  let drag = null, pinch = null;
+
+  function pinchInit(){
+    const pts = Array.from(pointers.values());
+    if (pts.length < 2) return;
+    const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+    pinch = {dist: Math.max(10, Math.hypot(dx, dy)), vis0: pane.barsVisible};
+  }
+  function pinchMove(){
+    if (!pinch) return;
+    const pts = Array.from(pointers.values());
+    if (pts.length < 2) return;
+    const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+    const dist = Math.max(10, Math.hypot(dx, dy));
+    const g = pane.geo; if (!g) return;
+    const cx = (pts[0].x + pts[1].x) / 2 - cv.getBoundingClientRect().left;
+    const anchorFrac = clamp((cx - g.padL) / g.plotW, 0, 1);
+    const anchorIdx = g.left + anchorFrac * g.vis;
+    const n = pane.candles.length;
+    const nv = clamp(Math.round(pinch.vis0 * (pinch.dist / dist)), 20, Math.min(n, 520));
+    let newLeft = Math.round(anchorIdx - anchorFrac * nv);
+    newLeft = clamp(newLeft, 0, Math.max(0, n - nv));
+    pane.barsVisible = nv; pane.rightIdx = Math.min(n - 1, newLeft + nv - 1);
+    drawPane(pane);
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pointers.size === 2){ pinchInit(); drag = null; return; }
+    drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, moved: false, type: e.pointerType};
+  });
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect();
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pinch && pointers.size === 2){ pinchMove(); return; }
+    if (drag && drag.id === e.pointerId){
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.moved && Math.hypot(dx, dy) > 6) drag.moved = true;
+      if (drag.moved){
+        const g = pane.geo;
+        if (!g) return;
+        const shift = Math.round(dx / g.step);
+        pane.rightIdx = clamp(drag.right0 - shift, Math.min(pane.candles.length - 1, pane.barsVisible - 1), pane.candles.length - 1);
+        pane.cross = null;
+        drawPane(pane);
+      } else if (drag.type === 'mouse'){
+        setCross(pane, e.clientX - r.left, e.clientY - r.top);
+      }
+      return;
+    }
+    if (e.pointerType === 'mouse') setCross(pane, e.clientX - r.left, e.clientY - r.top);
+  });
+  function endHandler(e){
+    pointers.delete(e.pointerId);
+    if (pinch && pointers.size < 2){ pinch = null; drag = null; return; }
+    if (drag && drag.id === e.pointerId){
+      if (!drag.moved && e.type === 'pointerup'){
+        const r = cv.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        if (pane.cross && e.pointerType !== 'mouse'){
+          pane.cross = null; drawPane(pane);
+        } else {
+          setCross(pane, x, y, true);
+        }
+      }
+      drag = null;
+    }
+  }
+  cv.addEventListener('pointerup', endHandler);
+  cv.addEventListener('pointercancel', endHandler);
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag){ pane.cross = null; drawPane(pane); } });
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    zoomAt(pane, e.deltaY > 0 ? 1.13 : 0.885, e.clientX - r.left);
+  }, {passive: false});
+  cv.addEventListener('dblclick', () => resetView(pane));
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function getIndicators(sym){
+  if (indCache[sym]) return indCache[sym];
+  const p = buildIndicatorsClient(sym).catch(() => null);
+  indCache[sym] = p;
+  p.then(ind => {
+    if (!ind){ delete indCache[sym]; return; }
+    indValue[sym] = ind;
+    for (const pane of state.panes){
+      if (pane.symbol === sym){ pane.ind = ind; drawPane(pane); if (state.tab === 'draw') renderDrawPanel(); }
+    }
+  });
+  return p;
+}
+
+async function ensureWeekly(sym){
+  if (weeklyCache[sym] && weeklyCache[sym].length > 20) return weeklyCache[sym];
+  try {
+    const c = await getCandlesRaw(sym, '1w', 500);
+    if (c && c.candles && c.candles.length > 20){
+      weeklyCache[sym] = c.candles;
+      try { const tk = await getTickerClient(sym); if (tk && tk.last) state.liveTicker[sym] = tk; } catch (e) {}
+      return c.candles;
+    }
+  } catch (e) {}
+  return null;
+}
+
+let loadSeq = 0;
+async function loadPane(pane, opts){
+  opts = opts || {};
+  const sym = pane.symbol, iv = state.interval, seq = ++loadSeq;
+  const keepView = !!opts.keepView;
+  const oldN = pane.candles.length, oldRight = pane.rightIdx, atEnd = oldRight >= oldN - 1;
+  pane.loading = !keepView;
+  pane.error = null;
+  if (!keepView) { $('.pane-msg', pane.el) && $('.pane-msg', pane.el).classList.add('show'); drawPane(pane); }
+  try {
+    const mk = await marketData(sym, iv);
+    if (pane.symbol !== sym || state.interval !== iv) return;
+    if (!mk || mk.error || !mk.candles || !mk.candles.length) throw new Error((mk && mk.error) || '빈 응답');
+    const newIv = iv;
+    pane.interval = iv;
+    pane.candles = mk.candles;
+    pane.src = mk.candlesSource || '';
+    pane.ticker = mk.ticker || null;
+    pane.depth = mk.depth || null;
+    pane.trades = mk.trades || null;
+    if (mk.ticker && mk.ticker.last) state.liveTicker[sym] = mk.ticker;
+    if (iv === '1w') weeklyCache[sym] = mk.candles;
+    pane.rsi = calcRSI(mk.candles.map(c => c[4]), 14);
+    if (!keepView || atEnd) pane.rightIdx = mk.candles.length - 1;
+    if (!keepView && !opts.keepZoom) pane.barsVisible = DEFAULT_BARS[iv] || 120;
+    pane.rightIdx = clamp(pane.rightIdx, Math.min(pane.candles.length - 1, pane.barsVisible - 1), pane.candles.length - 1);
+    pane.cross = null;
+    pane.loadedAt = Date.now();
+    const ind = await getIndicators(sym);
+    pane.ind = ind || null;
+    if (!weeklyCache[sym]) ensureWeekly(sym).then(() => { renderChrome(); if (state.tab === 'draw' || state.tab === 'chain') refreshSide(); });
+  } catch (e) {
+    pane.error = String(e && e.message ? e.message : e);
+  }
+  pane.loading = false;
+  drawPane(pane);
+  renderChrome();
+  refreshSide();
+}
+
+async function refreshAll(showBtn){
+  if (state.pending) return;
+  state.pending = true;
+  if (showBtn){ $('#btnRefresh').classList.add('on'); clearShortCaches(); }
+  try {
+    await loadPane(state.panes[0], {keepView: true});
+    if (state.split === 2) await loadPane(state.panes[1], {keepView: true});
+    try {
+      const oc = await getOnchain(!!showBtn);
+      if (oc && !oc.error){ state.onchain = oc; renderChrome(); if (state.tab === 'chain') renderChainAuto(); }
+    } catch (e) {}
+  } finally { state.pending = false; $('#btnRefresh').classList.remove('on'); }
+}
+
+function setPaneSymbol(pane, sym){
+  if (!SYMBOLS_META[sym]) return;
+  if (pane.symbol === sym) return;
+  pane.symbol = sym;
+  pane.candles = [];
+  if (state.interval === '1w' && weeklyCache[sym] && weeklyCache[sym].length){
+    pane.candles = weeklyCache[sym];
+    pane.rsi = calcRSI(pane.candles.map(c => c[4]), 14);
+    pane.rightIdx = pane.candles.length - 1;
+    pane.barsVisible = DEFAULT_BARS['1w'];
+    pane.src = 'cache';
+    pane.ind = null;
+  }
+  pane.cross = null;
+  saveSession();
+  renderChrome();
+  drawPane(pane);
+  loadPane(pane);
+}
+
+function setInterval(iv){
+  if (TFS.indexOf(iv) < 0 || state.interval === iv) return;
+  state.interval = iv;
+  for (const p of state.panes){ p.interval = iv; p.candles = []; p.cross = null; }
+  saveSession();
+  renderChrome();
+  loadPane(state.panes[0]);
+  if (state.split === 2) loadPane(state.panes[1]);
+}
+
+function setSplit(n){
+  state.split = n;
+  if (n === 2 && !state.panes[1].symbol) state.panes[1].symbol = 'ETHUSDT';
+  document.body.className = 'split' + n;
+  saveSession();
+  renderChrome();
+  if (n === 2 && !state.panes[1].candles.length) loadPane(state.panes[1]);
+  requestAnimationFrame(() => { drawAllPanes(); });
+}
+
+function setActive(i){
+  if (state.split === 1) i = 0;
+  state.active = i;
+  saveSession();
+  renderChrome();
+  refreshSide();
+}
+
+/* ---------------------------------------------------------------- chrome (summary, headers) */
+function weeklyChange(sym){
+  const w = weeklyCache[sym];
+  if (!w || w.length < 2) return null;
+  const a = w[w.length - 1][4], b = w[w.length - 2][4];
+  return b ? (a / b - 1) * 100 : null;
+}
+
+function renderPaneHead(pane){
+  const head = $('.pane-head', pane.el);
+  const meta = SYMBOLS_META[pane.symbol];
+  const ev = evaluateSymbol(pane.symbol);
+  const price = getLivePrice(pane.symbol);
+  const tk = state.liveTicker[pane.symbol];
+  $('.pane-sym', head).textContent = meta.label;
+  $('.pane-src', head).textContent = TF_LABEL[state.interval] + ' · ' + (pane.src || '—') + (pane.loading ? ' · 갱신중' : '');
+  $('.pane-price', head).textContent = price != null ? fmtPrice(price) : '—';
+  const chgEl = $('.pane-chg', head);
+  let chg = null, chgLabel = '';
+  if (tk && tk.changePct != null && pane.candles.length){ chg = tk.changePct; }
+  else { chg = weeklyChange(pane.symbol); chgLabel = '주봉'; }
+  chgEl.textContent = (chgLabel ? chgLabel + ' ' : '24h ') + pct(chg, 2);
+  chgEl.className = 'pane-chg mono ' + (chg >= 0 ? 'up' : 'down');
+  const stEl = $('.pane-stance', head);
+  stEl.innerHTML = '<span class="stance ' + ev.stance + '">' + STANCE[ev.stance] + ' · ' + (ev.score >= 0 ? '+' : '') + ev.score + '</span>';
+  pane.el.classList.toggle('on', (state.split === 1 && pane.id === 0) || (state.split === 2 && state.active === pane.id));
+  const logb = $('.logbtn', head);
+  logb.classList.toggle('on', pane.log); logb.textContent = pane.log ? 'LOG' : 'LIN';
+}
+
+function updateSummary(){
+  for (const sym of ['BTCUSDT', 'ETHUSDT']){
+    const el = $('#sum-' + sym);
+    if (!el) continue;
+    const ev = evaluateSymbol(sym);
+    const price = getLivePrice(sym);
+    const tk = state.liveTicker[sym];
+    let chg = null, lab = '주봉';
+    if (tk && tk.changePct != null){ chg = tk.changePct; lab = '24h'; }
+    else chg = weeklyChange(sym);
+    const ws = getWeeklyStats(sym);
+    let sub = '';
+    if (ws){
+      const below = [];
+      if (ws.ema20w != null && price < ws.ema20w) below.push('20W↓');
+      if (ws.ema60w != null && price < ws.ema60w) below.push('60W↓');
+      if (ws.ema200w != null && price < ws.ema200w) below.push('200W↓');
+      if (ws.ema365w != null && price < ws.ema365w) below.push('365W EMA↓');
+      if (ws.ma365w != null && price < ws.ma365w) below.push('365W MA↓');
+      sub = below.length ? below.join(' ') : '주요 이평 위';
+      if (ws.rsi != null) sub += ' · RSI ' + ws.rsi.toFixed(0);
+    }
+    el.classList.toggle('on', (state.active === 0 ? state.panes[0].symbol : (state.split === 2 ? state.panes[1].symbol : state.panes[0].symbol)) === sym);
+    el.innerHTML =
+      '<div class="sc-top"><span>' + (sym === 'BTCUSDT' ? 'BTC/USDT' : 'ETH/USDT') + '</span><span class="tag">내 주력</span></div>' +
+      '<div class="sc-mid"><span class="sc-price">' + (price != null ? fmtPrice(price) : '—') + '</span>' +
+      '<span class="sc-chg ' + (chg >= 0 ? 'up' : 'down') + '">' + (lab + ' ' + pct(chg, 2)) + '</span></div>' +
+      '<div class="sc-bot"><span class="stance ' + ev.stance + '">' + STANCE[ev.stance] + ' · ' + (ev.score >= 0 ? '+' : '') + ev.score + '</span>' +
+      '<span class="sc-sub">' + esc(sub) + '</span></div>';
+  }
+}
+
+function renderChrome(){
+  const ap = activePane();
+  $$('#symrow .chip[data-sym]').forEach(el => el.classList.toggle('on', el.dataset.sym === ap.symbol));
+  $$('#tfrow .chip[data-tf]').forEach(el => el.classList.toggle('on', el.dataset.tf === state.interval));
+  $('#split1').classList.toggle('on', state.split === 1);
+  $('#split2').classList.toggle('on', state.split === 2);
+  $('#activeInfo').textContent = (state.split === 2 ? (state.active === 0 ? 'A 편집' : 'B 편집') + ' · ' : '') + TF_LABEL[state.interval];
+  for (const p of state.panes) renderPaneHead(p);
+  updateSummary();
+  $('#pane1').style.display = state.split === 2 ? '' : 'none';
+}
+
+/* ---------------------------------------------------------------- side: draw panel */
+function renderDrawPanel(){
+  const pane = activePane();
+  const sym = pane.symbol;
+  const ind = pane.ind || (indCache[sym] && indCache[sym].current ? indCache[sym] : null);
+  const ws = getWeeklyStats(sym);
+  const cur = (ind && ind.current) || {};
+  const short = (ind && ind.short) || {};
+  const indBox = $('#drawIndList');
+  if (indBox){
+    let html = '';
+    for (const id in IND_DEFS){
+      const def = IND_DEFS[id];
+      let v = cur[def.key + def.kind];
+      if (v == null && def.kind === 'w' && ws) v = ws[def.key + 'w'];
+      const isShort = short[def.key + def.kind] || (v == null && def.kind === 'w' && ws && ws[def.key + 'w'] == null);
+      html += '<button class="swrow" data-ind="' + id + '">' +
+        '<span class="dot" style="background:' + def.color + '"></span>' +
+        '<span class="nm">' + esc(def.label) + '</span>' +
+        '<span class="val ' + (isShort ? 'short' : '') + '">' + (v != null ? fmtPrice(v) : (isShort ? '봉수 부족' : '—')) + '</span>' +
+        '<span class="sw ' + (indOn(id) ? 'on' : '') + '"></span></button>';
+    }
+    indBox.innerHTML = html;
+    $$('.swrow[data-ind]', indBox).forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.ind;
+      state.toggles['ind_' + id] = !indOn(id);
+      lsSet('ind_' + id, state.toggles['ind_' + id] ? '1' : '0');
+      renderDrawPanel(); drawAllPanes();
+    }));
+  }
+
+  /* refs toggle */
+  const rowRefs = $('#rowRefs');
+  if (rowRefs){
+    $('.sw', rowRefs).classList.toggle('on', autoOn('refs'));
+    rowRefs.onclick = () => {
+      state.toggles['auto_refs'] = !autoOn('refs');
+      lsSet('auto_refs', state.toggles['auto_refs'] ? '1' : '0');
+      renderDrawPanel(); drawAllPanes();
+    };
+  }
+
+  const refBox = $('#drawRefList');
+  if (refBox){
+    const price = getLivePrice(sym);
+    const refs = refLevelsFor(sym);
+    let html = '';
+    if (!refs.length){
+      html += '<div class="statusline">이 종목에 등록된 플레이북 고정 기준선은 없습니다 — 이평선·다이버전스 자동작도와 수동 슬롯을 사용하세요.</div>';
+    }
+    for (const r of refs){
+      if (r.band){
+        const mid = (r.band[0] + r.band[1]) / 2;
+        const d = price ? (price / mid - 1) * 100 : null;
+        html += '<div class="refrow"><span class="dot" style="background:' + r.color + '"></span><span class="rl">' + esc(r.label) + '</span><span class="rv">' + fmtLevel(r.band[0]) + '–' + fmtLevel(r.band[1]) + '</span><span class="rd ' + (d >= 0 ? 'up' : 'down') + '">' + (d != null ? pct(d) : '') + '</span></div>';
+        continue;
+      }
+      const d = price ? (price / r.p - 1) * 100 : null;
+      html += '<div class="refrow"><span class="dot" style="background:' + r.color + '"></span><span class="rl">' + esc(r.label) + '</span><span class="rv">' + fmtPrice(r.p) + '</span><span class="rd ' + (d >= 0 ? 'up' : 'down') + '">' + (d != null ? pct(d) : '') + '</span></div>';
+    }
+    if (sym === 'BTC/PAXG') html += '<div class="statusline">PAXGUSDT를 금 프록시로 쓴 BTC/금 근사 비율입니다. PAXG 상장(2020-09) 이전 데이터가 없어 365W 이평은 봉수 부족으로 표시됩니다.</div>';
+    if (sym === 'ETHBTC') html += '<div class="statusline">ETH/BTC 고정 기준선은 플레이북에 없음 — BTC.D·ETH.D 흐름과 이평선으로 판단. ETH.D 장기 하락 추세선 돌파(선형 먼저)는 차트 수동 확인.</div>';
+    refBox.innerHTML = html;
+  }
+
+  /* auto drawings status */
+  const autoBox = $('#drawAutoList');
+  if (autoBox){
+    const an = analyzePane(pane);
+    let html = '';
+    for (const id of ['clusters', 'fib', 'rsiDiv', 'trend']){
+      const def = AUTO_DEFS[id];
+      let val = '꺼짐';
+      if (runOn(id) && an){
+        if (id === 'clusters') val = '지지 ' + an.clusters.supports.length + ' · 저항 ' + an.clusters.resistances.length;
+        else if (id === 'fib') val = an.fib ? ('스윙 ' + fmtLevel(an.fib.lo) + '↔' + fmtLevel(an.fib.hi) + (an.fib.up ? ' ↑' : ' ↓')) : '스윙 없음';
+        else if (id === 'rsiDiv'){
+          const parts = [];
+          if (an.div && an.div.bear && an.div.bear.fresh) parts.push((an.div.bear.over ? '과열 ' : '') + '하락' + (an.div.bear.broken ? '·이탈✓' : ''));
+          if (an.div && an.div.bull && an.div.bull.fresh) parts.push((an.div.bull.over ? '과매도 ' : '') + '상승' + (an.div.bull.broken ? '·이탈✓' : ''));
+          val = parts.length ? parts.join(' / ') : '없음';
+        }
+        else if (id === 'trend') val = an.trend ? (an.trend.typeLabel + (an.trend.breakout ? (an.trend.breakout === 'up' ? ' ↑돌파' : ' ↓이탈') : '')) : '추세선 없음';
+      } else if (!runOn(id)) val = '꺼짐';
+      else val = '자동작도 대기';
+      html += '<button class="swrow" data-auto="' + id + '"><span class="nm">' + esc(def.label) + '</span>' +
+        '<span class="val" style="max-width:52%;overflow:hidden;text-overflow:ellipsis">' + esc(val) + '</span>' +
+        '<span class="sw ' + (autoOn(id) ? 'on' : '') + '"></span></button>';
+    }
+    if (an && an.trend && runOn('trend')){
+      const t = an.trend;
+      html += '<div class="statusline">추세선: 상단 <b>' + fmtLevel(t.uNow) + '</b> · 하단 <b>' + fmtLevel(t.lNow) + '</b>' + (t.breakout && t.target ? ' · 1:1 목표 <b>' + fmtLevel(t.target) + '</b>' : '') + ' · 접점은 최근 스윙 고점 2개/저점 2개 기준</div>';
+    }
+    if (an && an.fib && runOn('fib')){
+      const f = an.fib;
+      html += '<div class="statusline">피보나치 되돌림(58~62K 밴드가 0.5~0.618 사이에 걸리는지 확인): ' + f.levels.filter(l => l.kind === 'retr' && [0.5, 0.618, 0.786].indexOf(l.r) >= 0).map(l => l.r + '=' + fmtLevel(l.p)).join(' · ') + '</div>';
+    }
+    if (an && an.div && runOn('rsiDiv')){
+      const d = an.div;
+      for (const x of [d.bear, d.bull]){
+        if (!x || !x.fresh) continue;
+        html += '<div class="statusline">주봉/차트 다이버전스: <b>' + (x.type === 'bear' ? '하락' : '상승') + ' 다이버전스' + (x.over ? ' (과열/과매도 구간)' : '') + '</b> · ' + fmtDateShort(pane.candles[x.p1][0], pane.interval) + ' → ' + fmtDateShort(pane.candles[x.p2][0], pane.interval) + ' · 몸통(종가) 기준' + (x.broken ? ' · <b>추세선 이탈 확인 ✓</b>' : (x.fresh && rightAfter(x.p2, pane) ? ' · 추세선 미이탈' : '')) + '</div>';
+      }
+    }
+    autoBox.innerHTML = html;
+    $$('.swrow[data-auto]', autoBox).forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.auto;
+      state.toggles['auto_' + id] = !autoOn(id);
+      lsSet('auto_' + id, state.toggles['auto_' + id] ? '1' : '0');
+      state.toggles['run_' + id] = state.toggles['auto_' + id] ? true : false;
+      renderDrawPanel(); drawAllPanes();
+    }));
+  }
+  renderCalc();
+}
+function fmtDateShort(tsSec, iv){
+  const d = kstDate(tsSec);
+  const M = pad2(d.getUTCMonth() + 1), D = pad2(d.getUTCDate());
+  if (iv === '1M') return (d.getUTCFullYear() % 100) + '/' + M;
+  if (iv === '1d' || iv === '1w') return (d.getUTCFullYear() % 100) + '/' + M + '/' + D;
+  return M + '/' + D + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+}
+function rightAfter(p2, pane){ const g = pane.geo; return g ? (g.right - p2) <= 30 : false; }
+
+/* ---------------------------------------------------------------- side: orderbook & trades */
+function renderBookPanel(){
+  const pane = activePane();
+  const box = $('#bookBox');
+  const srcEl = $('#bookSrc');
+  if (!box) return;
+  const sym = pane.symbol;
+  const meta = SYMBOLS_META[sym];
+  if (meta.kind === 'ratio'){
+    srcEl.textContent = '비율 합성';
+    box.innerHTML = '<div class="statusline">BTC/PAXG는 두 종목을 합성한 비율 차트라 호가창·체결이 없습니다. BTCUSDT·ETHUSDT 등 개별 종목에서 확인하세요.</div>';
+    return;
+  }
+  const d = pane.depth, tr = pane.trades;
+  if (!d && !tr){ box.innerHTML = '<div class="statusline">호가·체결 데이터를 불러오는 중…</div>'; srcEl.textContent = '—'; return; }
+  srcEl.textContent = ((d && d.source) || (tr && tr.source) || '—') + (d && d.stale ? ' · 캐시' : '');
+  const dp = 5;
+  const priceFmt = v => {
+    if (v >= 1000) return commas(v.toFixed(1));
+    if (v >= 1) return v.toFixed(4);
+    return v.toFixed(6);
+  };
+  const qtyFmt = v => v >= 1000 ? fmtInt(v) : (v >= 1 ? v.toFixed(2) : v.toFixed(4));
+  let html = '';
+  if (d){
+    const asks = d.asks || [], bids = d.bids || [];
+    let cumA = 0, cumB = 0;
+    const asksCum = asks.map(a => { cumA += a[1]; return cumA; });
+    const bidsCum = bids.map(b => { cumB += b[1]; return cumB; });
+    const maxCum = Math.max(cumA, cumB, 1e-9);
+    html += '<div class="ob-head"><span>가격 (' + (sym === 'ETHBTC' ? 'BTC' : 'USDT') + ')</span><span style="text-align:right">수량</span><span style="text-align:right">누적</span></div>';
+    for (let i = asks.length - 1; i >= 0; i--){
+      const w = (asksCum[i] / maxCum) * 100;
+      html += '<div class="ob-row ask"><div class="bar" style="width:' + w.toFixed(1) + '%;background:#f6465d"></div><span class="p">' + priceFmt(asks[i][0]) + '</span><span>' + qtyFmt(asks[i][1]) + '</span><span>' + qtyFmt(asksCum[i]) + '</span></div>';
+    }
+    const bestAsk = asks.length ? asks[0][0] : null, bestBid = bids.length ? bids[0][0] : null;
+    const spread = (bestAsk != null && bestBid != null) ? bestAsk - bestBid : null;
+    const lc = (pane.ticker && pane.ticker.last) ? pane.ticker.last : (pane.candles.length ? pane.candles[pane.candles.length - 1][4] : 0);
+    html += '<div class="ob-mid"><span class="lp ' + ((pane.ticker && pane.ticker.changePct >= 0) ? 'up' : 'down') + '">' + priceFmt(lc) + '</span>' +
+      '<span class="muted">스프레드 ' + (spread != null ? priceFmt(spread) + ' (' + ((spread / lc) * 100).toFixed(3) + '%)' : '—') + '</span></div>';
+    for (let i = 0; i < bids.length; i++){
+      const w = (bidsCum[i] / maxCum) * 100;
+      html += '<div class="ob-row bid"><div class="bar" style="width:' + w.toFixed(1) + '%;background:#0ecb81"></div><span class="p">' + priceFmt(bids[i][0]) + '</span><span>' + qtyFmt(bids[i][1]) + '</span><span>' + qtyFmt(bidsCum[i]) + '</span></div>';
+    }
+    html += '<div class="statusline" style="margin-top:4px">매수/매도 잔량 비율: <b>' + (cumB + cumA > 0 ? ((cumB / (cumA + cumB)) * 100).toFixed(1) + '% / ' + ((cumA / (cumA + cumB)) * 100).toFixed(1) + '%' : '—') + '</b> (상위 ' + Math.min(12, asks.length) + '호가 누적)</div>';
+  } else html += '<div class="statusline">호가 데이터 없음</div>';
+
+  html += '<div class="sect-title" style="margin-top:10px">최근 체결 <span class="badge">' + ((tr && tr.source) || '—') + '</span></div>';
+  if (tr && tr.trades && tr.trades.length){
+    for (const t of tr.trades.slice(0, 20)){
+      html += '<div class="tr-row"><span class="t">' + fmtHMS(t.t) + '</span><span class="' + (t.side === 'buy' ? 'up' : 'down') + '">' + priceFmt(t.p) + '</span><span class="' + (t.side === 'buy' ? 'up' : 'down') + '">' + qtyFmt(t.q) + '</span></div>';
+    }
+    html += '<div class="statusline">초록 = 매수 체결(테이커 매수) · 빨강 = 매도 체결 · 시간 KST</div>';
+  } else html += '<div class="statusline">체결 데이터 없음</div>';
+  box.innerHTML = html;
+}
+
+/* ---------------------------------------------------------------- side: onchain + comment */
+function badgeFor(ok, text, extra){
+  if (!ok) return '<span class="badge fail">' + esc(text || '조회 실패') + '</span>';
+  return '<span class="badge auto">' + esc(text) + (extra ? ' ' + esc(extra) : '') + '</span>';
+}
+function renderChainAuto(){
+  const box = $('#chainAuto');
+  if (!box) return;
+  const oc = state.onchain || {};
+  const st = oc.status || {};
+  const fng = oc.fng, dom = oc.dominance, hs = oc.hashrate, mp = oc.mempool, bp = oc.btcPaxg, kim = oc.kimchi;
+  const futs = oc.futures || {};
+  const cards = [];
+  cards.push({
+    ok: !!fng, label: '공포·탐욕 지수', badge: badgeFor(!!fng, 'alternative.me · 자동'),
+    val: fng ? String(fng.value) + ' <span style="font-size:11px;color:var(--muted)">' + esc(fng.label) + '</span>' : '—',
+    sub: fng ? ('전일 ' + (fng.prev != null ? fng.prev : '—') + ' · ≤20 역대 최저권 / ≥80 과열') : '조회 실패'
+  });
+  const fb = futs.BTC, fe = futs.ETH;
+  cards.push({
+    ok: !!(fb || fe), label: '펀딩비 (BTC · ETH)', badge: badgeFor(!!(fb || fe), 'OKX 선물 · 자동'),
+    val: (fb && fb.fundingPct != null ? fb.fundingPct.toFixed(4) + '%' : '—') + ' <span style="font-size:10px;color:var(--dim)">/</span> ' + (fe && fe.fundingPct != null ? fe.fundingPct.toFixed(4) + '%' : '—'),
+    sub: '기본 0.01% · ≥0.05% 과열 · <0 숏 쏠림'
+  });
+  cards.push({
+    ok: !!(fb || fe), label: '미결제약정 (BTC · ETH)', badge: badgeFor(!!(fb || fe), 'OKX OI + Gate 24h · 자동'),
+    val: (fb && fb.oiUsd ? '$' + (fb.oiUsd / 1e9).toFixed(2) + 'B' : '—') + ' <span style="font-size:10px;color:var(--dim)">/</span> ' + (fe && fe.oiUsd ? '$' + (fe.oiUsd / 1e9).toFixed(2) + 'B' : '—'),
+    sub: '24h ' + (fb && fb.oiChangePct != null ? pct(fb.oiChangePct) : '—') + ' / ' + (fe && fe.oiChangePct != null ? pct(fe.oiChangePct) : '—')
+  });
+  cards.push({
+    ok: !!(fb || fe), label: '롱숏 비율 (BTC · ETH)', badge: badgeFor(!!(fb || fe), 'Gate 선물 계정 · 자동'),
+    val: (fb && fb.longShort != null ? fb.longShort.toFixed(2) : '—') + ' <span style="font-size:10px;color:var(--dim)">/</span> ' + (fe && fe.longShort != null ? fe.longShort.toFixed(2) : '—'),
+    sub: '계정 기준 · ≥3 롱 과열 · ≤1 숏 우세'
+  });
+  cards.push({
+    ok: !!dom, label: '도미넌스 BTC · ETH · USDT', badge: badgeFor(!!dom, dom ? (dom.source === 'coinlore' ? 'CoinLore' : dom.source) + ' · 자동' : ''),
+    val: dom ? (dom.btcD != null ? dom.btcD.toFixed(2) + '%' : '—') + ' <span style="font-size:10px;color:var(--dim)">/</span> ' + (dom.ethD != null ? dom.ethD.toFixed(2) + '%' : '—') + ' <span style="font-size:10px;color:var(--dim)">/</span> ' + (dom.usdtD != null ? dom.usdtD.toFixed(2) + '%' : '—') : '—',
+    sub: dom ? ('시총 $' + (dom.totalMcap / 1e12).toFixed(2) + 'T · BTC.D 57~58% = 알트 멸망선') : '조회 실패'
+  });
+  cards.push({
+    ok: !!hs, label: '해시레이트', badge: badgeFor(!!hs, 'mempool.space · 자동'),
+    val: hs ? hs.ehs.toFixed(0) + ' EH/s' : '—',
+    sub: hs ? ('7일 ' + pct(hs.change7dPct) + ' · 난이도 ' + (hs.difficulty / 1e12).toFixed(1) + 'T') : '조회 실패'
+  });
+  cards.push({
+    ok: !!mp, label: '멤풀 · 수수료', badge: badgeFor(!!mp, 'mempool.space · 자동'),
+    val: mp ? (mp.fastest != null ? mp.fastest + '/' + mp.halfHour + '/' + mp.hour : '—') + ' <span style="font-size:10px;color:var(--dim)">sat/vB</span>' : '—',
+    sub: mp && mp.count != null ? (fmtInt(mp.count) + ' tx · ' + (mp.vsize / 1e6).toFixed(1) + ' vMB') : '조회 실패'
+  });
+  cards.push({
+    ok: !!bp, label: 'BTC/PAXG (금 근사)', badge: badgeFor(!!bp, 'Binance PAXGUSDT · 자동 근사'),
+    val: bp ? fmtPrice(bp.ratio) : '—',
+    sub: bp ? ('BTC $' + fmtPrice(bp.btcUsd) + ' / PAXG $' + fmtPrice(bp.paxgUsd) + ' · 24h ' + pct(bp.changePct) + ' · PAXG 기준 금 근사치') : '조회 실패'
+  });
+  cards.push({
+    ok: !!kim, label: '김프 (업비트)', badge: badgeFor(!!kim, 'Upbit+환율 · 자동 근사'),
+    val: kim ? ('BTC ' + (kim.btc ? pct(kim.btc.premiumPct, 2) : '—') + ' <span style="font-size:10px;color:var(--dim)">/</span> ETH ' + (kim.eth ? pct(kim.eth.premiumPct, 2) : '—')) : '—',
+    sub: kim ? ('USD/KRW ' + fmtInt(kim.usdKrw, 2) + ' · 업비트 KRW 괴리') : '조회 실패'
+  });
+  const wideKeys = ['도미넌스', 'BTC/PAXG', '김프'];
+  let html = '';
+  for (const c of cards){
+    const wide = wideKeys.some(k => c.label.indexOf(k) >= 0);
+    html += '<div class="ocard' + (c.ok ? '' : ' fail') + (wide ? ' wide' : '') + '">' +
+      '<div class="ol"><span>' + esc(c.label) + '</span>' + c.badge + '</div>' +
+      '<div class="ov">' + c.val + '</div>' +
+      '<div class="os">' + esc(c.sub) + '</div></div>';
+  }
+  box.innerHTML = html;
+}
+
+function buildManualForm(){
+  const box = $('#chainManual');
+  if (!box) return;
+  let html = '<div class="sect-title" style="margin-top:6px">수동 입력 슬롯 <span class="badge manual">유료 API 지표 · 직접 입력 · 저장됨</span></div>' +
+    '<div class="hint" style="margin-bottom:6px">입력 즉시 차트 기준선·점수·코멘트에 반영됩니다. 값은 mini-app 저장값(localStorage)으로 이 기기에 남습니다.</div><div class="formgrid">';
+  for (const m of MANUAL_DEFS){
+    const val = state.manual[m.key] || '';
+    html += '<div class="field"><label for="mf-' + m.key + '">' + esc(m.label) + '</label>';
+    if (m.type === 'sel'){
+      html += '<select id="mf-' + m.key + '" class="inp">' + m.opts.map(o => '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+    } else {
+      html += '<input id="mf-' + m.key + '" class="inp" type="number" step="any" inputmode="decimal" placeholder="' + esc(m.ph) + '" value="' + esc(val) + '">';
+    }
+    html += '<div class="hint">' + esc(m.hint) + '</div></div>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+  for (const m of MANUAL_DEFS){
+    const el = $('#mf-' + m.key);
+    if (!el) continue;
+    const handler = () => {
+      const v = el.value.trim();
+      lsSet('m_' + m.key, v);
+      state.manual[m.key] = v;
+      renderChrome(); drawAllPanes();
+      if (state.tab === 'chain') renderChainComment();
+      if (state.tab === 'draw') renderDrawPanel();
+    };
+    el.addEventListener('change', handler);
+    el.addEventListener('input', () => { if (m.type === 'num') handler(); });
+  }
+}
+
+function catOrder(){
+  return ['이평선', '기준선', 'ETH 기준선', 'ETH/BTC', 'ETH 수동', 'BTCXAU', 'BTCXAU(PAXG 근사)', '알트', '모멘텀', '선물 심리', '센티멘트', '센티멘트 수동', '온체인 수동'];
+}
+
+function renderChainComment(){
+  const box = $('#chainComment');
+  const symEl = $('#cmtSym');
+  if (!box) return;
+  const sym = activePane().symbol;
+  const ev = evaluateSymbol(sym);
+  symEl.textContent = SYMBOLS_META[sym].label + ' · ' + TF_LABEL['1w'] + ' 기준';
+  let html = '<div class="cmt-top"><span class="stance ' + ev.stance + '" style="font-size:13px;padding:4px 9px">' + STANCE[ev.stance] + '</span>' +
+    '<span class="big">' + SYMBOLS_META[sym].label + '</span>' +
+    '<span class="pts">현재가 <b>' + (ev.price != null ? fmtPrice(ev.price) : '—') + '</b> · 점수 <b>' + (ev.score >= 0 ? '+' : '') + ev.score + '</b></span></div>';
+  html += '<div class="reasons" style="margin-top:8px">' + ev.reasons.map(r => '<p>· ' + esc(r) + '</p>').join('') + '</div>';
+  if (ev.flags.above771 === false || ev.flags.above75 === false){
+    /* nothing extra */
+  }
+  html += '<div class="sect-title" style="margin-top:12px">점수표 <span class="badge">플레이북 규칙 매칭 · 기준 충족 체크</span></div>';
+  const order = catOrder();
+  const cats = [];
+  for (const r of ev.rows) if (cats.indexOf(r.cat) < 0) cats.push(r.cat);
+  cats.sort((a, b) => {
+    const ia = order.indexOf(a), ib = order.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  for (const c of cats){
+    html += '<div class="cat-h">' + esc(c) + '</div>';
+    for (const r of ev.rows){
+      if (r.cat !== c) continue;
+      const pts = r.pts ? ((r.pts > 0 ? '+' : '') + r.pts) : '0';
+      html += '<div class="cr"><div class="cr-main"><span class="cr-nm">' + esc(r.name) + '</span><span class="cr-val">' + esc(r.val) + '</span></div>' +
+        '<div class="cr-pv ' + r.status + '"><span>' + esc(r.verdict) + '</span><span class="cr-pts">' + pts + '</span></div>' +
+        (r.note ? '<div class="cr-note">' + esc(r.note) + '</div>' : '') + '</div>';
+    }
+  }
+  html += '<div class="g-note" style="margin-top:10px">이 코멘트는 crom44가 공개한 기준의 충족 여부를 규칙으로 체크한 것이며 투자 조언이 아닙니다. 점수는 규칙별 가감점 합계(이평선·기준선·모멘텀·온체인·수동 입력)입니다.</div>';
+  box.innerHTML = html;
+}
+
+function refreshSide(){
+  if (state.tab === 'draw') renderDrawPanel();
+  else if (state.tab === 'book') renderBookPanel();
+  else if (state.tab === 'chain'){ renderChainAuto(); renderChainComment(); }
+  else if (state.tab === 'ask') initAskUI();
+}
+
+function switchTab(name){
+  state.tab = name;
+  $$('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  ['draw', 'book', 'chain', 'guide', 'ask'].forEach(t => { const el = $('#tab-' + t); if (el) el.classList.toggle('hidden', t !== name); });
+  refreshSide();
+}
+
+/* ---------------------------------------------------------------- calculator */
+function renderCalc(){
+  const box = $('#calcBox');
+  if (!box) return;
+  if (!box.dataset.built){
+    let html = '<details class="box" id="calcDetails"><summary>분할매수 계산기 <span class="dim" style="font-weight:500">— #78 공식: 100 = 25/25/25/20 + 최하단 5×5배(=25)</span></summary><div class="boxbody">' +
+      '<div class="field"><label for="calc-budget">총 투자금 ($)</label><input id="calc-budget" class="inp" type="number" step="any" inputmode="decimal" placeholder="10000"></div>' +
+      '<div class="calc-grid" id="calcGrid"></div>' +
+      '<div class="calc-out" id="calcOut"></div>' +
+      '<div class="hint">플레이북 기본 단가는 BTC 기준(75K / 73K / 70K / 55K / 50K). 다른 종목은 가격을 직접 수정하세요. 5단계는 5배 레버리지 가정으로 최하단 극점에서만.</div>' +
+      '</div></details>';
+    box.innerHTML = html;
+    box.dataset.built = '1';
+    const budget = $('#calc-budget');
+    budget.value = lsGet('calc_budget', String(CALC_DEFAULT_BUDGET));
+    budget.addEventListener('input', () => { lsSet('calc_budget', budget.value.trim()); calcCompute(); });
+    let gridHtml = '<span class="ch">단계</span><span class="ch">비중</span><span class="ch">가격 ($)</span><span class="ch">금액</span>';
+    for (let i = 0; i < 5; i++){
+      const key = 'calc_p' + (i + 1);
+      const val = lsGet(key, String(CALC_DEFAULT_PRICES[i]));
+      gridHtml += '<span class="mono" style="font-size:11px">' + (i + 1) + '단계' + (i === 4 ? ' · 5x' : '') + '</span>' +
+        '<span class="mono" style="font-size:11px;color:' + (i === 4 ? '#f0b90b' : 'var(--muted)') + '">' + CALC_WEIGHTS[i] + '%' + (i === 4 ? '×5' : '') + '</span>' +
+        '<input class="inp" id="' + key + '" type="number" step="any" inputmode="decimal" value="' + esc(val) + '">' +
+        '<span class="mono" id="calcAmt' + i + '" style="font-size:10.5px;color:var(--muted)">—</span>';
+    }
+    $('#calcGrid').innerHTML = gridHtml;
+    for (let i = 0; i < 5; i++){
+      const key = 'calc_p' + (i + 1);
+      const inp = $('#' + key);
+      inp.addEventListener('input', () => { lsSet(key, inp.value.trim()); calcCompute(); });
+    }
+  }
+  calcCompute();
+}
+function calcCompute(){
+  const out = $('#calcOut');
+  if (!out) return;
+  const budget = parseFloat($('#calc-budget').value) || 0;
+  let qtySpot = 0, qtyEff = 0, rows = '';
+  for (let i = 0; i < 5; i++){
+    const inp = $('#calc_p' + (i + 1));
+    const p = inp ? (parseFloat(inp.value) || 0) : 0;
+    const w = CALC_WEIGHTS[i], amt = budget * w / 100;
+    const q = p > 0 ? amt / p : 0;
+    const qEff = i === 4 ? q * 5 : q;
+    qtySpot += q; qtyEff += qEff;
+    const amtEl = $('#calcAmt' + i);
+    if (amtEl) amtEl.textContent = '$' + fmtInt(amt);
+  }
+  const avgSpot = qtySpot > 0 ? budget / qtySpot : 0;
+  const avgEff = qtyEff > 0 ? budget / qtyEff : 0;
+  out.innerHTML =
+    '<div class="flexbtw"><span class="k">총 투자금</span><b>$' + fmtInt(budget) + '</b></div>' +
+    '<div class="flexbtw"><span class="k">총 수량 (현물 기준)</span><b>' + (qtySpot > 0 ? qtySpot.toPrecision(5) : '—') + '</b></div>' +
+    '<div class="flexbtw"><span class="k">평단 (현물 기준)</span><b>' + (avgSpot > 0 ? '$' + fmtPrice(avgSpot) : '—') + '</b></div>' +
+    '<div class="flexbtw"><span class="k">평단 (최하단 5배 포함)</span><b>' + (avgEff > 0 ? '$' + fmtPrice(avgEff) : '—') + '</b></div>' +
+    '<div class="flexbtw"><span class="k">총 노출 (5배 가정)</span><b>120%</b></div>';
+}
+
+/* ---------------------------------------------------------------- events & boot */
+function bindEvents(){
+  $('#symrow').addEventListener('click', e => {
+    const b = e.target.closest('.chip[data-sym]');
+    if (!b) return;
+    setPaneSymbol(activePane(), b.dataset.sym);
+  });
+  $('#tfrow').addEventListener('click', e => {
+    const b = e.target.closest('.chip[data-tf]');
+    if (!b) return;
+    setInterval(b.dataset.tf);
+  });
+  $('#split1').addEventListener('click', () => setSplit(1));
+  $('#split2').addEventListener('click', () => setSplit(2));
+  $('#btnRefresh').addEventListener('click', () => refreshAll(true));
+  $('#bookRefresh').addEventListener('click', () => loadPane(activePane(), {keepView: true}));
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (b) switchTab(b.dataset.tab);
+  });
+  for (const pane of state.panes){
+    const head = $('.pane-head', pane.el);
+    $('.pane-tag', head).addEventListener('click', () => setActive(pane.id));
+    $('.logbtn', head).addEventListener('click', () => {
+      pane.log = !pane.log; saveSession();
+      $('.logbtn', head).classList.toggle('on', pane.log);
+      $('.logbtn', head).textContent = pane.log ? 'LOG' : 'LIN';
+      drawPane(pane);
+    });
+    pane.host.addEventListener('pointerdown', () => { if (state.active !== pane.id && state.split === 2) setActive(pane.id); }, true);
+  }
+  for (const sym of ['BTCUSDT', 'ETHUSDT']){
+    const el = $('#sum-' + sym);
+    if (!el) continue;
+    el.addEventListener('click', () => {
+      if (state.split === 2){
+        const target = sym === 'BTCUSDT' ? 0 : 1;
+        setActive(target);
+        if (state.panes[target].symbol !== sym) setPaneSymbol(state.panes[target], sym);
+      } else {
+        setActive(0);
+        if (state.panes[0].symbol !== sym) setPaneSymbol(state.panes[0], sym);
+      }
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshAll(false);
+  });
+  setInterval(() => { if (!document.hidden && !state.pending) refreshAll(false); }, 45000);
+}
+
+function loadToggles(){
+  for (const id in IND_DEFS) state.toggles['ind_' + id] = lsGet('ind_' + id, IND_DEFS[id].on ? '1' : '0') === '1';
+  for (const id in AUTO_DEFS){
+    state.toggles['auto_' + id] = lsGet('auto_' + id, AUTO_DEFS[id].on ? '1' : '0') === '1';
+    state.toggles['run_' + id] = state.toggles['auto_' + id];
+  }
+}
+
+let booted = false;
+async function boot(){
+  if (booted) return; booted = true;
+  loadToggles();
+  state.manual = loadManual();
+
+  /* restore per-device view state */
+  const sSplit = parseInt(ssGet('s_split', '2'), 10);
+  state.split = (sSplit === 1) ? 1 : 2;
+  const sIv = ssGet('s_iv', '1w');
+  state.interval = TFS.indexOf(sIv) >= 0 ? sIv : '1w';
+  const sAct = parseInt(ssGet('s_active', '0'), 10);
+  state.active = (sAct === 1 && state.split === 2) ? 1 : 0;
+  state.panes[0].symbol = ssGet('s_p0', 'BTCUSDT');
+  state.panes[1].symbol = ssGet('s_p1', 'ETHUSDT');
+  if (!SYMBOLS_META[state.panes[0].symbol]) state.panes[0].symbol = 'BTCUSDT';
+  if (!SYMBOLS_META[state.panes[1].symbol]) state.panes[1].symbol = 'ETHUSDT';
+  state.panes[0].log = ssGet('s_p0_log', '1') === '1';
+  state.panes[1].log = ssGet('s_p1_log', '1') === '1';
+  document.body.className = 'split' + state.split;
+
+  for (const p of state.panes){
+    p.interval = state.interval;
+    setupPane(p);
+  }
+  bindEvents();
+  buildManualForm();
+
+  let init = window.initialData || null;
+  if (!init || !init.markets){
+    try { init = await loadInitial(); } catch (e) { init = null; }
+  }
+  if (init && init.markets){
+    for (const sym in init.markets){
+      if (init.markets[sym] && init.markets[sym].candles) weeklyCache[sym] = init.markets[sym].candles;
+    }
+    state.onchain = init.onchain || null;
+  }
+
+  /* first paint from cached weekly data when on 1w */
+  if (state.interval === '1w'){
+    for (const p of state.panes){
+      const w = weeklyCache[p.symbol];
+      if (w && w.length){
+        p.candles = w;
+        p.rsi = calcRSI(w.map(c => c[4]), 14);
+        p.rightIdx = w.length - 1;
+        p.barsVisible = DEFAULT_BARS['1w'];
+        p.src = 'cache(주봉)';
+      }
+    }
+  }
+  renderChrome();
+  for (const p of state.panes) if (!p.log) { $('.logbtn', $('.pane-head', p.el)).classList.remove('on'); $('.logbtn', $('.pane-head', p.el)).textContent = 'LIN'; }
+  drawAllPanes();
+  refreshSide();
+
+  /* live data */
+  loadPane(state.panes[0]);
+  if (state.split === 2) loadPane(state.panes[1]);
+  /* the two helper weekly series (ETH/BTC and BTC/XAU gold ratio) for the score engine */
+  Promise.all([ensureWeekly('ETHBTC'), ensureWeekly('BTC/PAXG')]).then(() => {
+    renderChrome();
+    refreshSide();
+    for (const p of state.panes){
+      if (p.symbol === 'ETHBTC' || p.symbol === 'BTC/PAXG') drawPane(p);
+    }
+  }).catch(() => {});
+  getOnchain(false).then(oc => {
+    if (oc && !oc.error){
+      state.onchain = oc;
+      renderChrome();
+      if (state.tab === 'chain') renderChainAuto();
+    }
+  }).catch(() => {});
+}
+
+/* ============================================================================
+   질문 탭 — rule-based Q&A that runs entirely in the browser.
+   No AI API key, no server: every answer is built from the live numbers the
+   page already loaded (price, 24h change, weekly EMAs, RSI, divergence,
+   on-chain, manual slots) + the crom44 playbook rules. Not investment advice.
+   ========================================================================== */
+const ASK_CHIPS = ['지금 BTC 어때?', 'ETH 지금 자리?', '365W/200W 얼마?', '다이버전스 있어?', '5분할 어떻게?', 'BTCXAU 기준은?', '알트 사도 돼?'];
+const ASK_HIST_KEY = 'ask_hist';
+let askHistory = [];
+let askLoaded = false;
+let askBusy = false;
+
+function askTitle(s){ return '<span class="q-title">' + s + '</span>'; }
+function askLine(s){ return '<span class="q-li">· ' + s + '</span>'; }
+function askNote(s){ return '<span class="q-note">' + s + '</span>'; }
+function fmtUsd(v){ return (v == null || !isFinite(v)) ? '—' : '$' + fmtPrice(v); }
+function fmtAmt(v){ return (v == null || !isFinite(v)) ? '—' : '$' + (Math.abs(v) >= 100 ? fmtInt(v) : fmtPrice(v)); }
+function fmtPx(sym, v){ if (v == null || !isFinite(v)) return '—'; return (sym === 'BTC/PAXG' || sym === 'ETHBTC') ? fmtPrice(v) : ('$' + fmtPrice(v)); }
+
+function symOf(sym){ return SYMBOLS_META[sym] || {label: sym, kind: 'crypto'}; }
+
+function detectSymbol(text){
+  const t = String(text || '').toLowerCase();
+  if (/(eth\s*\/?\s*btc|이더\s*\/?\s*비트|이더비트)/.test(t)) return 'ETHBTC';
+  if (/(btc\s*\/?\s*(paxg|xau)|btcxau|\bxau\b|paxg|금\s*비율|금\s*대비|골드|\bgold\b)/.test(t)) return 'BTC/PAXG';
+  if (/(이더리움|이더|ethusdt|eth\s*\/\s*usdt|(^|[^a-z])eth([^a-z]|$))/.test(t)) return 'ETHUSDT';
+  if (/(솔라나|solusdt|(^|[^a-z])sol([^a-z]|$))/.test(t)) return 'SOLUSDT';
+  if (/(리플|xrpusdt|(^|[^a-z])xrp([^a-z]|$))/.test(t)) return 'XRPUSDT';
+  if (/(에이브|aaveusdt|(^|[^a-z])aave([^a-z]|$))/.test(t)) return 'AAVEUSDT';
+  if (/(비트코인|비트|btcusdt|btc\s*\/\s*usdt|(^|[^a-z])btc([^a-z]|$))/.test(t)) return 'BTCUSDT';
+  return null;
+}
+function indCurrent(sym){
+  if (indValue[sym] && indValue[sym].current) return indValue[sym].current;
+  for (const p of state.panes) if (p.symbol === sym && p.ind && p.ind.current) return p.ind.current;
+  return null;
+}
+
+/* ---- answer builders (each returns HTML for a bot bubble) ---- */
+function buildHelp(){
+  let h = askTitle('무엇이든 물어보세요 — 지금 불러온 실시간 숫자와 crom44 플레이북 기준으로 답합니다.');
+  h += askLine('종목: BTC/USDT · ETH/USDT · ETH/BTC · BTC/PAXG · SOL · XRP · AAVE');
+  h += askLine('주제: 지금 자리/판단, 이평선(20W·60W·120W·200W·365W·365W MA·일봉·월봉), RSI·다이버전스, 공포·탐욕·펀딩비·미결제약정·롱숏·도미넌스·해시레이트·김프, 5분할 계산, BTCXAU, 알트 원칙, 목표가·익절');
+  h += askLine('예: "지금 BTC 어때?", "ETH 지금 자리?", "365W/200W 얼마?", "다이버전스 있어?", "5분할 어떻게?", "BTCXAU 기준은?", "알트 사도 돼?"');
+  h += askNote('규칙 기반 답변(AI API 없음 · 무료 즉시 응답) · 투자 조언 아님.');
+  return h;
+}
+
+function buildFallback(){
+  const btc = evaluateSymbol('BTCUSDT'), eth = evaluateSymbol('ETHUSDT');
+  let h = askTitle('질문을 정확히 알아듣지 못해 지금 기준 요약으로 답할게요.');
+  h += askLine('BTC/USDT ' + fmtUsd(btc.price) + ' → <span class="stance ' + btc.stance + '">' + STANCE[btc.stance] + ' · ' + (btc.score >= 0 ? '+' : '') + btc.score + '</span>');
+  h += askLine('ETH/USDT ' + fmtUsd(eth.price) + ' → <span class="stance ' + eth.stance + '">' + STANCE[eth.stance] + ' · ' + (eth.score >= 0 ? '+' : '') + eth.score + '</span>');
+  h += askNote('예: "지금 BTC 어때?", "365W/200W 얼마?", "다이버전스 있어?", "5분할 어떻게?", "BTCXAU 기준은?", "알트 사도 돼?"');
+  return h;
+}
+
+function buildOpinion(sym){
+  const meta = symOf(sym);
+  const ev = evaluateSymbol(sym);
+  const ws = getWeeklyStats(sym);
+  const price = getLivePrice(sym);
+  const tk = state.liveTicker[sym];
+  const chg = tk && tk.changePct != null ? '24h ' + pct(tk.changePct, 2) : (weeklyChange(sym) != null ? '주봉 ' + pct(weeklyChange(sym), 2) : '');
+  const stanceLabel = STANCE[ev.stance] + ' ' + (ev.score >= 0 ? '+' : '') + ev.score + '점';
+  let h = askTitle(esc(meta.label) + ' ' + fmtPx(sym, price) + (chg ? ' <span style="font-weight:600;color:var(--muted)">' + chg + '</span>' : '') +
+    ' → 판단 <span class="stance ' + ev.stance + '">' + esc(stanceLabel) + '</span>');
+  if (!ws || price == null){
+    h += askLine('주봉 데이터를 아직 불러오지 못해 이평선 판단이 제한됩니다. 잠시 후 다시 물어보거나 ⟳ 새로고침하세요.');
+  } else {
+    const mas = [['20W EMA', ws.ema20w], ['200W EMA', ws.ema200w], ['365W EMA', ws.ema365w], ['365W MA', ws.ma365w]];
+    const mp = mas.map(m => {
+      if (m[1] == null) return m[0] + ' 봉수부족';
+      const d = (price / m[1] - 1) * 100;
+      return m[0] + ' ' + fmtPrice(m[1]) + ' (' + (d >= 0 ? '+' : '') + d.toFixed(1) + '%)';
+    });
+    h += askLine('이평선: ' + mp.join(' · '));
+    if (ws.rsi != null) h += askLine('주봉 RSI(14) <b>' + ws.rsi.toFixed(1) + '</b>' + (ws.rsi <= 25 ? ' — 과매도' : ws.rsi <= 35 ? ' — 과매도 접근' : ws.rsi >= 75 ? ' — 과열' : ws.rsi >= 65 ? ' — 과열 접근' : ' — 중립'));
+    const dv = ws.div || {};
+    const dp = [];
+    if (dv.bull && dv.bull.fresh) dp.push('상승 다이버전스' + (dv.bull.over ? '(과매도)' : '') + (dv.bull.broken ? '·추세선 이탈 ✓' : ''));
+    if (dv.bear && dv.bear.fresh) dp.push('하락 다이버전스' + (dv.bear.over ? '(과열)' : '') + (dv.bear.broken ? '·추세선 이탈 ✓' : ''));
+    h += askLine('주봉 다이버전스: ' + (dp.length ? dp.join(' / ') : '없음'));
+  }
+  const oc = state.onchain || {};
+  const bits = [];
+  if (oc.fng) bits.push('공포·탐욕 ' + oc.fng.value + ' (' + oc.fng.label + ')');
+  const ccy = sym === 'BTCUSDT' ? 'BTC' : ((sym === 'ETHUSDT' || sym === 'ETHBTC') ? 'ETH' : null);
+  const fut = ccy && oc.futures ? oc.futures[ccy] : null;
+  if (fut && fut.fundingPct != null) bits.push('펀딩비 ' + fut.fundingPct.toFixed(4) + '%');
+  if (fut && fut.longShort != null) bits.push('롱숏 ' + fut.longShort.toFixed(2));
+  if (oc.dominance && oc.dominance.btcD != null) bits.push('BTC.D ' + oc.dominance.btcD.toFixed(2) + '%');
+  if (oc.btcPaxg && oc.btcPaxg.ratio != null) bits.push('BTC/PAXG ' + fmtPrice(oc.btcPaxg.ratio));
+  if (bits.length) h += askLine('온체인·심리: ' + bits.join(' · '));
+  const plus = ev.rows.filter(r => r.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 3);
+  const minus = ev.rows.filter(r => r.pts < 0).sort((a, b) => a.pts - b.pts).slice(0, 3);
+  if (plus.length) h += askLine('가점: ' + plus.map(r => esc(r.name) + ' +' + r.pts).join(', '));
+  if (minus.length) h += askLine('감점: ' + minus.map(r => esc(r.name) + ' ' + r.pts).join(', '));
+  h += askLine('플레이북: ' + esc(STANCE_GUIDE[ev.stance]));
+  h += askNote('온체인·코멘트 탭의 전체 근거·점수표 참고 · 투자 조언 아님.');
+  return h;
+}
+
+function buildMA(sym){
+  const meta = symOf(sym);
+  const ws = getWeeklyStats(sym);
+  const price = getLivePrice(sym);
+  if (!ws || price == null) return askTitle(esc(meta.label)) + askLine('주봉 데이터가 아직 없습니다 — 잠시 후 다시 물어보세요.');
+  const rows = [['20W EMA', ws.ema20w], ['60W EMA', ws.ema60w], ['120W EMA', ws.ema120w], ['200W EMA', ws.ema200w], ['365W EMA', ws.ema365w], ['365W MA', ws.ma365w], ['50W MA', ws.ma50w]];
+  let h = askTitle(esc(meta.label) + ' 이평선 (현재 ' + fmtUsd(price) + ' · 주봉 ' + ws.n + '봉)');
+  for (const r of rows){
+    if (r[1] == null){ h += askLine(r[0] + ': 봉수 부족 (계산 불가)'); continue; }
+    const d = (price / r[1] - 1) * 100;
+    h += askLine(r[0] + ' <b>' + fmtPrice(r[1]) + '</b> — 현재가 ' + (d >= 0 ? '위 +' : '아래 ') + d.toFixed(1) + '%');
+  }
+  const ic = indCurrent(sym);
+  if (ic){
+    if (ic.ema20d != null || ic.ema120d != null || ic.ema200d != null)
+      h += askLine('일봉 20 EMA ' + (ic.ema20d != null ? fmtPrice(ic.ema20d) : '—') + ' · 120 EMA ' + (ic.ema120d != null ? fmtPrice(ic.ema120d) : '—') + ' · 200 EMA ' + (ic.ema200d != null ? fmtPrice(ic.ema200d) : '—'));
+    if (ic.ema20m != null || ic.ema60m != null)
+      h += askLine('월봉 20 EMA(20개월선) ' + (ic.ema20m != null ? fmtPrice(ic.ema20m) : '—') + ' · 월봉 60 EMA(5년선) ' + (ic.ema60m != null ? fmtPrice(ic.ema60m) : '—'));
+  }
+  const below = [];
+  if (ws.ema20w != null && price < ws.ema20w) below.push('20W');
+  if (ws.ema200w != null && price < ws.ema200w) below.push('200W');
+  if (ws.ema365w != null && price < ws.ema365w) below.push('365W EMA');
+  if (ws.ma365w != null && price < ws.ma365w) below.push('365W MA');
+  if (below.length){
+    const both365 = below.indexOf('365W EMA') >= 0 && below.indexOf('365W MA') >= 0;
+    h += askLine('현재 ' + below.join('·') + ' 아래 — ' + (both365 ? '플레이북: "365W MA/EMA 다 깨짐 → 매수 근거 없음"' : (below.indexOf('20W') >= 0 ? '20W EMA 이탈 = 추가 리스크 관리(헷지·축소) 트리거' : '이평 아래 구간')));
+  } else h += askLine('주요 장기 이평 위 유지');
+  if (sym === 'BTCUSDT') h += askLine('BTC 고정 기준선: 77.1K 넥라인 · 75K(MSTR 평단·미니시즌선) · 70K(200W EMA) · 58~62K 5분할 밴드 · 55K/50K 마지노선');
+  return h;
+}
+
+function buildDivergence(sym){
+  const meta = symOf(sym);
+  const ws = getWeeklyStats(sym);
+  const w = weeklyCache[sym];
+  let h = askTitle(esc(meta.label) + ' 다이버전스 체크 (몸통=종가 기준)');
+  if (!ws || !w) return h + askLine('주봉 데이터가 아직 없습니다.');
+  if (ws.rsi != null) h += askLine('주봉 RSI(14) <b>' + ws.rsi.toFixed(1) + '</b>' + (ws.rsi <= 25 ? ' — 과매도' : ws.rsi <= 35 ? ' — 과매도 접근' : ws.rsi >= 75 ? ' — 과열' : ws.rsi >= 65 ? ' — 과열 접근' : ' — 중립'));
+  const dv = ws.div || {};
+  const one = (d, kind) => {
+    if (!d || !d.fresh) return null;
+    const per = fmtDateShort(w[d.p1][0], '1w') + ' → ' + fmtDateShort(w[d.p2][0], '1w');
+    return per + (d.over ? (kind === 'bull' ? ' · 과매도 구간' : ' · 과열 구간') : ' · 일반 구간') + (d.broken ? ' · 추세선 이탈 확인 ✓' : ' · 추세선 미이탈');
+  };
+  const b = one(dv.bull, 'bull'), s = one(dv.bear, 'bear');
+  h += askLine(b ? '<b style="color:#6ee7b7">주봉 상승 다이버전스 있음 — ' + b + '</b>' : '주봉 상승 다이버전스 없음');
+  h += askLine(s ? '<b style="color:#ff8a9a">주봉 하락 다이버전스 있음 — ' + s + '</b>' : '주봉 하락 다이버전스 없음');
+  const ap = activePane();
+  if (ap && ap.symbol === sym && ap.geo && ap.rsi && ap.candles.length){
+    const d2 = detectDivergence(ap.candles, ap.rsi, Math.max(0, ap.geo.left - 10), ap.geo.right, 3);
+    const pick = [];
+    if (d2.bull && d2.bull.fresh) pick.push('상승 ' + fmtDateShort(ap.candles[d2.bull.p1][0], ap.interval) + '→' + fmtDateShort(ap.candles[d2.bull.p2][0], ap.interval) + (d2.bull.broken ? '·이탈✓' : ''));
+    if (d2.bear && d2.bear.fresh) pick.push('하락 ' + fmtDateShort(ap.candles[d2.bear.p1][0], ap.interval) + '→' + fmtDateShort(ap.candles[d2.bear.p2][0], ap.interval) + (d2.bear.broken ? '·이탈✓' : ''));
+    h += askLine('현재 화면(' + TF_LABEL[ap.interval] + '): ' + (pick.length ? pick.join(' / ') : '없음'));
+  }
+  h += askNote('다이버전스 자체보다 "다이버전스 추세선 이탈"이 더 중요 · 과열/과매도에서 나온 두 번째 봉우리가 신뢰 높음 · 시간프레임이 높을수록 신뢰.');
+  return h;
+}
+
+function buildCalc(q){
+  const prices = [];
+  for (let i = 0; i < 5; i++) prices.push(parseFloat(lsGet('calc_p' + (i + 1), String(CALC_DEFAULT_PRICES[i]))) || 0);
+  const qs = String(q || '').replace(/,/g, '');
+  let budget = parseFloat(lsGet('calc_budget', String(CALC_DEFAULT_BUDGET))) || CALC_DEFAULT_BUDGET;
+  const mm = qs.match(/\$\s*(\d+(?:\.\d+)?)/) || qs.match(/(\d+(?:\.\d+)?)\s*(만)?\s*(달러|불|usd)/i);
+  if (mm) budget = parseFloat(mm[1]) * (mm[2] ? 10000 : 1);
+  const price = getLivePrice('BTCUSDT');
+  let h = askTitle('#78 분할매수 공식 — 100 = 25 / 25 / 25 / 20 + 최하단 5 (5배 레버리지 = 25)');
+  for (let i = 0; i < 5; i++){
+    const amt = budget * CALC_WEIGHTS[i] / 100;
+    let extra = '';
+    if (price && prices[i] > 0) extra = ' · 현재가 대비 ' + ((price / prices[i] - 1) * 100).toFixed(1) + '%';
+    h += askLine((i + 1) + '단계 ' + CALC_WEIGHTS[i] + '%' + (i === 4 ? '×5배' : '') + ': ' + fmtAmt(amt) + ' @ ' + fmtUsd(prices[i]) + extra);
+  }
+  h += askLine('총 투자금 ' + fmtAmt(budget) + ' 기준 · 하단일수록 비중↑, 최하단 5는 극점에서만. 물리면 반등 시 줄이고 저점 재매수로 평단↓');
+  h += askLine('최소 50~75% 투자, 현금 25%는 20W EMA 보험(#127) · 알트·코인 몰빵 금지 · 4H/일봉 양봉·지지 확인 후 분할');
+  h += askNote('crom44 작도 탭의 "분할매수 계산기"에서 총 투자금·단가를 바꾸면 이 답에도 반영됩니다.');
+  return h;
+}
+
+function buildXAU(){
+  const sym = 'BTC/PAXG';
+  const ws = getWeeklyStats(sym);
+  const price = getLivePrice(sym);
+  let h = askTitle('BTCXAU (BTC/PAXG 금 근사) ' + (price != null ? fmtPrice(price) : '—') + ' — 기준 점검');
+  if (ws && price != null){
+    const mk = (nm, v) => v == null ? (nm + ' 봉수부족') : (nm + ' ' + fmtPrice(v) + ' (' + ((price / v - 1) * 100 >= 0 ? '+' : '') + ((price / v - 1) * 100).toFixed(1) + '%)');
+    h += askLine(mk('20W EMA', ws.ema20w) + ' · ' + mk('60W EMA', ws.ema60w) + ' · ' + mk('200W EMA', ws.ema200w));
+    if (ws.ema200w != null){
+      const above = price >= ws.ema200w;
+      h += askLine(above ? '200W EMA 위 유지 — 시장 오프 신호 아님' : '<b style="color:#ff8a9a">200W EMA 아래 — 금 대비 BTC 약세·위험 회피 신호</b> (플레이북: BTCXAU 365W EMA/MA 완전 이탈 = 시장 오프)');
+    }
+    const oc = state.onchain || {};
+    if (oc.btcPaxg && oc.btcPaxg.ratio != null) h += askLine('실시간 BTC/PAXG ' + fmtPrice(oc.btcPaxg.ratio) + ' · 24h ' + pct(oc.btcPaxg.changePct) + ' (BTC $' + fmtPrice(oc.btcPaxg.btcUsd) + ' / PAXG $' + fmtPrice(oc.btcPaxg.paxgUsd) + ')');
+  } else {
+    h += askLine('BTC/PAXG 주봉 데이터 로딩 전 — 잠시 후 다시 물어보세요.');
+  }
+  h += askLine('플레이북: 20W EMA = 조정 마지노선 · 20/60개월 EMA 돌파 시 시즌 시작 · 365W EMA/MA 완전 이탈 = 시장 오프 · 최종 목표 23.8');
+  h += askNote('PAXG 상장(2020-09) 이전 데이터가 없어 365W 대신 200W EMA로 대체 확인합니다. PAXGUSDT는 금 프록시 근사치입니다.');
+  return h;
+}
+
+function buildAlt(){
+  const oc = state.onchain || {};
+  const dom = oc.dominance;
+  let h = askTitle('알트 판단 — 제1·2원칙부터');
+  h += askLine('제1원칙: 비트·이더 비중을 줄여가면 알트를 사지 않는다.');
+  h += askLine('제2원칙: 99.99% 알트는 사라진다 — 장기 투자 금지, 소액 사팔만.');
+  if (dom){
+    const danger = dom.btcD >= 57;
+    h += askLine('BTC.D <b>' + dom.btcD.toFixed(2) + '%</b> · ETH.D ' + (dom.ethD != null ? dom.ethD.toFixed(2) + '%' : '—') + (dom.usdtD != null ? ' · USDT.D ' + dom.usdtD.toFixed(2) + '%' : '') + (danger ? ' — <b style="color:#ff8a9a">57~58% 알트 멸망선 돌파</b>' : ' — 멸망선(57~58%) 아래'));
+  } else h += askLine('도미넌스 데이터 로딩 전');
+  for (const s of ['SOLUSDT', 'XRPUSDT', 'AAVEUSDT']){
+    const p = getLivePrice(s);
+    const ws = getWeeklyStats(s);
+    if (p == null){ h += askLine(symOf(s).label + ': 아직 미로드 — 상단 칩에서 선택하면 로드됩니다'); continue; }
+    let t = symOf(s).label + ' ' + fmtUsd(p);
+    if (ws && ws.ema20w != null) t += ' · 20W EMA ' + ((p / ws.ema20w - 1) * 100 >= 0 ? '위 +' : '아래 ') + ((p / ws.ema20w - 1) * 100).toFixed(1) + '%';
+    if (ws && ws.rsi != null) t += ' · RSI ' + ws.rsi.toFixed(0);
+    h += askLine(t);
+  }
+  h += askNote('알트장은 통상 2~3주, 최대 1~4개월 · BTC·ETH 현물만 존버, 알트는 사팔 · BTC.D 57~58% 돌파 = 알트 멸망선.');
+  return h;
+}
+
+function buildOnchain(){
+  const oc = state.onchain || {};
+  let h = askTitle('온체인·센티멘트 (무료 공개 API 자동 조회 + 수동 입력)');
+  if (oc.fng) h += askLine('공포·탐욕 <b>' + oc.fng.value + '</b> (' + esc(oc.fng.label) + ') · 전일 ' + (oc.fng.prev != null ? oc.fng.prev : '—') + ' — ≤20 역대 최저권 / ≥80 과열');
+  const fb = oc.futures && oc.futures.BTC, fe = oc.futures && oc.futures.ETH;
+  if (fb || fe){
+    const g = (x, f) => x ? f(x) : '—';
+    h += askLine('펀딩비 BTC ' + g(fb, x => x.fundingPct != null ? x.fundingPct.toFixed(4) + '%' : '—') + ' / ETH ' + g(fe, x => x.fundingPct != null ? x.fundingPct.toFixed(4) + '%' : '—') + ' (≥0.05% 과열 · &lt;0 숏 쏠림)');
+    const oi = x => x.oiUsd != null ? '$' + (x.oiUsd / 1e9).toFixed(2) + 'B' + (x.oiChangePct != null ? ' (24h ' + pct(x.oiChangePct) + ')' : '') : '—';
+    h += askLine('미결제약정 BTC ' + g(fb, oi) + ' / ETH ' + g(fe, oi));
+    const ls = x => x.longShort != null ? x.longShort.toFixed(2) + ' (롱 ' + x.longPct + '%)' : '—';
+    h += askLine('롱숏 비율 BTC ' + g(fb, ls) + ' / ETH ' + g(fe, ls) + ' (선물 계정 기준 · ≥3 롱 과열 · ≤1 숏 우세)');
+  }
+  if (oc.dominance) h += askLine('도미넌스 BTC ' + (oc.dominance.btcD != null ? oc.dominance.btcD.toFixed(2) + '%' : '—') + ' · ETH ' + (oc.dominance.ethD != null ? oc.dominance.ethD.toFixed(2) + '%' : '—') + ' · USDT ' + (oc.dominance.usdtD != null ? oc.dominance.usdtD.toFixed(2) + '%' : '—'));
+  if (oc.hashrate) h += askLine('해시레이트 ' + oc.hashrate.ehs.toFixed(0) + ' EH/s' + (oc.hashrate.change7dPct != null ? ' · 7일 ' + pct(oc.hashrate.change7dPct) : '') + ' · 난이도 ' + (oc.hashrate.difficulty / 1e12).toFixed(1) + 'T');
+  if (oc.mempool) h += askLine('멤풀 수수료 ' + oc.mempool.fastest + '/' + oc.mempool.halfHour + '/' + oc.mempool.hour + ' sat/vB' + (oc.mempool.count != null ? ' · ' + fmtInt(oc.mempool.count) + ' tx' : ''));
+  if (oc.btcPaxg) h += askLine('BTC/PAXG ' + fmtPrice(oc.btcPaxg.ratio) + ' · 24h ' + pct(oc.btcPaxg.changePct) + ' (PAXG 금 근사)');
+  if (oc.kimchi) h += askLine('김프 BTC ' + pct(oc.kimchi.btc ? oc.kimchi.btc.premiumPct : null, 2) + ' / ETH ' + pct(oc.kimchi.eth ? oc.kimchi.eth.premiumPct : null, 2) + ' · USD/KRW ' + fmtInt(oc.kimchi.usdKrw, 2));
+  const m = state.manual;
+  const man = [];
+  if (m.whale) man.push('고래 ' + ({accum: '매집', neutral: '중립', dist: '분산'}[m.whale] || m.whale));
+  if (m.sopr) man.push('SOPR ' + m.sopr);
+  if (m.mvrv) man.push('MVRV ' + ({low: '저점권', mid: '중립', hot: '과열'}[m.mvrv] || m.mvrv));
+  if (m.realized) man.push('Realized $' + fmtPrice(parseFloat(m.realized)));
+  if (m.liq) man.push('주간청산 $' + m.liq + 'B');
+  if (m.xsent) man.push('X 센티멘트 ' + (m.xsent === 'inv' ? 'ETH≥BTC(경고)' : '정상'));
+  if (m.utxo) man.push('UTXO ' + m.utxo + '%');
+  h += askLine('수동 입력: ' + (man.length ? man.join(' · ') : '미입력 — 온체인·코멘트 탭의 수동 슬롯에 넣으면 점수에 반영'));
+  h += askNote('CORS로 막힌 소스(OKX rubik 통계·CoinMarketCap 등)는 쓰지 않습니다 · 투자 조언 아님.');
+  return h;
+}
+
+function buildTargets(){
+  const btc = getLivePrice('BTCUSDT'), eth = getLivePrice('ETHUSDT');
+  let h = askTitle('목표가·익절·시즌오프 (플레이북)');
+  if (btc != null) h += askLine('BTC 목표 계층: 13.2만 → 15~17만 → 38만 · 현재 ' + fmtUsd(btc) + ' → 132K까지 ' + pct((132000 / btc - 1) * 100));
+  if (eth != null) h += askLine('ETH TP: 4,000(2026 최대) → 7,500(선형) → 18,000(로그) · 현재 ' + fmtUsd(eth) + ' → 4,000까지 ' + pct((4000 / eth - 1) * 100) + ' 여지 · ETH 고점 27년 3분기');
+  h += askLine('익절 조건: 온체인 과열(SOPR ≥1.05·열지도) + 가격 목표 + 센티멘트 + <b>월봉 상승 추세선 이탈</b>이 함께일 때.');
+  h += askLine('시즌오프: 18개월~3년 UTXO 밴드가 팔기 시작할 때 같이.');
+  h += askNote('최신(2026-12): 365W MA/EMA 다 깨짐 → 매수 근거 없음. BTCXAU까지 무너지면 완전 오프. 패닉셀 금지.');
+  return h;
+}
+
+function answerQuestion(q){
+  const t = String(q || '').toLowerCase();
+  const sym = detectSymbol(t);
+  const cur = state.panes && state.panes.length ? activePane().symbol : 'BTCUSDT';
+  if (/(분할|5분할|계산기|비중|얼마씩|나눠\s*사|물타기|평단)/.test(t)) return buildCalc(q);
+  if (/(btcxau|\bxau\b|paxg|금\s*비율|금\s*대비|골드|\bgold\b)/.test(t)) return buildXAU();
+  if (/(알트|도미넌스|btc\.?d|솔라나|(^|[^a-z])sol([^a-z]|$)|xrp|리플|aave|에이브)/.test(t)){
+    if (sym && sym !== 'BTCUSDT' && sym !== 'ETHUSDT' && sym !== 'BTC/PAXG' && sym !== 'ETHBTC') return buildOpinion(sym);
+    return buildAlt();
+  }
+  if (/(다이버전스|divergence|rsi|과매수|과매도)/.test(t)) return buildDivergence(sym || cur);
+  if (/(이평|ema|\bma\b|365|200w|20w|60w|120w|50w|5년선|20개월|60개월|이동평균)/.test(t)) return buildMA(sym || cur);
+  if (/(목표|익절|시즌|오프|언제\s*팔|팔아야|tp\b)/.test(t)) return buildTargets();
+  if (/(공포|탐욕|펀딩|미결제|\boi\b|롱숏|해시|멤풀|수수료|김프|고래|sopr|mvrv|청산|온체인|센티멘트)/.test(t)) return buildOnchain();
+  if (/(어때|지금|현재|시세|가격|얼마|전망|사도|사야|팔아|매수|매도|진입|자리|판단|점수|기준|어디|위험|괜찮|괜춘|오늘)/.test(t)) return buildOpinion(sym || cur);
+  if (sym) return buildOpinion(sym);
+  if (/(도움|뭐\s*물어|질문|사용법|help|안녕|하이)/.test(t)) return buildHelp();
+  return buildFallback();
+}
+
+/* ---- chat UI ---- */
+function renderAskLog(){
+  const box = $('#askLog');
+  if (!box) return;
+  if (!askHistory.length){
+    box.innerHTML = '<div class="ask-empty">궁금한 걸 자유롭게 물어보세요. 지금 화면에 불러온 실시간 가격·이평선·RSI·다이버전스·온체인 숫자와 crom44 플레이북 기준으로 바로 답합니다.<br>규칙 기반 답변(AI API 키 없음 · 무료 즉시 응답) · 투자 조언 아님.</div>';
+    return;
+  }
+  box.innerHTML = askHistory.map(m => '<div class="msg ' + (m.role === 'user' ? 'user' : 'bot') + '">' + (m.role === 'user' ? esc(m.text || '') : (m.html || '')) + '</div>').join('');
+  box.scrollTop = box.scrollHeight;
+}
+function initAskUI(){
+  if (askLoaded){ renderAskLog(); return; }
+  askLoaded = true;
+  try { askHistory = JSON.parse(ssGet(ASK_HIST_KEY, '[]')) || []; } catch (e) { askHistory = []; }
+  if (!Array.isArray(askHistory)) askHistory = [];
+  const chips = $('#askChips');
+  if (chips && !chips.dataset.built){
+    chips.dataset.built = '1';
+    chips.innerHTML = ASK_CHIPS.map(c => '<button class="ask-chip" type="button">' + esc(c) + '</button>').join('');
+    chips.addEventListener('click', e => {
+      const b = e.target.closest('.ask-chip');
+      if (b) askSend(b.textContent);
+    });
+  }
+  const btn = $('#askSend'), inp = $('#askInput');
+  if (btn && !btn.dataset.bound){
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => askSend(inp.value));
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); askSend(inp.value); }
+    });
+  }
+  renderAskLog();
+}
+async function askSend(text){
+  text = String(text || '').trim();
+  if (!text || askBusy) return;
+  const inp = $('#askInput'); if (inp) inp.value = '';
+  askHistory.push({role: 'user', text: text});
+  renderAskLog();
+  askBusy = true;
+  const box = $('#askLog');
+  let tEl = null;
+  if (box){
+    tEl = document.createElement('div'); tEl.className = 'msg bot typing'; tEl.textContent = '실시간 데이터 확인 중…';
+    box.appendChild(tEl); box.scrollTop = box.scrollHeight;
+  }
+  let html;
+  try {
+    const sym = detectSymbol(text);
+    if (sym){
+      await Promise.all([
+        ensureWeekly(sym).catch(() => null),
+        getIndicators(sym).catch(() => null),
+        getTickerClient(sym).then(tk => { if (tk && tk.last) state.liveTicker[sym] = tk; }).catch(() => null)
+      ]);
+      try { renderChrome(); } catch (e) {}
+    }
+    if (!state.onchain){ try { state.onchain = await getOnchain(false); } catch (e) {} }
+    html = answerQuestion(text);
+  } catch (e) {
+    html = askTitle('답변 생성 중 오류') + askLine(esc(String(e && e.message ? e.message : e)));
+  }
+  if (tEl && tEl.parentNode) tEl.parentNode.removeChild(tEl);
+  askHistory.push({role: 'bot', html: html});
+  if (askHistory.length > 60) askHistory = askHistory.slice(-60);
+  try { ssSet(ASK_HIST_KEY, JSON.stringify(askHistory)); } catch (e) {}
+  askBusy = false;
+  renderAskLog();
+}
+
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+</body>
+</html>
