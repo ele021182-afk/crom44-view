@@ -499,7 +499,7 @@
 
   <!-- ============ 1. 워크스페이스 탭 바 ============ -->
   <div id="wsbar">
-    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0707</span></div>
+    <div class="brand"><span class="logo">◈</span> crom44 View <span style="opacity:.45;font-size:9px;font-weight:500;margin-left:2px">v0713</span></div>
     <nav id="wstabs" aria-label="워크스페이스">
       <button class="wstab" data-ws="single">단일 차트</button>
       <button class="wstab" data-ws="split">BTC·ETH 분할</button>
@@ -3581,20 +3581,22 @@ function drawPane(pane, animOverride){
     ctx.restore();
   }
 
-  /* ---- candles ---- */
-  ctx.save();
-  for (let i = Math.max(left, 0); i <= dataRight; i++){
-    const c = C[i], up = c[4] >= c[1];
-    const col = up ? upCol : dnCol;
-    const x = xAt(i);
-    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, yOf(c[2])); ctx.lineTo(Math.round(x) + 0.5, yOf(c[3])); ctx.stroke();
-    const yo = yOf(c[1]), yc = yOf(c[4]);
-    const top = Math.min(yo, yc), bh = Math.max(1, Math.abs(yc - yo));
-    if (bodyW <= 1.2) ctx.fillRect(Math.round(x), top, 1, bh);
-    else ctx.fillRect(Math.round(x - bodyW / 2), Math.round(top), Math.max(1, Math.round(bodyW)), Math.round(bh));
-  }
-  ctx.restore();
+  /* ---- candles (clipMain으로 VOL/RSI 침범 방지) ---- */
+  clipMain(() => {
+    ctx.save();
+    for (let i = Math.max(left, 0); i <= dataRight; i++){
+      const c = C[i], up = c[4] >= c[1];
+      const col = up ? upCol : dnCol;
+      const x = xAt(i);
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, yOf(c[2])); ctx.lineTo(Math.round(x) + 0.5, yOf(c[3])); ctx.stroke();
+      const yo = yOf(c[1]), yc = yOf(c[4]);
+      const top = Math.min(yo, yc), bh = Math.max(1, Math.abs(yc - yo));
+      if (bodyW <= 1.2) ctx.fillRect(Math.round(x), top, 1, bh);
+      else ctx.fillRect(Math.round(x - bodyW / 2), Math.round(top), Math.max(1, Math.round(bodyW)), Math.round(bh));
+    }
+    ctx.restore();
+  });
 
   /* ---- dynamic overlays ---- */
   for (const o of overlays){
@@ -3614,9 +3616,20 @@ function drawPane(pane, animOverride){
     const xEdgeT = mainR.x + mainR.w;
     const iEnd = left + (xEdgeT - mainR.x) / step - 0.5;
     const iStart = Math.min(t.h1.i, t.h2.i, t.l1.i, t.l2.i);
-    const iCur = iStart + Math.max(0, iEnd - iStart) * easeOut(pTrend);
     const uFn = i => (logMode && t.upAtLog) ? t.upAtLog(i) : t.upAt(i);
     const lFn = i => (logMode && t.loAtLog) ? t.loAtLog(i) : t.loAt(i);
+    /* 두 선이 교차(수렴 삼각)하면 꼭짓점까지만 그려 반대편으로 V자 폭주하는 것을 방지 */
+    let iCap = iEnd;
+    if (uFn(iStart) > lFn(iStart)){
+      const sU = (logMode && t.upAtLog) ? Math.log(t.h2.p / Math.max(1e-9, t.h1.p)) / Math.max(1e-9, t.h2.i - t.h1.i) : t.uSlope;
+      const sL = (logMode && t.loAtLog) ? Math.log(t.l2.p / Math.max(1e-9, t.l1.p)) / Math.max(1e-9, t.l2.i - t.l1.i) : t.lSlope;
+      if (sU < sL){
+        const d0 = (logMode && t.upAtLog) ? (Math.log(uFn(iStart)) - Math.log(lFn(iStart))) : (uFn(iStart) - lFn(iStart));
+        const iApex = iStart + d0 / (sL - sU);
+        if (iApex > iStart) iCap = Math.min(iEnd, iApex);
+      }
+    }
+    const iCur = iStart + Math.max(0, iCap - iStart) * easeOut(pTrend);
     clipMain(() => {
       if (pTrend > 0){
         const xa = xAt(iStart), xb = xAt(iCur);
@@ -4384,7 +4397,7 @@ function bindCanvas(pane){
     if (pointers.size === 2){ pinchInit(); drag = null; lastTap = null; return; }
     const r = cv.getBoundingClientRect();
     const lx = e.clientX - r.left;
-    const onYAxis = !!(pane.geo && lx >= pane.geo.mainR.x + pane.geo.mainR.w - 4);
+    const onYAxis = !!(pane.geo && lx >= pane.geo.mainR.x + pane.geo.mainR.w + 2);
     drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, right0: pane.rightIdx, vis0: pane.barsVisible, yScale0: pane.yScale || 1, onYAxis: onYAxis, moved: false, type: e.pointerType, crossMode: (!onYAxis && e.pointerType !== 'mouse' && !!pane.cross), lastT: nowMs(), vBar: 0};
   });
   cv.addEventListener('pointermove', e => {
