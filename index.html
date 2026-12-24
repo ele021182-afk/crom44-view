@@ -2874,14 +2874,15 @@ function drawPane(pane, animOverride){
     }
     return null;
   }
-  function reserveTextY(y0, gap){
+  function reserveTextY(y0, gap, maxDrift){
     gap = gap || 14;
+    const maxN = maxDrift != null ? Math.max(1, Math.floor(maxDrift / gap)) : 2;
     const top = mainR.y + 8, bot = mainR.y + mainR.h - 8;
     if (bot < top) return null;
     const base = clamp(y0, top, bot);
     const fits = (y) => { for (const u of usedTextYs) if (Math.abs(y - u) < gap) return false; return true; };
     if (fits(base)){ usedTextYs.push(base); return base; }
-    for (let n = 1; n <= 14; n++){
+    for (let n = 1; n <= maxN; n++){
       for (const sgn of [1, -1]){
         const y = base + sgn * gap * n;
         if (y < top || y > bot) continue;
@@ -3026,7 +3027,8 @@ function drawPane(pane, animOverride){
           if (lw > 1) line(mainR.x, y, mainR.x + lw, y, col, w, dash);
           /* crom44 스타일 박스 라벨: 우측 정렬 pill (1.618 T.P · 1 · 0.618 등) */
           const labTxt = lv.kind === 'ext' ? (rtxt + ' T.P (' + fmtPrice(lv.p) + ')') : (rtxt + ' · ' + fmtPrice(lv.p));
-          labelQueue.push({y: y, text: labTxt, color: col, font: '600 9.5px ' + MONO, alpha: clamp((pLv - 0.3) / 0.3, 0, 1)});
+          const fibPrio = (lv.r === 0.618 || lv.r === 0.5 || lv.r === 1.0 || lv.r === 1.618 || lv.kind === 'ext') ? 1 : 0;
+          labelQueue.push({y: y, text: labTxt, color: col, font: '600 9.5px ' + MONO, alpha: clamp((pLv - 0.3) / 0.3, 0, 1), prio: fibPrio});
           levelHits.push({y: y, price: lv.p, title: (lv.kind === 'ext' ? '피보 확장 T.P ' : '피보나치 되돌림 ') + rtxt, color: col, src: '스윙 ' + fmtLevel(f.lo) + ' ↔ ' + fmtLevel(f.hi) + (f.up ? ' (상승)' : ' (하락)')});
         }
         /* 화면 밖 확장 T.P는 우측 상단/하단 박스 라벨로 깔끔히 */
@@ -3034,8 +3036,8 @@ function drawPane(pane, animOverride){
           const aTp = clamp((pLv - 0.3) / 0.3, 0, 1);
           const aboveTp = offTp.filter(o => o.above).sort((a, b) => a.p - b.p).slice(0, 2);
           const belowTp = offTp.filter(o => !o.above).sort((a, b) => b.p - a.p).slice(0, 2);
-          aboveTp.forEach((o, k) => labelQueue.push({y: mainR.y + 9 + k * 15, text: 'T.P ' + o.rtxt + ' (' + fmtPrice(o.p) + ') ↑', color: '#c084fc', font: '600 9.5px ' + MONO, alpha: aTp}));
-          belowTp.forEach((o, k) => labelQueue.push({y: mainR.y + mainR.h - 9 - k * 15, text: 'T.P ' + o.rtxt + ' (' + fmtPrice(o.p) + ') ↓', color: '#c084fc', font: '600 9.5px ' + MONO, alpha: aTp}));
+          aboveTp.forEach((o, k) => labelQueue.push({y: mainR.y + 9 + k * 15, text: 'T.P ' + o.rtxt + ' (' + fmtPrice(o.p) + ') ↑', color: '#c084fc', font: '600 9.5px ' + MONO, alpha: aTp, offscreen: true}));
+          belowTp.forEach((o, k) => labelQueue.push({y: mainR.y + mainR.h - 9 - k * 15, text: 'T.P ' + o.rtxt + ' (' + fmtPrice(o.p) + ') ↓', color: '#c084fc', font: '600 9.5px ' + MONO, alpha: aTp, offscreen: true}));
         }
       }
       /* 핑크 다이아몬드 ◆ 스윙 피벗 마커 (피보 앵커 + 주요 스윙) */
@@ -3510,9 +3512,22 @@ function drawPane(pane, animOverride){
     if (shownRightLabels >= maxRightLabels) break;
     const la = lb.alpha == null ? 1 : lb.alpha;
     if (la <= 0.03) continue;
-    const ty = reserveTextY(lb.y, mainR.w < 520 ? 18 : 14);
+    const gapPx = mainR.w < 520 ? 18 : 14;
+    const ty = reserveTextY(lb.y, gapPx, lb.offscreen ? gapPx * 2 : gapPx * 1.15);
     if (ty == null) continue;
-    drawRightPill(ty, lb.text, lb.color, mainR.w < 520 ? '600 8.5px ' + MONO : lb.font, mainR.w < 520 ? la * 0.85 : la);
+    const useFont = mainR.w < 520 ? '600 8.5px ' + MONO : lb.font;
+    const useAlpha = mainR.w < 520 ? la * 0.85 : la;
+    if (!lb.offscreen && Math.abs(ty - lb.y) >= 4){
+      ctx.save();
+      ctx.font = useFont;
+      const tw = ctx.measureText(lb.text).width;
+      const xEnd = mainR.x + mainR.w - 4 - tw - 9;
+      ctx.strokeStyle = lb.color; ctx.globalAlpha = clamp(useAlpha * 0.5, 0, 1);
+      ctx.lineWidth = 1; ctx.beginPath();
+      ctx.moveTo(xEnd - 10, lb.y); ctx.lineTo(xEnd - 2, ty); ctx.stroke();
+      ctx.restore();
+    }
+    drawRightPill(ty, lb.text, lb.color, useFont, useAlpha);
     shownRightLabels++;
   }
 
